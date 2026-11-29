@@ -1,0 +1,157 @@
+"use client";
+
+import Image from "next/image";
+import { useEffect, useRef, useState } from "react";
+import { explore, outcomes, study, type OutcomeKey } from "@/content/pdp";
+import { CloseIcon, StarIcon } from "@/components/icons";
+import { SampleFlag } from "@/components/ui/SampleFlag";
+
+/**
+ * "Personalize Your Care Exploration" — Figma 3872:44636 et al. 1220 × 730, r24, bg #f7e6db.
+ * Tabs: 42px pills (active #3a2b23 / white text, idle #fcfaf8 / #383838).
+ * Result bar: 13px gradient (176°, #c2a792 → #855435) drawn to scale (value ÷ largest value).
+ */
+export function ExploreModal({ open, initial = "hydration", onClose }: { open: boolean; initial?: OutcomeKey; onClose: () => void }) {
+  const [active, setActive] = useState<OutcomeKey>(initial);
+  const dialogRef = useRef<HTMLDivElement>(null);
+  const lastFocus = useRef<HTMLElement | null>(null);
+
+  useEffect(() => setActive(initial), [initial, open]);
+
+  useEffect(() => {
+    if (!open) return;
+    lastFocus.current = document.activeElement as HTMLElement;
+    document.body.style.overflow = "hidden";
+    dialogRef.current?.querySelector<HTMLElement>("[data-autofocus]")?.focus();
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") onClose();
+      if (e.key === "Tab" && dialogRef.current) {
+        const f = dialogRef.current.querySelectorAll<HTMLElement>("button, a[href]");
+        const first = f[0];
+        const last = f[f.length - 1];
+        if (e.shiftKey && document.activeElement === first) {
+          e.preventDefault();
+          last.focus();
+        } else if (!e.shiftKey && document.activeElement === last) {
+          e.preventDefault();
+          first.focus();
+        }
+      }
+    };
+    window.addEventListener("keydown", onKey);
+    return () => {
+      window.removeEventListener("keydown", onKey);
+      document.body.style.overflow = "";
+      lastFocus.current?.focus();
+    };
+  }, [open, onClose]);
+
+  if (!open) return null;
+  const tab = explore.tabs.find((t) => t.key === active)!;
+  const o = outcomes.find((x) => x.key === active)!;
+  const max = Math.max(...outcomes.map((x) => x.value));
+
+  return (
+    <div className="fixed inset-0 z-[70] flex items-center justify-center bg-espresso/45 p-3 backdrop-blur-sm md:p-6" onClick={onClose}>
+      <div
+        ref={dialogRef}
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="explore-title"
+        onClick={(e) => e.stopPropagation()}
+        className="relative max-h-[94dvh] w-full max-w-[1220px] overflow-y-auto rounded-[24px] bg-[#f7e6db] p-6 text-heading md:p-[54px] md:pt-[50px]"
+      >
+        <button
+          type="button"
+          onClick={onClose}
+          data-autofocus
+          aria-label="Close"
+          className="absolute right-4 top-4 grid size-[42px] place-items-center rounded-full bg-white/50 text-heading md:right-[42px] md:top-[35px]"
+        >
+          <CloseIcon className="size-[18px]" />
+        </button>
+        <h2 id="explore-title" className="pr-12 text-[28px] font-semibold leading-tight md:text-[42px]">
+          {explore.title}
+        </h2>
+        <p className="mt-2 text-[16px] md:text-[20px]">{explore.subtitle}</p>
+
+        <div className="mt-6 grid gap-8 md:mt-[24px] lg:grid-cols-[540px_1fr] lg:gap-[30px]">
+          <div className="relative aspect-[540/367] overflow-hidden rounded-[16px] bg-[linear-gradient(124deg,#f7e1d5_0%,#cbad9d_100%)]">
+            <Image src={explore.image} alt="Model with smooth, hydrated skin" fill sizes="540px" className="object-cover" />
+          </div>
+          <div role="tabpanel" id={`explore-${tab.key}`} aria-labelledby={`tab-${tab.key}`} className="lg:pt-[18px]">
+            <h3 className="text-[22px] font-semibold md:text-[24px]">{tab.heading}</h3>
+            <p className="mt-2 text-[12px] leading-[1.6]">{tab.conditionLead}</p>
+            <p className="text-[16px] font-medium leading-[1.6]">{explore.condition}</p>
+
+            <p className="mt-8 flex flex-wrap items-baseline gap-2">
+              <span className="text-[22px] font-semibold md:text-[24px]">{tab.metric}</span>
+              <span className="text-[16px]">(After 4 Weeks of Use)</span>
+            </p>
+            <div className="mt-2 flex items-center gap-4">
+              <div className="h-[13px] flex-1 max-w-[413px]" aria-hidden>
+                <div
+                  className="h-full rounded-full bg-[linear-gradient(176deg,#c2a792_0%,#855435_100%)] transition-[width] duration-700 ease-[var(--ease-premium)]"
+                  style={{ width: `${(o.value / max) * 100}%` }}
+                />
+              </div>
+              <span className="text-[28px] font-semibold md:text-[32px]">
+                {o.sign}
+                {o.value}%
+              </span>
+            </div>
+
+            {"voice" in tab && tab.voice ? (
+              <div className="mt-8">
+                <p className="flex items-center gap-4">
+                  <span className="text-[22px] font-semibold md:text-[24px]">Real Customer Voices</span>
+                  <span className="flex items-center gap-1 text-[16px] text-[#392c28]">
+                    <StarIcon filled={false} className="size-6" />
+                    5.0
+                  </span>
+                </p>
+                <p className="mt-4 text-[16px] leading-[1.6]">
+                  {tab.voice.map((v, i) => (v.b ? <strong key={i}>{v.t}</strong> : <span key={i}>{v.t}</span>))}
+                </p>
+                <SampleFlag className="mt-2" />
+              </div>
+            ) : (
+              <figure className="mt-6 max-w-[412px]">
+                <div className="relative">
+                  <Image src={tab.strip!} alt={`Before and after 4 weeks: ${tab.metric}`} width={412} height={89} className="h-auto w-full" />
+                  <span className="absolute -top-[30px] left-0 rounded-full bg-cream px-5 py-[5px] text-[12px] font-semibold">BEFORE</span>
+                  <span className="absolute -top-[30px] left-[52%] rounded-full bg-ink-soft px-5 py-[5px] text-[12px] font-semibold text-white">
+                    AFTER 4 WEEKS
+                  </span>
+                </div>
+                <figcaption className="mt-2 text-[12px] font-semibold">{tab.stripCaption}</figcaption>
+              </figure>
+            )}
+          </div>
+        </div>
+
+        <div role="tablist" aria-label="Facial area" className="mt-8 flex flex-wrap justify-center gap-3 md:mt-[33px] md:gap-4">
+          {explore.tabs.map((t) => (
+            <button
+              key={t.key}
+              id={`tab-${t.key}`}
+              role="tab"
+              aria-selected={t.key === active}
+              aria-controls={`explore-${t.key}`}
+              onClick={() => setActive(t.key)}
+              className={`h-[42px] min-w-[140px] rounded-full px-5 text-[15px] font-semibold transition-colors md:w-[168px] md:text-[16px] ${
+                t.key === active ? "bg-ink-soft text-white" : "bg-[#fcfaf8] text-[#383838] hover:bg-white"
+              }`}
+            >
+              {t.tab}
+            </button>
+          ))}
+        </div>
+        <div className="mt-6 space-y-2 text-center text-[10px] text-[#484140]">
+          <p>{study.modal.join("  |  ")}</p>
+          <p>{study.disclaimer}</p>
+        </div>
+      </div>
+    </div>
+  );
+}

@@ -1,0 +1,79 @@
+"use client";
+
+import Image from "next/image";
+import Link from "next/link";
+import { useState } from "react";
+import { formatPrice } from "@/config/markets";
+import type { Product } from "@/data/products";
+import { shopCopy } from "@/content/shop";
+import { useStore } from "@/lib/store";
+import { BagIcon, HeartIcon, StarIcon } from "@/components/icons";
+import { toast } from "@/components/ui/Toaster";
+
+/**
+ * Shop product card — Figma 3872:46093 group: image 385 × 365 r16, heart at (332, 329),
+ * title DM Sans SemiBold 24 + Regular 20 #3a2b23, unit line Medium 20/12 #897261 lh 1.6,
+ * price SemiBold 24 #4f2a17, rating Regular 14 #57463d, bag icon at right.
+ */
+export function ProductCard({ product, priority }: { product: Product; priority?: boolean }) {
+  const { market, add } = useStore();
+  const t = shopCopy(market);
+  const [liked, setLiked] = useState(false);
+  const href = `/shop/${product.slug}`;
+
+  return (
+    <article className="group relative">
+      <div className="relative aspect-[385/365] overflow-hidden rounded-[16px]">
+        <Link href={href} aria-label={product.name} className="absolute inset-0">
+          <Image
+            src={product.image}
+            alt={product.imageAlt}
+            fill
+            priority={priority}
+            sizes="(min-width: 1280px) 385px, (min-width: 768px) 33vw, 100vw"
+            className="object-cover transition-transform duration-700 ease-[var(--ease-premium)] group-hover:scale-[1.03]"
+          />
+        </Link>
+        <button
+          type="button"
+          aria-pressed={liked}
+          aria-label={t.wishlist}
+          onClick={() => setLiked((v) => !v)}
+          className="absolute bottom-[12px] right-[16px] grid size-10 place-items-center text-white drop-shadow"
+        >
+          <HeartIcon filled={liked} className="size-[25px]" />
+        </button>
+      </div>
+      <div className="relative px-[28px] pt-[24px]">
+        <h2 className="text-[22px] font-semibold leading-normal text-ink-soft md:text-[24px]">
+          <Link href={href} className="hover:underline hover:underline-offset-4">
+            {product.name}
+          </Link>{" "}
+          <span className="text-[18px] font-normal md:text-[20px]">{t.totalPatches(product.totalPatches)}</span>
+        </h2>
+        <p className="mt-[6px] font-medium leading-[1.6] text-[#897261]">
+          <span className="text-[20px]">{product.unitLabel}</span>
+          {product.unitDetail && <span className="ml-1 text-[12px]">[{product.unitDetail}]</span>}
+        </p>
+        <p className="mt-[20px] text-[24px] font-semibold leading-normal text-heading">{formatPrice(product.price, market)}</p>
+        <p className="mt-[8px] flex items-center text-[14px] text-button-dark">
+          <StarIcon filled={false} className="size-4 text-button-dark" />
+          <span className="ml-[2px]">{product.rating.score.toFixed(1)}</span>
+          <span aria-hidden className="mx-[6px] h-[14px] w-px bg-button-dark/60" />
+          <span>{t.reviews(product.rating.count)}</span>
+        </p>
+        <button
+          type="button"
+          onClick={() => {
+            add(product.slug, 1);
+            toast(`${product.name} added to cart`, { href: "/cart", cta: "View cart" });
+          }}
+          aria-label={`${t.addToCart}: ${product.name}`}
+          className="absolute bottom-[2px] right-[28px] grid size-10 place-items-center rounded-full text-heading transition-colors hover:bg-heading hover:text-cream"
+        >
+          <BagIcon className="h-[23px] w-[21px]" />
+        </button>
+      </div>
+    </article>
+  );
+}

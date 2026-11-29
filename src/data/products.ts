@@ -1,0 +1,254 @@
+import type { MarketCode } from "@/config/markets";
+
+/**
+ * Product catalogue per market, transcribed from the approved Figma Shop frames:
+ *   US  — 3872:46069   SG — 3872:45827   TW — 3872:45949
+ *
+ * Prices, patch counts and contents are exactly as shown in Figma. Discrepancies with the
+ * project brief are recorded in `flags` and in README → "Product data discrepancies".
+ * Nothing here should be treated as final business data until confirmed.
+ */
+export type ShopCategory = "kits" | "refill" | "subscription";
+
+export type Product = {
+  slug: string;
+  market: MarketCode;
+  category: ShopCategory;
+  name: string;
+  /** e.g. "[Total patches: 20]" */
+  totalPatches: number;
+  /** Line under the title, e.g. "1 device" + detail */
+  unitLabel: string;
+  unitDetail?: string;
+  price: number;
+  image: string;
+  imageAlt: string;
+  /** Rating as shown in Figma — placeholder until real reviews are connected. */
+  rating: { score: number; count: number; isPlaceholder: true };
+  /** Short line used on the product page summary. */
+  summary?: string;
+  flags?: string[];
+};
+
+const placeholderRating = { score: 5.0, count: 5, isPlaceholder: true } as const;
+
+export const products: Product[] = [
+  // ───────────────────────── United States ─────────────────────────
+  {
+    slug: "custom-kit",
+    market: "us",
+    category: "kits",
+    name: "Custom Kit",
+    totalPatches: 20,
+    unitLabel: "1 device",
+    unitDetail: "10 standard + 10 choice refill patches",
+    price: 499,
+    image: "/images/shop/us-custom.png",
+    imageAlt: "Custom Kit — model applying RUBA patches with a RUBA patch sachet",
+    rating: placeholderRating,
+    summary: "Start your routine with the RUBA device and 20 patches.",
+    flags: [
+      "Figma 'What's Included' lists Core-Active Patches × 10 while the kit is sold as 20 patches.",
+    ],
+  },
+  {
+    slug: "routine-kit",
+    market: "us",
+    category: "kits",
+    name: "Routine Kit",
+    totalPatches: 40,
+    unitLabel: "1 device",
+    unitDetail: "40 refill patches",
+    price: 639,
+    image: "/images/shop/us-routine.png",
+    imageAlt: "Routine Kit — model wearing RUBA with three patch sachets",
+    rating: placeholderRating,
+  },
+  {
+    slug: "gift-kit",
+    market: "us",
+    category: "kits",
+    name: "Gift Kit",
+    totalPatches: 20,
+    unitLabel: "1 device",
+    unitDetail: "20 refill patches",
+    price: 599,
+    image: "/images/shop/us-gift.png",
+    imageAlt: "Gift Kit — RUBA shopping bag and gift box with ribbon",
+    rating: placeholderRating,
+  },
+  {
+    slug: "starter-kit",
+    market: "us",
+    category: "kits",
+    name: "Starter Kit",
+    totalPatches: 30,
+    unitLabel: "1 device",
+    unitDetail: "30 refill patches",
+    price: 599,
+    image: "/images/shop/us-starter.png",
+    imageAlt: "Starter Kit — model wearing RUBA patches on both cheeks",
+    rating: placeholderRating,
+  },
+  {
+    slug: "refill-kit",
+    market: "us",
+    category: "refill",
+    name: "Refill Kit",
+    totalPatches: 60,
+    unitLabel: "60 replacement patches",
+    price: 229,
+    image: "/images/shop/us-refill.png",
+    imageAlt: "Refill Kit — RUBA patch sachets on a tray",
+    rating: placeholderRating,
+    flags: [
+      "Brief lists the Refill Kit as 50 patches; US Figma shows 60.",
+      "Home page Figma shows the Refill Kit at $299; Shop page shows $229 (Shop value used).",
+    ],
+  },
+
+  // ───────────────────────── Singapore ─────────────────────────
+  {
+    slug: "travel-kit",
+    market: "sg",
+    category: "kits",
+    name: "Travel Kit",
+    totalPatches: 15,
+    unitLabel: "1 device",
+    unitDetail: "10 patches + 5 bonus patches",
+    price: 749,
+    image: "/images/shop/sg-travel.png",
+    imageAlt: "Travel Kit — RUBA pouch and patches on an airplane tray table",
+    rating: placeholderRating,
+    flags: ["Brief lists the Travel Kit with 5 patches; SG Figma shows 15 (10 + 5 bonus)."],
+  },
+  {
+    slug: "premium-kit",
+    market: "sg",
+    category: "kits",
+    name: "Premium Kit",
+    totalPatches: 40,
+    unitLabel: "1 device",
+    unitDetail: "30 patches + 10 bonus patches",
+    price: 819,
+    image: "/images/shop/sg-premium.png",
+    imageAlt: "Premium Kit — model wearing a RUBA patch",
+    rating: placeholderRating,
+  },
+  {
+    slug: "starter-kit",
+    market: "sg",
+    category: "kits",
+    name: "Starter Kit",
+    totalPatches: 30,
+    unitLabel: "1 device",
+    unitDetail: "30 refill patches",
+    price: 729,
+    image: "/images/shop/us-starter.png",
+    imageAlt: "Starter Kit — model wearing RUBA patches on both cheeks",
+    rating: placeholderRating,
+  },
+  {
+    slug: "gift-kit",
+    market: "sg",
+    category: "kits",
+    name: "Gift Kit",
+    totalPatches: 20,
+    unitLabel: "1 device",
+    unitDetail: "20 refill patches",
+    price: 769,
+    image: "/images/shop/us-gift.png",
+    imageAlt: "Gift Kit — RUBA shopping bag and gift box with ribbon",
+    rating: placeholderRating,
+  },
+  {
+    slug: "refill-kit",
+    market: "sg",
+    category: "refill",
+    name: "Refill Kit",
+    totalPatches: 50,
+    unitLabel: "50 replacement patches",
+    price: 149,
+    image: "/images/shop/us-refill.png",
+    imageAlt: "Refill Kit — RUBA patch sachets on a tray",
+    rating: placeholderRating,
+  },
+
+  // ───────────────────────── Taiwan (Traditional Chinese, as designed) ─────────────────────────
+  {
+    slug: "value-set",
+    market: "tw",
+    category: "kits",
+    name: "超值組合",
+    totalPatches: 5,
+    unitLabel: "1 台美容儀",
+    unitDetail: "5 片貼片",
+    price: 17900,
+    image: "/images/shop/tw-value.png",
+    imageAlt: "超值組合 — 手持 RUBA 美容儀的模特兒",
+    rating: placeholderRating,
+  },
+  {
+    slug: "family-set",
+    market: "tw",
+    category: "kits",
+    name: "家庭共享組合",
+    totalPatches: 20,
+    unitLabel: "1 台美容儀",
+    unitDetail: "20 片貼片",
+    price: 19900,
+    image: "/images/shop/tw-family.png",
+    imageAlt: "家庭共享組合 — 兩位模特兒與 RUBA 美容儀",
+    rating: placeholderRating,
+  },
+  {
+    slug: "duo-set",
+    market: "tw",
+    category: "kits",
+    name: "雙人組合",
+    totalPatches: 20,
+    unitLabel: "2 台美容儀",
+    unitDetail: "每包 10 片，共 2 包",
+    price: 36900,
+    image: "/images/shop/tw-duo.png",
+    imageAlt: "雙人組合 — 兩位配戴 RUBA 的模特兒",
+    rating: placeholderRating,
+  },
+  {
+    slug: "starter-set",
+    market: "tw",
+    category: "kits",
+    name: "入門組合",
+    totalPatches: 10,
+    unitLabel: "1 台美容儀",
+    unitDetail: "10 片貼片",
+    price: 18500,
+    image: "/images/shop/tw-starter.png",
+    imageAlt: "入門組合 — 配戴 RUBA 貼片的模特兒",
+    rating: placeholderRating,
+  },
+  {
+    slug: "gift-set",
+    market: "tw",
+    category: "kits",
+    name: "送禮組合",
+    totalPatches: 20,
+    unitLabel: "1 台美容儀",
+    unitDetail: "20 片貼片",
+    price: 19900,
+    image: "/images/shop/tw-gift.png",
+    imageAlt: "送禮組合 — RUBA 禮盒與購物袋",
+    rating: placeholderRating,
+  },
+];
+
+export function productsFor(market: MarketCode, category?: ShopCategory) {
+  return products.filter((p) => p.market === market && (!category || p.category === category));
+}
+
+export function findProduct(market: MarketCode, slug: string) {
+  return products.find((p) => p.market === market && p.slug === slug);
+}
+
+/** Cart line identity is market + slug so prices never mix across markets. */
+export const productKey = (p: Pick<Product, "market" | "slug">) => `${p.market}:${p.slug}`;
