@@ -10,10 +10,14 @@ const img = (n: string) => asset(`/images/support/${n}`);
 export const howToUse = {
   title: "How to Use",
   subtitle: "your RUBA Routine, Step by Step",
+  /** Figma 3872:49581 — full-bleed 1440 × 584 banner behind the floating header. */
+  hero: img("how-to-use-hero.png"),
+  heroAlt: "Fingers attaching a RUBA module to its patch in a softly lit bathroom",
+  /** Order is fixed on every tab state (Figma 3872:49586): Apply · Care & Maintenance · Getting Started. */
   tabs: [
     { key: "apply", label: "How to Apply" },
-    { key: "start", label: "Getting Started" },
     { key: "care", label: "Care & Maintenance" },
+    { key: "start", label: "Getting Started" },
   ] as const,
   apply: {
     title: "20 Minutes, Just for Your Skin",
