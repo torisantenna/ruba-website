@@ -1,6 +1,6 @@
 "use client";
 
-import Image from "next/image";
+import Image from "@/components/ui/ResponsiveImage";
 import Link from "next/link";
 import { useState } from "react";
 import { technology as t } from "@/content/technology";

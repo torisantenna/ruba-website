@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import Image from "next/image";
+import Image from "@/components/ui/ResponsiveImage";
 import Link from "next/link";
 import { warranty as w } from "@/content/support";
 import { site } from "@/config/site";

@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import Image from "next/image";
+import Image from "@/components/ui/ResponsiveImage";
 import Link from "next/link";
 import { shipping as s } from "@/content/support";
 import { SectionHead, SupportHeader } from "@/components/support/SupportHeader";

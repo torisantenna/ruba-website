@@ -1,6 +1,6 @@
 "use client";
 
-import Image from "next/image";
+import Image from "@/components/ui/ResponsiveImage";
 import { useEffect, useState } from "react";
 import { howToUse as h } from "@/content/support";
 import { SupportHeader } from "@/components/support/SupportHeader";
