@@ -2,6 +2,7 @@
 
 import Image from "next/image";
 import { useState } from "react";
+import { asset } from "@/lib/basePath";
 
 /**
  * RUBA News — Figma "News" (3872:47355). Headlines and thumbnails are from the design.
@@ -20,7 +21,7 @@ const articles = [
   "From Skincare to Wound Healing: The Potential of Microcurrent Patch Technology",
   "Apply It to Your Face — Microcurrent Skincare Made Simple",
   "ASEN Unveils Ultra-Small Oxygen Device ‘LOXSA’ at CES 2024, Aiming to Improve Convenience for Patients and Healthcare Professionals",
-].map((title, i) => ({ title, image: `/images/news/n${i + 1}.png`, url: "" }));
+].map((title, i) => ({ title, image: asset(`/images/news/n${i + 1}.png`), url: "" }));
 
 export function NewsList() {
   const [q, setQ] = useState("");

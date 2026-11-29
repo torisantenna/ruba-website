@@ -8,6 +8,7 @@ import { Footer } from "@/components/layout/Footer";
 import { StoreProvider } from "@/lib/store";
 import { Toaster } from "@/components/ui/Toaster";
 import { site } from "@/config/site";
+import { withBasePath } from "@/lib/basePath";
 
 export const metadata: Metadata = {
   metadataBase: new URL(site.url),
@@ -17,7 +18,7 @@ export const metadata: Metadata = {
   openGraph: {
     type: "website",
     siteName: "RUBA Official Global Store",
-    images: [{ url: "/images/home/hero.png", width: 1440, height: 730, alt: "Model wearing RUBA patches on her cheek" }],
+    images: [{ url: withBasePath("/images/home/hero.png"), width: 1440, height: 730, alt: "Model wearing RUBA patches on her cheek" }],
   },
 };
 

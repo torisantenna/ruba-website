@@ -1,13 +1,14 @@
+import { asset } from "@/lib/basePath";
 /** About RUBA copy — verbatim from Figma "About RUBA-완료" (3872:46668). */
 export const about = {
   hero: {
     title: "RUBA Story",
     text: ["Discover the story, philosophy,", "and innovation behind RUBA."],
     cta: { label: "EXPLORE OUR STORY →", href: "#philosophy" },
-    image: "/images/about/hero.png",
+    image: asset("/images/about/hero.png"),
   },
   intro: {
-    image: "/images/about/about-pouch.png",
+    image: asset("/images/about/about-pouch.png"),
     title: "About",
     lead: "Skincare shouldn’t require you to pause your day.",
     text: "RUBA was created to make skincare simpler and more effortless. With its wearable patch design and hands-free experience, RUBA brings care into your everyday routine.",
@@ -17,9 +18,9 @@ export const about = {
     title: "Technology That Fits Your Life",
     text: "An experience that requires no complex procedures or constant manual adjustments — one that allows you to care for your skin without having to pause your daily life.",
     items: [
-      { title: "EFFORTLESS", text: "An uncomplicated experience", image: "/images/about/value-effortless.png" },
-      { title: "EVERYDAY", text: "Skincare that fits naturally into your daily life", image: "/images/about/value-everyday.png" },
-      { title: "CONFIDENT", text: "Technology you can understand and trust", image: "/images/about/value-confident.png", wide: true },
+      { title: "EFFORTLESS", text: "An uncomplicated experience", image: asset("/images/about/value-effortless.png") },
+      { title: "EVERYDAY", text: "Skincare that fits naturally into your daily life", image: asset("/images/about/value-everyday.png") },
+      { title: "CONFIDENT", text: "Technology you can understand and trust", image: asset("/images/about/value-confident.png"), wide: true },
     ],
     outro: [
       "Rather than focusing on the technology itself,",
@@ -29,7 +30,7 @@ export const about = {
     outroTitle: "Three core values",
   },
   science: {
-    image: "/images/about/science.png",
+    image: asset("/images/about/science.png"),
     title: "From Science to RUBA",
     text: [
       "Built on ASEN’s expertise in material science,",

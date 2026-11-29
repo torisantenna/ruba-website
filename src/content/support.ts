@@ -1,10 +1,11 @@
+import { asset } from "@/lib/basePath";
 /**
  * Support copy — verbatim from Figma:
  *   How to use 3872:49580 (How to Apply) · 49694 (Getting Started) · 49644 (Care & Maintenance)
  *   Shipping & Returns 3872:49747 · Warranty & Service 3872:49927 · Notice 3872:50295
  * Typos in the source ("Cleanese", "Luba") are corrected/noted in README → Copy corrections.
  */
-const img = (n: string) => `/images/support/${n}`;
+const img = (n: string) => asset(`/images/support/${n}`);
 
 export const howToUse = {
   title: "How to Use",

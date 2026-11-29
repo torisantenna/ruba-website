@@ -3,6 +3,7 @@
 import { useMemo, useState } from "react";
 import { faqCategories, faqs, type FaqCategory } from "@/content/faq";
 import { site } from "@/config/site";
+import { withBasePath } from "@/lib/basePath";
 import { Accordion, AnswerPending } from "@/components/ui/Accordion";
 import { SupportHeader } from "@/components/support/SupportHeader";
 
@@ -144,10 +145,10 @@ export function FaqPage() {
               <h3 className="text-[19px] font-semibold text-heading">Order Support</h3>
               <p className="mt-1 text-[15px] text-text-2">Track a delivery, start a return or get help with a shipping issue.</p>
               <div className="mt-3 flex gap-4">
-                <a href="/account#orders" className="font-semibold text-heading underline underline-offset-4">
+                <a href={withBasePath("/account/#orders")} className="font-semibold text-heading underline underline-offset-4">
                   Track your order
                 </a>
-                <a href="/support/shipping-returns" className="font-semibold text-heading underline underline-offset-4">
+                <a href={withBasePath("/support/shipping-returns/")} className="font-semibold text-heading underline underline-offset-4">
                   Start a return
                 </a>
               </div>

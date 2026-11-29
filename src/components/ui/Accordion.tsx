@@ -2,6 +2,7 @@
 
 import { useState, type ReactNode } from "react";
 import { ChevronDown } from "@/components/icons";
+import { withBasePath } from "@/lib/basePath";
 
 export type AccordionItem = { id: string; title: ReactNode; content: ReactNode };
 
@@ -47,7 +48,7 @@ export function AnswerPending() {
   return (
     <p>
       The approved answer hasn’t been supplied yet.{" "}
-      <a href="/support/faq#contact" className="underline underline-offset-4">
+      <a href={withBasePath("/support/faq/#contact")} className="underline underline-offset-4">
         Contact RUBA Support
       </a>{" "}
       in the meantime.
