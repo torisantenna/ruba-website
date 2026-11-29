@@ -15,8 +15,7 @@
  * protocol, data/blob, hash and relative URLs untouched. In local dev
  * (`next dev`) the same basePath is active, so paths resolve identically.
  */
-export const BASE_PATH = (process.env.NEXT_PUBLIC_BASE_PATH ?? "").replace(/\/+$/, "");
-
+export const BASE_PATH = "/ruba-website";
 export function withBasePath(path: string): string;
 export function withBasePath(path: string | undefined | null): string | undefined | null;
 export function withBasePath(path: string | undefined | null) {
