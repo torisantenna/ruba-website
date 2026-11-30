@@ -32,7 +32,7 @@ export function ShopListing() {
       >
         {t.title}
       </h1>
-      <div role="tablist" aria-label={tr("Product categories")} className="mt-8 flex flex-wrap justify-center gap-3 md:gap-8">
+      <div role="tablist" aria-label={tr("Product categories")} className="mt-8 flex justify-center gap-[clamp(4px,1.5vw,12px)] md:flex-wrap md:gap-8">
         {tabs.map((k) => {
           const active = k === tab;
           return (
@@ -42,7 +42,7 @@ export function ShopListing() {
               aria-selected={active}
               href={k === "kits" ? "/shop" : `/shop?tab=${k}`}
               scroll={false}
-              className={`inline-flex h-[44px] items-center rounded-full px-6 text-[15px] font-medium transition-colors md:h-[51px] md:px-[50px] md:text-[16px] ${
+              className={`inline-flex min-h-[44px] min-w-0 items-center justify-center rounded-full px-[clamp(8px,2.6vw,24px)] py-1 text-center text-[clamp(10.5px,2.75vw,15px)] font-medium leading-[1.2] transition-colors md:h-[51px] md:min-h-0 md:whitespace-nowrap md:px-[50px] md:py-0 md:text-[16px] md:leading-normal ${
                 active
                   ? "bg-[linear-gradient(168deg,#c2a792_0%,#855435_100%)] text-white"
                   : "border border-[#a88c77] text-[#a88c77] hover:bg-[#a88c77]/10"

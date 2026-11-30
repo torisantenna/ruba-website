@@ -15,14 +15,12 @@ export function ShippingReturnsView() {
       <div className="container-site space-y-24 pb-24 pt-16 md:space-y-[110px] md:pb-[120px] md:pt-[90px]">
         <section aria-labelledby="ship-info">
           <SectionHead eyebrow={s.info.eyebrow} title={s.info.title} />
-          <ul className="mt-10 grid gap-6 md:grid-cols-3">
+          <ul className="trio mt-10 grid gap-6 md:grid-cols-3">
             {s.info.cards.map((c) => (
-              <li key={c.title} className="flex items-center gap-5 rounded-[20px] bg-cream p-6 md:block md:p-8">
-                <Image src={c.image} alt="" width={113} height={113} className="size-[76px] shrink-0 min-[400px]:size-[88px] md:size-[113px]" />
-                <div className="min-w-0">
-                  <h3 className="text-[20px] font-semibold text-heading md:mt-4 md:text-[24px]">{c.title}</h3>
-                  <p className="mt-1 text-[15px] leading-[1.5] text-text-2 md:mt-2 md:text-[16px]">{c.text}</p>
-                </div>
+              <li key={c.title} className="rounded-[20px] bg-cream p-8">
+                <Image src={c.image} alt="" width={113} height={113} />
+                <h3 className="mt-4 text-[22px] font-semibold text-heading md:text-[24px]">{c.title}</h3>
+                <p className="mt-2 text-[16px] leading-[1.5] text-text-2">{c.text}</p>
               </li>
             ))}
           </ul>
@@ -59,14 +57,14 @@ export function ShippingReturnsView() {
             ))}
           </ol>
           <h3 className="font-display mt-20 text-[24px] font-semibold text-heading md:text-[32px]">{s.delivery.estimatesTitle}</h3>
-          <ul className="mt-6 grid gap-4 md:grid-cols-3">
+          <ul className="trio mt-6 grid gap-4 md:grid-cols-3">
             {s.delivery.estimates.map((e) => (
               <li key={e.country} className="rounded-[20px] bg-cream p-6">
-                <span aria-hidden className="text-[32px]">
+                <span aria-hidden className="text-[clamp(22px,7vw,32px)] md:text-[32px]">
                   {e.flag}
                 </span>
                 <p className="mt-2 text-[18px] text-text-2 md:text-[20px]">{e.country}</p>
-                <p className="text-[22px] font-semibold text-heading md:text-[24px]">{e.time}</p>
+                <p className="trio-t text-[22px] font-semibold text-heading md:text-[24px]">{e.time}</p>
               </li>
             ))}
           </ul>

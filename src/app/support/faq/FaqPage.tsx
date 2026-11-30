@@ -126,7 +126,7 @@ export function FaqPage() {
             {t("Need More Help?")}
           </h2>
           <p className="mt-2 text-[16px] text-text-2">{t("For help with a specific order, or anything FAQ and Q&A can’t solve, reach our team directly.")}</p>
-          <ul className="mt-8 grid gap-6 md:grid-cols-3">
+          <ul className="trio mt-8 grid gap-6 md:grid-cols-3">
             <li>
               <h3 className="text-[19px] font-semibold text-heading">{t("Contact Support")}</h3>
               <p className="mt-1 text-[15px] text-text-2">{t("Send our team a message about anything RUBA. Add your order number for a faster reply.")}</p>

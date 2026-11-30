@@ -67,15 +67,15 @@ export function TechnologyPage() {
             <p className="mt-4 max-w-[494px] text-[16px] leading-[1.55] text-white/80">{t.microcurrent.text}</p>
           </div>
           {/* 3872:46270 — icons 3872:46273 / 46280 / 46287 */}
-          <ul className="relative z-10 mt-10 flex flex-wrap gap-x-[32px] gap-y-6 xl:absolute xl:right-[7.5%] xl:top-[17.31%] xl:mt-0 xl:flex-nowrap">
+          <ul className="relative z-10 mt-10 grid grid-cols-3 gap-x-[clamp(8px,3vw,32px)] md:flex md:flex-wrap md:gap-x-[32px] md:gap-y-6 xl:absolute xl:right-[7.5%] xl:top-[17.31%] xl:mt-0 xl:flex-nowrap">
             {t.microcurrent.features.map((f, i) => {
               const Icon = MICROCURRENT_ICONS[i];
               return (
-                <li key={f.title} style={{ width: [140, 119, 120][i] }} className="flex flex-col items-center gap-[16px] text-center leading-normal">
-                  {Icon && <Icon className="size-[53.031px]" />}
-                  <span className="flex flex-col items-center gap-[3px] whitespace-nowrap">
-                    <span className="text-[16px] font-medium text-white">{f.title}</span>
-                    <span className="text-[12px] text-white/80">{f.sub}</span>
+                <li key={f.title} style={{ "--w": `${[140, 119, 120][i]}px` } as React.CSSProperties} className="flex min-w-0 flex-col items-center gap-[clamp(10px,3vw,16px)] text-center leading-normal md:w-(--w)">
+                  {Icon && <Icon className="size-[clamp(38px,11.5vw,53.031px)] md:size-[53.031px]" />}
+                  <span className="flex flex-col items-center gap-[3px] md:whitespace-nowrap">
+                    <span className="whitespace-nowrap text-[clamp(11.5px,3.4vw,16px)] font-medium text-white md:text-[16px]">{f.title}</span>
+                    <span className="text-[clamp(10px,2.9vw,12px)] text-white/80 md:text-[12px]">{f.sub}</span>
                   </span>
                 </li>
               );
@@ -97,7 +97,7 @@ export function TechnologyPage() {
           </div>
           <SkinVideo />
         </div>
-        <ol className="mt-10 grid gap-8 md:grid-cols-3 lg:mt-[230px]">
+        <ol className="trio trio-media mt-10 grid gap-8 md:grid-cols-3 lg:mt-[230px]">
           {t.skin.steps.map((st) => (
             <li key={st.n} className="flex flex-col items-start gap-4 sm:flex-row sm:gap-5 md:flex-col md:gap-4 xl:flex-row xl:gap-5">
               <Image src={st.image} alt="" width={159} height={144} className="w-[140px] shrink-0 rounded-[16px] md:w-[159px]" />

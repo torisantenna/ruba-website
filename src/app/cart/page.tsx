@@ -213,7 +213,7 @@ export default function CartPage() {
           </aside>
         </div>
       )}
-      <ul className="mt-12 grid gap-4 text-[14px] text-text-2 md:grid-cols-3">
+      <ul className="trio mt-12 grid gap-4 text-[14px] text-text-2 md:grid-cols-3">
         {t.trust.map(([title, text], i) => (
           <li key={title} className="rounded-[16px] border border-[#e3d2c7] p-5">
             <strong className="block text-heading">{title}</strong>

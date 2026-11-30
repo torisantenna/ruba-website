@@ -41,7 +41,7 @@ export function WarrantyView() {
       </section>
 
       <section aria-label={t("Find your situation")} className="container-site mt-(--space-section)">
-        <ul className="grid gap-6 md:grid-cols-3">
+        <ul className="trio grid gap-6 md:grid-cols-3">
           {w.situations.map((s) => (
             <li key={s.title} className="flex flex-col rounded-[20px] bg-cream p-8">
               <Image src={s.image} alt="" width={122} height={122} />
@@ -57,7 +57,7 @@ export function WarrantyView() {
 
       <section id="coverage" className="container-site mt-24 scroll-mt-28 md:mt-[120px]">
         <SectionHead eyebrow={w.coverage.eyebrow} title={w.coverage.title} text={w.coverage.text} />
-        <dl className="mt-10 grid gap-6 md:grid-cols-3">
+        <dl className="trio mt-10 grid gap-6 md:grid-cols-3">
           {w.coverage.facts.map((f) => (
             <div key={f.title} className="rounded-[20px] border border-[#e3d2c7] p-6">
               <dt className="text-[18px] font-semibold text-heading">
@@ -68,16 +68,16 @@ export function WarrantyView() {
             </div>
           ))}
         </dl>
-        <div className="mt-6 grid gap-6 md:grid-cols-2">
+        <div className="mt-6 grid grid-cols-2 gap-[clamp(8px,2.4vw,24px)] md:gap-6">
           {[
             { t: "Covered", list: w.coverage.covered, ok: true },
             { t: "Not covered", list: w.coverage.notCovered, ok: false },
           ].map((g) => (
-            <div key={g.t} className="rounded-[20px] bg-cream p-8">
-              <h3 className="text-[22px] font-semibold text-heading">{t(g.t)}</h3>
-              <ul className="mt-5 space-y-4">
+            <div key={g.t} className="rounded-[20px] bg-cream p-[clamp(12px,4vw,32px)] md:p-8">
+              <h3 className="text-[clamp(14px,4.4vw,22px)] font-semibold text-heading md:text-[22px]">{t(g.t)}</h3>
+              <ul className="mt-[clamp(10px,3vw,20px)] space-y-[clamp(8px,2.4vw,16px)] md:mt-5 md:space-y-4">
                 {g.list.map((x) => (
-                  <li key={x} className="flex gap-3 text-[16px] leading-[1.5] text-text md:text-[17px]">
+                  <li key={x} className="flex gap-[clamp(6px,2vw,12px)] text-[clamp(11.5px,3.3vw,16px)] leading-[1.45] text-text md:text-[17px] md:leading-[1.5]">
                     <span aria-hidden className={`mt-0.5 grid size-5 shrink-0 place-items-center rounded-full text-[11px] ${g.ok ? "bg-[#6f8b62] text-white" : "bg-[#d6c4b8] text-heading"}`}>
                       {g.ok ? "✓" : "✕"}
                     </span>
@@ -147,7 +147,7 @@ export function WarrantyView() {
 
       <section id="help" className="container-site mt-24 scroll-mt-28 md:mt-[120px]">
         <SectionHead title={w.help.title} text={w.help.text} />
-        <ul className="mt-10 grid gap-6 md:grid-cols-3">
+        <ul className="trio mt-10 grid gap-6 md:grid-cols-3">
           <li className="rounded-[20px] bg-cream p-8">
             <h3 className="text-[20px] font-semibold text-heading">{t("RUBA Assistant")}</h3>
             <p className="mt-2 text-[15px] text-text-2">{t("Instant answers about using RUBA, orders and returns—any time.")}</p>
