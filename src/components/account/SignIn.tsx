@@ -14,8 +14,10 @@ const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 
 /**
  * Sign in — Figma Onboarding "05 Sign In — United States" (3872:47786) / "06 … Taiwan" / "07 … Singapore".
- * Demo authentication (guideline §10): any well-formed test e-mail + any test password opens TINO's Passport.
- * The password never leaves this component: it is validated for length only and is not stored or sent.
+ * Universal demo sign-in: any well-formed test e-mail + any test password (4+ characters) opens that
+ * e-mail's own demo Passport (created on first sign-in, restored afterwards). No sign-up or e-mail
+ * verification is needed. The password never leaves this component: it is checked for length only,
+ * cleared after submit and never stored, sent or logged.
  */
 export function SignIn() {
   const { market, setMarket, signIn } = useStore();
@@ -54,7 +56,7 @@ export function SignIn() {
     finish(email);
   };
 
-  // Social buttons simulate the provider for the demo and sign in as the sample member.
+  // Social buttons simulate the provider for the demo (no real OAuth).
   const social = market.code === "tw" ? (["line", "google", "apple"] as const) : (["google", "apple"] as const);
 
   return (
@@ -153,7 +155,12 @@ export function SignIn() {
                 key={s}
                 type="button"
                 disabled={busy}
-                onClick={() => finish(email && EMAIL.test(email) ? email : "marineridge@gmail.com")}
+                onClick={() => {
+                  // Demo social sign-in — no Google / Apple / LINE account is contacted.
+                  // Uses the typed e-mail when valid, otherwise a shared demo profile for that provider.
+                  setErrors({});
+                  finish(EMAIL.test(email.trim()) ? email : `${s}.demo@ruba.example`);
+                }}
                 className={`flex h-[50px] w-full items-center justify-center gap-2.5 rounded-full text-[15px] font-medium transition-colors disabled:opacity-60 ${
                   s === "apple"
                     ? "bg-black text-white hover:bg-black/85"

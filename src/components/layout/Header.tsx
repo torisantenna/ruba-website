@@ -29,7 +29,7 @@ function isActive(pathname: string, item: NavItem) {
 
 export function Header() {
   const pathname = usePathname();
-  const { count, market, setMarket, hydrated, signedIn } = useStore();
+  const { count, market, setMarket, hydrated, signedIn, profile } = useStore();
   const { t } = useT();
   const changeMarket = (c: MarketCode) => {
     if (!setMarket(c)) toast(market.code === "tw" ? "付款處理中，暫時無法變更國家。" : "Country is locked while your payment is processing.");
@@ -217,7 +217,7 @@ export function Header() {
             </Link>
             <Link
               href={signedIn ? "/account#membership" : "/account"}
-              aria-label={signedIn ? t("RUBA Passport (signed in as TINO)") : t("Sign in to RUBA Passport")}
+              aria-label={signedIn ? `${t("RUBA Passport")} · ${profile?.name ?? ""}` : t("Sign in to RUBA Passport")}
               className="relative grid size-9 place-items-center rounded-full transition-opacity hover:opacity-70"
             >
               <UserIcon />

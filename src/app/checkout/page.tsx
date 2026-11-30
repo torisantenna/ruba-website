@@ -20,7 +20,7 @@ import {
   type ShippingId,
 } from "@/lib/checkout";
 import { commerceCopy, formatDate } from "@/content/commerce";
-import { tino, type Address, type Order } from "@/data/demo";
+import { type Address, type Order } from "@/data/demo";
 import { Steps } from "@/components/ui/Steps";
 import { DemoBadge, Icon, inputCls } from "@/components/account/ui";
 import { AddressLines, Totals } from "@/components/commerce/OrderBits";
@@ -40,7 +40,9 @@ const postalRule: Record<MarketCode, RegExp> = { us: /^\d{5}(-\d{4})?$/, sg: /^\
 
 export default function CheckoutPage() {
   const store = useStore();
-  const { lines, market, hydrated, signedIn, email: memberEmail, promoCode, benefitUses, setCheckoutLocked } = store;
+  const { lines, market, hydrated, signedIn, email: memberEmail, profile, promoCode, benefitUses, setCheckoutLocked } = store;
+  const savedAddress = profile?.address;
+  const savedPhone = profile?.phone;
   const c = commerceCopy(market);
   const t = c.checkout;
   const router = useRouter();
@@ -70,7 +72,8 @@ export default function CheckoutPage() {
 
   // (Declared after the reset above so that, on a market change, the reset runs first and the
   // saved address is filled back in — effects run in declaration order.)
-  // Prefill for the signed-in demo member: the default address (US address book) and contact details.
+  // Prefill for the signed-in demo member: their e-mail, plus the saved US address / phone when the
+  // account has one (only the reference account TINO does — other demo users start empty).
   // Runs on entry and after a market change; never overwrites an address the shopper has started typing.
   // Markets with no saved address (TW / SG) start with empty address fields and the member e-mail.
   useEffect(() => {
@@ -79,13 +82,13 @@ export default function CheckoutPage() {
       const typed = (["firstName", "lastName", "street", "apt", "city", "region", "postal"] as const).some((k) => prev[k]);
       if (typed) return prev;
       const contact = {
-        email: prev.email || (memberEmail ?? tino.email),
+        email: prev.email || (memberEmail ?? ""),
         // the demo member's saved phone is a US number: keep it for the US only
-        phone: market.code === "us" ? prev.phone || tino.phone : prev.phone === tino.phone ? "" : prev.phone,
+        phone: savedPhone ? (market.code === "us" ? prev.phone || savedPhone : prev.phone === savedPhone ? "" : prev.phone) : prev.phone,
       };
-      return market.code === "us" ? { ...prev, ...tino.address, ...contact } : { ...prev, ...contact };
+      return market.code === "us" && savedAddress ? { ...prev, ...savedAddress, ...contact } : { ...prev, ...contact };
     });
-  }, [hydrated, signedIn, memberEmail, market.code]);
+  }, [hydrated, signedIn, memberEmail, market.code, savedAddress, savedPhone]);
 
   // Freeze the country from payment onwards so the amount can't change mid-payment (guideline §06).
   useEffect(() => {
@@ -195,7 +198,7 @@ export default function CheckoutPage() {
     }
     const opt = options.find((o) => o.id === ship)!;
     const [, latest] = etaRange(today, opt.minDays, opt.maxDays);
-    const number = newOrderNumber(store.orders.map((o) => o.number));
+    const number = newOrderNumber(store.orderNumbersInUse);
     const order: Order = {
       number,
       placedAt: new Date().toISOString(),
@@ -262,7 +265,7 @@ export default function CheckoutPage() {
       <div className="mt-6 flex flex-wrap items-end justify-between gap-4">
         <div>
           <h1 className="font-display text-[44px] font-medium text-heading md:text-[56px]">{t.title}</h1>
-          <p className="mt-1 text-[15px] text-text-2">{signedIn ? t.memberLead(tino.name) : t.guestLead}</p>
+          <p className="mt-1 text-[15px] text-text-2">{signedIn ? t.memberLead(profile?.name ?? "") : t.guestLead}</p>
         </div>
         {stepper}
       </div>
@@ -312,8 +315,8 @@ export default function CheckoutPage() {
                 <legend className="sr-only">{t.shippingAddress}</legend>
                 <div className="flex flex-wrap items-baseline justify-between gap-2">
                   <h2 className="text-[20px] font-medium text-heading">{t.shippingAddress}</h2>
-                  {signedIn && market.code === "us" && (
-                    <button type="button" onClick={() => setF({ ...f, ...tino.address })} className="text-[13px] text-heading underline underline-offset-4">
+                  {signedIn && market.code === "us" && savedAddress && (
+                    <button type="button" onClick={() => setF({ ...f, ...savedAddress })} className="text-[13px] text-heading underline underline-offset-4">
                       {t.savedAddress}
                     </button>
                   )}

@@ -7,7 +7,7 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import { formatMoney, marketOrder, markets, type MarketCode } from "@/config/markets";
 import { commerceCopy, formatDate } from "@/content/commerce";
 import { useT } from "@/i18n";
-import { BENEFITS_FOR_NEXT_TIER, benefits, tierInfo, tino, type Benefit, type Device, type Order } from "@/data/demo";
+import { BENEFITS_FOR_NEXT_TIER, benefits, tierInfo, type Benefit, type Device, type Order } from "@/data/demo";
 import { asset } from "@/lib/basePath";
 import { useStore } from "@/lib/store";
 import { toast } from "@/components/ui/Toaster";
@@ -105,7 +105,7 @@ export function Passport() {
             type="button"
             onClick={() => {
               signOut();
-              toast(market.code === "tw" ? "已登出，展示資料已重設。" : "Signed out — demo data has been reset.");
+              toast(t.signedOut);
               router.push("/account");
             }}
             className="mx-auto mt-4 flex items-center gap-3 rounded-full px-4 py-1.5 text-[15px] text-button-dark hover:bg-[#f3e6dd] lg:mt-5"
@@ -142,13 +142,18 @@ export function Passport() {
 /* ───────────────────────── My Membership ───────────────────────── */
 
 function Membership() {
-  const { market, setMarket, email } = useStore();
+  const { market, setMarket, profile } = useStore();
   const t = commerceCopy(market).passport;
   const { t: tr } = useT();
-  const fmt = (d: string) => formatDate(d, markets.us, { day: "2-digit", month: "short", year: "numeric" }).toUpperCase();
-  const mrz = `P<RUBA<<${tino.name}<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<`.slice(0, 44);
-  const mrz2 = `${tino.memberId}USA${tino.memberSince.replace(/-/g, "").slice(2)}PLUS<<<<<<<<<<<<<<<<<<`.slice(0, 44);
   const [setting, setSetting] = useState<string | null>(null);
+  if (!profile) return null;
+  const fmt = (d: string) => formatDate(d, markets.us, { day: "2-digit", month: "short", year: "numeric" }).toUpperCase();
+  const displayName = profile.name.toUpperCase();
+  const mrzName = displayName.replace(/[^A-Z]+/g, "<");
+  const country = { us: "USA", tw: "TWN", sg: "SGP" }[profile.region];
+  const mrz = `P<RUBA<<${mrzName}<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<`.slice(0, 44);
+  const mrz2 = `${profile.memberId}${country}${profile.memberSince.replace(/-/g, "").slice(2)}PLUS<<<<<<<<<<<<<<<<<<`.slice(0, 44);
+  const initials = profile.name.split(" ").map((w) => w[0]).join("").slice(0, 2).toUpperCase();
 
   return (
     <div className="space-y-12">
@@ -168,11 +173,17 @@ function Membership() {
             </div>
             <div className="mt-[3.5%] flex gap-[4%]">
               <div className="relative aspect-[193/250] w-[23%] shrink-0 overflow-hidden rounded-[10px]">
-                <Image src={tino.portrait} alt={`${tino.name} member photo`} fill sizes="180px" className="object-cover" />
+                {profile.portrait ? (
+                  <Image src={profile.portrait} alt={`${profile.name} member photo`} fill sizes="180px" className="object-cover" />
+                ) : (
+                  <span aria-hidden className="font-display grid size-full place-items-center bg-[#e9d6c9] text-[clamp(18px,4vw,40px)] font-medium tracking-[0.06em] text-[#8b5a43]">
+                    {initials}
+                  </span>
+                )}
               </div>
               <dl className="grid flex-1 grid-cols-2 content-start gap-x-[6%] gap-y-[7%] text-[clamp(8px,1.6vw,15px)] font-medium">
-                <Field k={t.card.name} v={tino.name} />
-                <Field k={t.card.id} v={tino.memberId} />
+                <Field k={t.card.name} v={displayName} />
+                <Field k={t.card.id} v={profile.memberId} />
                 <div>
                   <dt className="text-[clamp(5px,0.85vw,8px)] tracking-[0.18em] text-[#a2806f]">{t.card.tier}</dt>
                   <dd className="mt-1">
@@ -181,9 +192,9 @@ function Membership() {
                     </span>
                   </dd>
                 </div>
-                <Field k={t.card.region} v={markets[tino.region].label.toUpperCase()} />
-                <Field k={t.card.since} v={fmt(tino.memberSince)} />
-                <Field k={t.card.valid} v={fmt(tino.validThru)} />
+                <Field k={t.card.region} v={markets[profile.region].label.toUpperCase()} />
+                <Field k={t.card.since} v={fmt(profile.memberSince)} />
+                <Field k={t.card.valid} v={fmt(profile.validThru)} />
               </dl>
             </div>
             <div className="flex items-end gap-[3%] font-mono text-[clamp(6px,1.25vw,12px)] tracking-[0.12em] text-[#8d6a59]">
@@ -201,7 +212,7 @@ function Membership() {
           </div>
         </div>
         <p className="mx-auto mt-3 max-w-[760px] text-right text-[14px] text-muted">
-          {email ?? tino.email} ·{" "}
+          {profile.email} ·{" "}
           <button type="button" onClick={() => setSetting(t.editProfile)} className="underline-offset-4 hover:text-heading hover:underline">
             {t.editProfile}
           </button>
@@ -259,9 +270,13 @@ function Membership() {
             <p className="flex items-center gap-2 text-[17px] text-heading">
               {t.shippingAddresses} <span className="rounded-full bg-[#eadfd7] px-2 py-0.5 text-[11px] text-button-dark">{t.defaultAddr}</span>
             </p>
-            <p className="mt-1">
-              {tino.address.firstName} {tino.address.lastName} · {tino.address.street}, {tino.address.apt}, {tino.address.city}, {tino.address.region} {tino.address.postal} · United States
-            </p>
+            {profile.address ? (
+              <p className="mt-1">
+                {profile.address.firstName} {profile.address.lastName} · {profile.address.street}, {profile.address.apt}, {profile.address.city}, {profile.address.region} {profile.address.postal} · United States
+              </p>
+            ) : (
+              <p className="mt-1">{t.noAddress}</p>
+            )}
           </div>
         </div>
       </div>
@@ -271,15 +286,15 @@ function Membership() {
         <dl className="mt-5 space-y-2 rounded-[12px] bg-white p-4 text-[14px]">
           <div className="flex justify-between gap-4">
             <dt className="text-text-2">{tr("Name")}</dt>
-            <dd className="text-heading">{tino.name}</dd>
+            <dd className="text-heading">{profile.name}</dd>
           </div>
           <div className="flex justify-between gap-4">
             <dt className="text-text-2">{tr("Email")}</dt>
-            <dd className="text-heading">{email ?? tino.email}</dd>
+            <dd className="text-heading">{profile.email}</dd>
           </div>
           <div className="flex justify-between gap-4">
             <dt className="text-text-2">{tr("Phone")}</dt>
-            <dd className="text-heading">{tino.phone}</dd>
+            <dd className="text-heading">{profile.phone ?? "—"}</dd>
           </div>
         </dl>
         <button type="button" onClick={() => setSetting(null)} className="pill mt-6 w-full bg-button-dark text-white">
@@ -329,6 +344,9 @@ function Devices() {
       <div>
         <h2 className="text-[26px] font-semibold text-heading md:text-[28px]">{t.registered}</h2>
         <div className="mt-5 space-y-8">
+          {devices.length === 0 && (
+            <p className="rounded-[16px] border border-dashed border-[#cdb6a8] bg-cream px-6 py-8 text-center text-[15px] text-text-2">{t.noDevices}</p>
+          )}
           {devices.map((d) => {
             const active = new Date(d.warrantyUntil) >= new Date();
             return (
@@ -817,7 +835,11 @@ function Benefits({ goOrders }: { goOrders: () => void }) {
         </div>
         {/* Timeline built from live data (Figma "Benefit Usage History" stair visual, without baked-in dates) */}
         <ol className="relative mt-5 space-y-4 rounded-[20px] bg-[linear-gradient(160deg,#f6e8de,#ead5c7)] p-5 md:p-8">
-          <span aria-hidden className="absolute bottom-10 left-[38px] top-10 w-px bg-[#c9a995] md:left-[54px]" />
+          {benefitUses.length === 0 ? (
+            <li className="py-6 text-center text-[15px] text-text-2">{t.noHistory}</li>
+          ) : (
+            <span aria-hidden className="absolute bottom-10 left-[38px] top-10 w-px bg-[#c9a995] md:left-[54px]" />
+          )}
           {benefitUses.map((u, i) => {
             const b = benefits.find((x) => x.id === u.id);
             return (
