@@ -7,22 +7,20 @@ import { useT } from "@/i18n";
 /**
  * Product Structure explorer — Figma 3872:46233 (default/DEVICE), 46378 (PATCH), 46523 (CONTACT).
  *
- * Click-only: DEVICE / PATCH / CONTACT change ONLY when their button is clicked or tapped (and
- * Reset returns to the assembled first frame). Wheel, trackpad and swipes over the visual are not
- * intercepted, so the page always scrolls normally and the current selection is kept.
+ * Two independent pieces of state:
+ *  - selectedStage (`stage`): the assembled default / PATCH / DEVICE / CONTACT. Changed ONLY by a
+ *    button click/tap or Reset — never by the wheel, scrolling, playback position or a video ending.
+ *  - videoProgress (`pos`): currentTime of the selected stage's video. Changed by the wheel and by
+ *    the button/Reset transition. Videos are never `play()`ed.
  *
- * The three original videos form ONE continuous timeline:
+ * Wheel / trackpad over the visual scrubs the selected video: down = forward, up = backward, speed
+ * follows the wheel and it stops the moment the wheel stops. It never crosses into another video:
+ * at the first frame (scrolling up) or last frame (scrolling down) the event is left alone, so the
+ * page scrolls on. Outside the visual and on touch screens the page scrolls normally.
  *
- *   stage 00 (assembled, device@0) ─ patch 0→3.3 ─ PATCH ─ device 0→3.1 ─ DEVICE ─ contact 0→2.9 ─ CONTACT
- *
- * A single position `pos` (seconds along that timeline) drives which video is visible and its
- * `currentTime`; videos are never `play()`ed. A button eases `pos` to its stage's point along the
- * timeline (the existing segments and cross-fades); the selected button and copy switch at once.
- *
- * Crossing a segment boundary seeks the incoming video to the matching frame while the outgoing
- * one stays on screen; only once that frame is decoded does the 280 ms cross-fade start, so there
- * is no black frame or flicker. Seeks are only issued when the previous one has rendered (every
- * frame is a keyframe), so there is no backlog in either direction.
+ * Buttons keep the existing transitions (scrub within a video, or cross-fade to the next video's
+ * first frame and scrub to the stage frame; backwards: rewind, then cross-fade). The incoming video
+ * is revealed only after its frame is decoded, so there is no black frame or flicker.
  *
  * All three videos are fetched completely (blob URLs) as the section approaches the viewport, so
  * seeking never waits on the network. Each <video> shows its first-frame poster until decoded.
@@ -41,21 +39,8 @@ const FADE_MS = 280; // cross-fade between videos
 const SCRUB_RATE = 0.7; // buttons/Reset: ms of animation per ms of footage (≈1.4× real time)
 const SMOOTH_MS = 40; // settle time constant when not tweening
 
-/** Timeline: segment i plays STAGES[i+1].video from 0 to STAGES[i+1].time. */
-const SEGMENTS = STAGES.slice(1).reduce<{ video: VideoKey; start: number; end: number }[]>((acc, s) => {
-  const start = acc.length ? acc[acc.length - 1].end : 0;
-  acc.push({ video: s.video as VideoKey, start, end: start + s.time });
-  return acc;
-}, []);
-/** Timeline position of every stage (stage 0 = 0, stage i = end of segment i-1). */
-const POINTS = [0, ...SEGMENTS.map((s) => s.end)];
-
-/** Which video and frame represent timeline position `p`. */
-const locate = (p: number): { video: VideoKey; time: number } => {
-  if (p <= 0) return { video: STAGES[0].video as VideoKey, time: STAGES[0].time };
-  const seg = SEGMENTS.find((s) => p <= s.end) ?? SEGMENTS[SEGMENTS.length - 1];
-  return { video: seg.video, time: Math.min(p, seg.end) - seg.start };
-};
+const SEC_PER_PX = 0.0045; // wheel: seconds of the current video per pixel of wheel delta (one mouse notch ≈ 0.45 s)
+const END_PAD = 0.04; // stay just inside the last frame (seeking to `duration` can blank in some browsers)
 
 /** Figma sets the hint and Reset in Inter (not bundled → system fallback). */
 const INTER = 'Inter, "DM Sans Variable", ui-sans-serif, system-ui, sans-serif';
@@ -66,6 +51,7 @@ const pct = (v: number, of: number) => `${(v / of) * 100}%`;
 export function StructureExplorer() {
   const { L, t: tr } = useT();
   const SL = L(S);
+  /** selectedStage — DEVICE / PATCH / CONTACT (+ the assembled default). Changed ONLY by a click/tap or Reset. */
   const [stage, setStage] = useState(0);
   const [visible, setVisible] = useState<VideoKey>(STAGES[0].video as VideoKey);
   const [sources, setSources] = useState<Partial<Record<VideoKey, string>>>({});
@@ -77,9 +63,14 @@ export function StructureExplorer() {
   const stageRef = useRef(0);
   const visibleRef = useRef<VideoKey>(STAGES[0].video as VideoKey);
   const readyRef = useRef(false);
-  const posRef = useRef(0); // displayed timeline position
-  const targetRef = useRef(0); // resting position (equals pos once a tween ends)
-  const tweenRef = useRef<{ from: number; to: number; start: number; dur: number } | null>(null);
+  /** The video the wheel controls (= the selected stage's video once a switch has finished). */
+  const activeRef = useRef<VideoKey>(STAGES[0].video as VideoKey);
+  /** videoProgress — displayed currentTime of the active video, and where the wheel wants it. */
+  const posRef = useRef<number>(STAGES[0].time);
+  const targetRef = useRef<number>(STAGES[0].time);
+  const tweenRef = useRef<{ from: number; to: number; start: number; dur: number; done?: () => void } | null>(null);
+  const switchingRef = useRef(false); // a button/Reset cross-fade between two videos is running
+  const runId = useRef(0);
   const rafRef = useRef<number | null>(null);
   const lastFrame = useRef(0);
   const reducedMotion = useRef(false);
@@ -133,7 +124,6 @@ export function StructureExplorer() {
     setVisible(k);
   }, []);
 
-  /** Selected button + copy: changed only by a click/tap (or Reset), never by the timeline. */
   const selectStage = useCallback((s: number) => {
     if (s !== stageRef.current) {
       stageRef.current = s;
@@ -155,36 +145,32 @@ export function StructureExplorer() {
     [],
   );
 
-  /**
-   * Put the frame for `p` on screen. Returns true once the right video is visible and on its frame.
-   * The incoming video is only revealed after its frame has decoded → no black frame on a switch.
-   */
-  const render = useCallback(
-    (p: number) => {
-      const { video, time } = locate(p);
-      const v = videoEls.current[video];
-      if (!v) return true;
-      if (!v.paused) v.pause();
-      const onFrame = Math.abs(v.currentTime - time) < 0.001;
-      // only issue a new seek once the previous one has rendered → no backlog in either direction
-      if (!v.seeking && !onFrame) v.currentTime = time;
-      if (video !== visibleRef.current && !v.seeking && v.readyState >= 2 && Math.abs(v.currentTime - time) < 0.08) show(video);
-      return video === visibleRef.current && !v.seeking && onFrame;
-    },
-    [show],
-  );
+  /** Put the active video on time `p`. Returns true once that frame is on screen. */
+  const render = useCallback((p: number) => {
+    const v = videoEls.current[activeRef.current];
+    if (!v) return true;
+    if (!v.paused) v.pause();
+    const onFrame = Math.abs(v.currentTime - p) < 0.001;
+    // only issue a new seek once the previous one has rendered → no backlog in either direction
+    if (!v.seeking && !onFrame) v.currentTime = p;
+    return !v.seeking && onFrame;
+  }, []);
 
-  /* ---------- one rAF loop for button / Reset tweens ---------- */
+  /* ---------- one rAF loop: wheel smoothing + button/Reset tweens, on the active video only ---------- */
   const tick = useCallback(
     (now: number) => {
       const dt = Math.min(64, now - (lastFrame.current || now));
       lastFrame.current = now;
       const tw = tweenRef.current;
+      let finished: (() => void) | undefined;
       if (tw) {
         const k = Math.min(1, (now - tw.start) / tw.dur);
         posRef.current = tw.from + (tw.to - tw.from) * easeInOutCubic(k);
         targetRef.current = posRef.current;
-        if (k >= 1) tweenRef.current = null;
+        if (k >= 1) {
+          tweenRef.current = null;
+          finished = tw.done;
+        }
       } else {
         const gap = targetRef.current - posRef.current;
         posRef.current = Math.abs(gap) < 0.002 ? targetRef.current : posRef.current + gap * (1 - Math.exp(-dt / SMOOTH_MS));
@@ -196,6 +182,7 @@ export function StructureExplorer() {
         rafRef.current = null;
         lastFrame.current = 0;
       }
+      finished?.();
     },
     [render],
   );
@@ -211,26 +198,75 @@ export function StructureExplorer() {
     [],
   );
 
-  /* ---------- buttons / Reset: ease along the same timeline to a stage ---------- */
+  /** Ease the active video to `to` (existing button scrub speed). */
+  const tweenTo = useCallback(
+    (to: number, done?: () => void) => {
+      const from = posRef.current;
+      const dist = Math.abs(to - from);
+      const dur = reducedMotion.current ? 200 : Math.min(1800, Math.max(500, dist * 1000 * SCRUB_RATE));
+      tweenRef.current = dist < 0.001 ? null : { from, to, start: performance.now(), dur, done };
+      if (!tweenRef.current) {
+        targetRef.current = posRef.current = to;
+        done?.();
+      }
+      kick();
+    },
+    [kick],
+  );
+
+  /* ---------- buttons / Reset: select a stage, then show its video at the stage's frame ----------
+   * Same transitions as before:
+   *  - same video      → scrub to the stage frame
+   *  - forward, other  → cross-fade to the next video's first frame, then scrub to the stage frame
+   *  - backward, other → rewind the current video to 0, then cross-fade to the target video already
+   *                      parked at its stage frame
+   */
   const goTo = useCallback(
     (index: number) => {
       const next = Math.max(0, Math.min(LAST, index));
-      const to = POINTS[next];
+      const from = stageRef.current;
+      const target = STAGES[next];
+      const tv = target.video as VideoKey;
       selectStage(next); // the clicked button and its copy are active immediately
+      const id = ++runId.current;
       if (!readyRef.current) {
         // videos not decoded yet: switch posters only
-        posRef.current = targetRef.current = to;
-        show(STAGES[next].video as VideoKey);
+        activeRef.current = tv;
+        posRef.current = targetRef.current = target.time;
+        show(tv);
         return;
       }
-      const from = posRef.current;
-      const dist = Math.abs(to - from);
-      if (dist < 0.001 && !tweenRef.current) return;
-      const dur = reducedMotion.current ? 200 : Math.min(1800, Math.max(500, dist * 1000 * SCRUB_RATE));
-      tweenRef.current = { from, to, start: performance.now(), dur };
-      kick();
+      if (tv === activeRef.current) {
+        switchingRef.current = false;
+        tweenTo(target.time);
+        return;
+      }
+      switchingRef.current = true;
+      const finish = () => {
+        if (id === runId.current) switchingRef.current = false;
+      };
+      if (next > from) {
+        void seek(tv, 0).then(() => {
+          if (id !== runId.current) return;
+          activeRef.current = tv;
+          posRef.current = targetRef.current = 0;
+          show(tv);
+          tweenTo(target.time, finish);
+        });
+      } else {
+        tweenTo(0, () => {
+          if (id !== runId.current) return;
+          void seek(tv, target.time).then(() => {
+            if (id !== runId.current) return;
+            activeRef.current = tv;
+            posRef.current = targetRef.current = target.time;
+            show(tv);
+            window.setTimeout(finish, FADE_MS);
+          });
+        });
+      }
     },
-    [kick, selectStage, show],
+    [seek, selectStage, show, tweenTo],
   );
 
   /* ---------- once every video has its first frame: park each on the right frame ---------- */
@@ -238,13 +274,42 @@ export function StructureExplorer() {
   const onLoaded = (k: VideoKey) => {
     decoded.current.add(k);
     if (readyRef.current || decoded.current.size < VIDEO_KEYS.length) return;
-    const cur = locate(posRef.current);
-    Promise.all(VIDEO_KEYS.map((key) => seek(key, key === cur.video ? cur.time : 0))).then(() => {
+    const cur = activeRef.current;
+    Promise.all(VIDEO_KEYS.map((key) => seek(key, key === cur ? posRef.current : 0))).then(() => {
       readyRef.current = true;
       setReady(true);
-      show(cur.video);
+      show(cur);
     });
   };
+
+  /* ---------- wheel: scrubs the ACTIVE video only; never changes the selection or the video ----------
+   * Native listener so preventDefault works (React's is passive). At the first frame scrolling up, or
+   * the last frame scrolling down, the event is left alone → the page scrolls on. Outside the visual
+   * nothing is intercepted. Mouse wheels and trackpads both arrive here (pixel/line/page deltas). */
+  useEffect(() => {
+    const el = viewportRef.current;
+    if (!el) return;
+    const onWheel = (e: WheelEvent) => {
+      if (e.ctrlKey || !readyRef.current) return; // pinch-zoom, or nothing to scrub yet
+      const unit = e.deltaMode === 1 ? 16 : e.deltaMode === 2 ? window.innerHeight : 1;
+      const dy = e.deltaY * unit;
+      if (!dy || Math.abs(dy) <= Math.abs(e.deltaX * unit)) return; // horizontal intent
+      if (switchingRef.current) {
+        e.preventDefault(); // a button cross-fade is running: hold still, don't jump the page
+        return;
+      }
+      const d = videoEls.current[activeRef.current]?.duration;
+      const max = d && Number.isFinite(d) ? Math.max(0, d - END_PAD) : 0; // last scrubbable frame
+      const base = tweenRef.current ? posRef.current : targetRef.current;
+      if ((dy < 0 && base <= 0) || (dy > 0 && base >= max)) return; // boundary → normal page scroll
+      e.preventDefault();
+      tweenRef.current = null; // the wheel takes over from a same-video button scrub
+      targetRef.current = Math.max(0, Math.min(max, base + dy * SEC_PER_PX));
+      kick();
+    };
+    el.addEventListener("wheel", onWheel, { passive: false });
+    return () => el.removeEventListener("wheel", onWheel);
+  }, [kick]);
 
   /* ---------- buttons ---------- */
   const onTab = (key: string) => {
@@ -266,7 +331,7 @@ export function StructureExplorer() {
           data-stage={current.key}
           data-ready={ready || undefined}
           className="relative aspect-square w-full max-w-[440px]"
-          aria-label={tr("Product structure visual. Use the DEVICE, PATCH and CONTACT buttons to explore.")}
+          aria-label={tr("Product structure visual. Scroll over it to move through the video; use the DEVICE, PATCH and CONTACT buttons to switch.")}
         >
           {VIDEO_KEYS.map((k) => {
             const cfg = S.videos[k];
