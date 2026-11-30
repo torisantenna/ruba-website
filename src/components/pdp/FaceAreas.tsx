@@ -69,12 +69,15 @@ export function FaceAreas({
   t: (s: string) => string;
 }) {
   const [hover, setHover] = useState<string | null>(null);
-  const selected = AREAS.find((a) => a.tab === active)?.id;
+  // One shared selection (the modal's `active`): only the area that matches it is rendered at all.
+  // Whole-skin results (hydration/elasticity/texture) render no area, so the photo stays clean.
+  const shown = AREAS.filter((a) => a.tab === active);
+  const selected = shown[0]?.id;
 
   return (
     <div className="absolute inset-0 [container-type:inline-size]">
       <svg viewBox={`0 0 ${W} ${H}`} preserveAspectRatio="xMidYMid slice" className="absolute inset-0 size-full" aria-hidden>
-        {AREAS.map((a) => {
+        {shown.map((a) => {
           const on = a.id === selected || a.id === hover;
           const dim = !!selected && !on;
           return (
@@ -98,7 +101,7 @@ export function FaceAreas({
         })}
       </svg>
 
-      {AREAS.map((a) => {
+      {shown.map((a) => {
         const o = outcomes.find((x) => x.key === a.tab);
         const isSel = a.id === selected;
         return (
