@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState, type MouseEvent } from "react";
+import { useT } from "@/i18n";
 
 type Anchor = { label: string; href: string };
 
@@ -15,6 +16,7 @@ type Anchor = { label: string; href: string };
  * controls inside the Product Structure explorer.
  */
 export function SectionNav({ anchors }: { anchors: readonly Anchor[] }) {
+  const { t } = useT();
   const [active, setActive] = useState(anchors[0]?.href ?? "");
   const lockUntil = useRef(0);
   const listRef = useRef<HTMLUListElement>(null);
@@ -67,7 +69,7 @@ export function SectionNav({ anchors }: { anchors: readonly Anchor[] }) {
   }, []);
 
   return (
-    <nav aria-label="On this page" className="container-site mt-10 flex justify-center">
+    <nav aria-label={t("On this page")} className="container-site mt-10 flex justify-center">
       <ul
         ref={listRef}
         className="flex max-w-full overflow-x-auto rounded-[999px] border-2 border-[#dcd0c5] bg-white p-[4px] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"

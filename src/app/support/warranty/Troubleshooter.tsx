@@ -2,9 +2,12 @@
 
 import Link from "next/link";
 import { useState } from "react";
-import { warranty } from "@/content/support";
+import { warranty as warrantyContent } from "@/content/support";
+import { useT } from "@/i18n";
 
 export function Troubleshooter() {
+  const { L, t } = useT();
+  const warranty = L(warrantyContent);
   const issues = warranty.troubleshooting.issues;
   const [i, setI] = useState(0);
   const cur = issues[i];
@@ -12,7 +15,7 @@ export function Troubleshooter() {
     <div className="mt-10 grid gap-6 rounded-[24px] bg-cream p-6 md:grid-cols-[360px_1fr] md:p-[48px]">
       <div>
         <p id="issue-label" className="text-[16px] font-medium text-text-2">
-          What’s happening?
+          {t("What’s happening?")}
         </p>
         <div role="radiogroup" aria-labelledby="issue-label" className="mt-4 space-y-3">
           {issues.map((it, k) => (
@@ -44,13 +47,13 @@ export function Troubleshooter() {
           </ol>
         ) : (
           <p className="mt-6 rounded-[12px] border border-dashed border-muted p-4 text-[15px] text-text-2">
-            Approved troubleshooting steps for this issue haven’t been supplied yet. Please contact our team.
+            {t("Approved troubleshooting steps for this issue haven’t been supplied yet. Please contact our team.")}
           </p>
         )}
         <div className="mt-8 flex flex-wrap items-center gap-4 border-t border-[#efe2d9] pt-6">
           <span className="text-[16px] font-medium text-heading">{warranty.troubleshooting.stillTitle}</span>
           <Link href="#help" className="pill bg-button-dark text-[16px] text-white">
-            Request service
+            {t("Request service")}
           </Link>
         </div>
       </div>

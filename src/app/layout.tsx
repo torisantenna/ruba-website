@@ -9,10 +9,11 @@ import { StoreProvider } from "@/lib/store";
 import { Toaster } from "@/components/ui/Toaster";
 import { site } from "@/config/site";
 import { withBasePath } from "@/lib/basePath";
+import { LocaleSync } from "@/i18n/LocaleSync";
 
 export const metadata: Metadata = {
   metadataBase: new URL(site.url),
-  title: { default: "RUBA Official Global Store — Hands-free microcurrent skincare", template: "%s · RUBA" },
+  title: { default: "RUBA Official Global Store — Hands-free microcurrent skincare", template: "%s | RUBA" },
   description:
     "RUBA is a wearable microcurrent patch device by ASEN. Hands-free skincare designed to move with you — 20 minutes, still your time.",
   openGraph: {
@@ -29,6 +30,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
     <html lang="en">
       <body>
         <StoreProvider>
+          <LocaleSync />
           <Header />
           <main id="main">{children}</main>
           <Footer />

@@ -3,6 +3,7 @@
 import Image from "@/components/ui/ResponsiveImage";
 import { useEffect, useRef, useState } from "react";
 import { technology as t } from "@/content/technology";
+import { useT } from "@/i18n";
 import { useSeamlessLoop } from "./useSeamlessLoop";
 
 /**
@@ -23,6 +24,7 @@ const FADE =
   "linear-gradient(to right, transparent 0%, #000 35.48%), linear-gradient(to bottom, #000 83.1%, transparent 100%)";
 
 export function SkinVideo() {
+  const { t: tr } = useT();
   const wrapRef = useRef<HTMLDivElement>(null);
   const videoRef = useRef<HTMLVideoElement>(null);
   const [failed, setFailed] = useState(false);
@@ -66,7 +68,7 @@ export function SkinVideo() {
     return (
       <Image
         src={K.image}
-        alt="Cross-section illustration: RUBA patch on the skin surface above dermal layers"
+        alt={tr("Cross-section illustration: RUBA patch on the skin surface above dermal layers")}
         width={BOX_W}
         height={BOX_H}
         className={BOX_CLASS}
@@ -93,7 +95,7 @@ export function SkinVideo() {
         controls={false}
         disablePictureInPicture
         disableRemotePlayback
-        aria-label="Cross-section animation: microcurrents travelling from the RUBA patch into the skin layers"
+        aria-label={tr("Cross-section animation: microcurrents travelling from the RUBA patch into the skin layers")}
         tabIndex={-1}
         onError={() => setFailed(true)}
         className="pointer-events-none absolute max-w-none"

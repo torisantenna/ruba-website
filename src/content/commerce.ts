@@ -1,6 +1,7 @@
 import type { Market, MarketCode } from "@/config/markets";
 import type { PaymentId } from "@/lib/checkout";
 import type { OrderStatus } from "@/data/demo";
+import { localize } from "@/i18n/core";
 
 /**
  * Commerce + Account + Passport copy per market (guideline §07).
@@ -647,7 +648,8 @@ const zh: Copy = {
   },
 };
 
-const byMarket: Record<MarketCode, Copy> = { us: en, sg, tw: zh };
+// Singapore English (British spelling) is applied on top of the SG overrides via the en-SG dictionary.
+const byMarket: Record<MarketCode, Copy> = { us: en, sg: localize(sg, "en-SG"), tw: zh };
 
 export function commerceCopy(market: Market) {
   return byMarket[market.code];

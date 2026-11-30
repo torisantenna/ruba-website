@@ -6,6 +6,7 @@ import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { formatMoney, marketOrder, markets, type MarketCode } from "@/config/markets";
 import { commerceCopy, formatDate } from "@/content/commerce";
+import { useT } from "@/i18n";
 import { BENEFITS_FOR_NEXT_TIER, benefits, tierInfo, tino, type Benefit, type Device, type Order } from "@/data/demo";
 import { asset } from "@/lib/basePath";
 import { useStore } from "@/lib/store";
@@ -143,6 +144,7 @@ export function Passport() {
 function Membership() {
   const { market, setMarket, email } = useStore();
   const t = commerceCopy(market).passport;
+  const { t: tr } = useT();
   const fmt = (d: string) => formatDate(d, markets.us, { day: "2-digit", month: "short", year: "numeric" }).toUpperCase();
   const mrz = `P<RUBA<<${tino.name}<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<`.slice(0, 44);
   const mrz2 = `${tino.memberId}USA${tino.memberSince.replace(/-/g, "").slice(2)}PLUS<<<<<<<<<<<<<<<<<<`.slice(0, 44);
@@ -175,7 +177,7 @@ function Membership() {
                   <dt className="text-[clamp(5px,0.85vw,8px)] tracking-[0.18em] text-[#a2806f]">{t.card.tier}</dt>
                   <dd className="mt-1">
                     <span className="inline-flex items-center gap-1 rounded-full bg-[#b99785] px-[0.8em] py-[0.15em] text-[0.75em] tracking-[0.08em] text-white">
-                      PLUS MEMBER <Icon.crown className="size-[1em]" />
+                      {tr("PLUS MEMBER")} <Icon.crown className="size-[1em]" />
                     </span>
                   </dd>
                 </div>
@@ -268,15 +270,15 @@ function Membership() {
         <p className="mt-3 text-[15px] text-text-2">{t.demoSetting}</p>
         <dl className="mt-5 space-y-2 rounded-[12px] bg-white p-4 text-[14px]">
           <div className="flex justify-between gap-4">
-            <dt className="text-text-2">Name</dt>
+            <dt className="text-text-2">{tr("Name")}</dt>
             <dd className="text-heading">{tino.name}</dd>
           </div>
           <div className="flex justify-between gap-4">
-            <dt className="text-text-2">Email</dt>
+            <dt className="text-text-2">{tr("Email")}</dt>
             <dd className="text-heading">{email ?? tino.email}</dd>
           </div>
           <div className="flex justify-between gap-4">
-            <dt className="text-text-2">Phone</dt>
+            <dt className="text-text-2">{tr("Phone")}</dt>
             <dd className="text-heading">{tino.phone}</dd>
           </div>
         </dl>
@@ -304,6 +306,7 @@ const SERIAL = /^RU\d{3}-\d{5}$/i;
 function Devices() {
   const { market, devices, orders, registerDevice } = useStore();
   const t = commerceCopy(market).passport;
+  const { t: tr } = useT();
   const [open, setOpen] = useState(false);
   const [detail, setDetail] = useState<Device | null>(null);
   const [extra, setExtra] = useState<Record<string, number>>({});
@@ -332,10 +335,10 @@ function Devices() {
               <article key={d.serial} className="space-y-4">
                 <div className="grid gap-6 sm:grid-cols-[minmax(0,419px)_1fr] sm:items-center">
                   <div className="relative aspect-[419/234] overflow-hidden rounded-[16px] bg-[#ead7cb]">
-                    <Image src={d.image} alt={d.name} fill sizes="419px" className="object-cover transition-transform duration-700 ease-[var(--ease-premium)] hover:scale-[1.04]" />
+                    <Image src={d.image} alt={tr(d.name)} fill sizes="419px" className="object-cover transition-transform duration-700 ease-[var(--ease-premium)] hover:scale-[1.04]" />
                   </div>
                   <div>
-                    <h3 className="border-b border-[#cdb6a8] pb-2 text-[22px] font-medium text-heading">{d.name}</h3>
+                    <h3 className="border-b border-[#cdb6a8] pb-2 text-[22px] font-medium text-heading">{tr(d.name)}</h3>
                     <p className="mt-3 text-[13px] text-text-2">{t.productId}</p>
                     <p className="text-[22px] font-semibold tracking-[0.02em] text-heading">{d.serial}</p>
                     <p className="mt-1 text-[13px] text-text-2">
@@ -398,12 +401,12 @@ function Devices() {
             const done = Math.min(r.goal, r.done + (i === 0 ? extra[devices[0].serial] ?? 0 : 0));
             return (
               <li key={r.label}>
-                <Stamp label={t.routineLabel} title={r.label.toUpperCase()} count={`${String(done).padStart(2, "0")} / ${r.goal}`} filled />
+                <Stamp label={t.routineLabel} title={tr(r.label).toUpperCase()} count={`${String(done).padStart(2, "0")} / ${r.goal}`} filled />
               </li>
             );
           })}
           <li>
-            <Stamp label={t.nextStamp} title="RUBA ROUTINE" count="✦" />
+            <Stamp label={t.nextStamp} title={tr("RUBA ROUTINE")} count="✦" />
           </li>
         </ul>
       </div>
@@ -527,6 +530,7 @@ function RegisterModal({
 }) {
   const { market } = useStore();
   const t = commerceCopy(market).passport;
+  const { t: tr } = useT();
   const [serial, setSerial] = useState("");
   const [orderNo, setOrderNo] = useState("");
   const [date, setDate] = useState(() => new Date().toISOString().slice(0, 10));
@@ -717,6 +721,7 @@ function OrderRow({ o }: { o: Order }) {
 function Benefits({ goOrders }: { goOrders: () => void }) {
   const { market, benefitUses, redeemBenefit, setPromoCode } = useStore();
   const t = commerceCopy(market).passport;
+  const { t: tr } = useT();
   const now = new Date();
   const thisMonth = benefitUses.filter((u) => {
     const d = new Date(`${u.date}T12:00:00`);
@@ -737,7 +742,7 @@ function Benefits({ goOrders }: { goOrders: () => void }) {
       return;
     }
     redeemBenefit({ id: b.id, label: `${b.title} ${b.subtitle}`, date: today });
-    toast(t.claimed(`${b.title} ${b.subtitle}`));
+    toast(t.claimed(`${tr(b.title)} ${tr(b.subtitle)}`));
   };
 
   return (
@@ -767,7 +772,7 @@ function Benefits({ goOrders }: { goOrders: () => void }) {
                   <p className="font-semibold text-heading">{k}</p>
                   <ul className="mt-1 list-disc pl-4">
                     {tierInfo[k].perks.map((p) => (
-                      <li key={p}>{p}</li>
+                      <li key={p}>{tr(p)}</li>
                     ))}
                   </ul>
                 </div>
@@ -787,16 +792,16 @@ function Benefits({ goOrders }: { goOrders: () => void }) {
             return (
               <li key={b.id} className="flex flex-col rounded-[16px] bg-cream p-3 transition-shadow hover:shadow-[0_8px_24px_rgb(60_48_44/0.1)]">
                 <Image src={b.image} alt="" width={190} height={117} className="mx-auto h-auto w-full max-w-[190px]" />
-                <p className="mt-2 text-[17px] font-semibold text-heading">{b.title}</p>
-                <p className="text-[14px] text-heading">{b.subtitle}</p>
-                <p className="mt-1 flex-1 text-[11.5px] text-text-2">{b.text}</p>
+                <p className="mt-2 text-[17px] font-semibold text-heading">{tr(b.title)}</p>
+                <p className="text-[14px] text-heading">{tr(b.subtitle)}</p>
+                <p className="mt-1 flex-1 text-[11.5px] text-text-2">{tr(b.text)}</p>
                 <button
                   type="button"
                   disabled={used}
                   onClick={() => claim(b)}
                   className="mt-3 inline-flex items-center gap-1 self-start text-[13px] font-medium text-heading hover:underline disabled:text-muted disabled:no-underline"
                 >
-                  {used ? t.alreadyUsed : b.cta} {!used && <Icon.arrow className="size-4" />}
+                  {used ? t.alreadyUsed : tr(b.cta)} {!used && <Icon.arrow className="size-4" />}
                 </button>
               </li>
             );
@@ -822,7 +827,7 @@ function Benefits({ goOrders }: { goOrders: () => void }) {
                 <div className="flex flex-1 items-center gap-4 rounded-[16px] bg-cream/90 p-3 shadow-[0_4px_14px_rgb(87_56_40/0.08)]">
                   {b && <Image src={b.image} alt="" width={95} height={58} className="hidden h-auto w-[95px] sm:block" />}
                   <div className="min-w-0 flex-1">
-                    <p className="text-[16px] font-medium text-heading">{u.label}</p>
+                    <p className="text-[16px] font-medium text-heading">{tr(u.label)}</p>
                     <p className="text-[13px] text-text-2">
                       {formatDate(u.date, market)}
                       {u.orderNumber && <span className="ml-2">#{u.orderNumber}</span>}

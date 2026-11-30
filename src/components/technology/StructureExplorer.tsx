@@ -2,6 +2,7 @@
 
 import { Fragment, useCallback, useEffect, useRef, useState } from "react";
 import { technology as t } from "@/content/technology";
+import { useT } from "@/i18n";
 
 /**
  * Product Structure explorer — Figma 3872:46233 (default/DEVICE), 46378 (PATCH), 46523 (CONTACT).
@@ -63,6 +64,8 @@ const easeInOutCubic = (x: number) => (x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2
 const pct = (v: number, of: number) => `${(v / of) * 100}%`;
 
 export function StructureExplorer() {
+  const { L, t: tr } = useT();
+  const SL = L(S);
   const [stage, setStage] = useState(0);
   const [visible, setVisible] = useState<VideoKey>(STAGES[0].video as VideoKey);
   const [sources, setSources] = useState<Partial<Record<VideoKey, string>>>({});
@@ -252,7 +255,7 @@ export function StructureExplorer() {
   const onReset = () => goTo(0);
 
   const current = STAGES[stage];
-  const copy = S.copy[current.copy as CopyKey];
+  const copy = SL.copy[current.copy as CopyKey];
 
   return (
     <div ref={rootRef} className="mt-12 grid items-center gap-10 text-left lg:mt-10 lg:grid-cols-[1fr_695px] lg:items-start lg:gap-6">
@@ -263,7 +266,7 @@ export function StructureExplorer() {
           data-stage={current.key}
           data-ready={ready || undefined}
           className="relative aspect-square w-full max-w-[440px]"
-          aria-label="Product structure visual. Use the DEVICE, PATCH and CONTACT buttons to explore."
+          aria-label={tr("Product structure visual. Use the DEVICE, PATCH and CONTACT buttons to explore.")}
         >
           {VIDEO_KEYS.map((k) => {
             const cfg = S.videos[k];
@@ -311,7 +314,7 @@ export function StructureExplorer() {
           <span className="sr-only">{`RUBA ${current.key === "default" ? "fully assembled" : current.key} view`}</span>
         </div>
         <figcaption style={{ fontFamily: INTER }} className="mt-[14px] text-[14px] tracking-wide text-[#b0a497] md:text-[16px] md:tracking-normal">
-          {S.hint}
+          {SL.hint}
         </figcaption>
       </figure>
 
@@ -332,8 +335,8 @@ export function StructureExplorer() {
           </div>
         </div>
 
-        <div role="tablist" aria-label="Product structure" className="mt-10 flex flex-wrap items-center gap-3 md:mt-[60px] md:gap-[19.2px] lg:flex-nowrap">
-          {S.tabs.map((tab) => {
+        <div role="tablist" aria-label={tr("Product structure")} className="mt-10 flex flex-wrap items-center gap-3 md:mt-[60px] md:gap-[19.2px] lg:flex-nowrap">
+          {SL.tabs.map((tab) => {
             const on = current.tab === tab.key;
             return (
               <button
@@ -359,7 +362,7 @@ export function StructureExplorer() {
           style={{ fontFamily: INTER }}
           className="mt-10 w-fit text-[16px] text-[#b0a497] underline decoration-from-font underline-offset-[3px] hover:text-[#857469] md:text-[19.2px] lg:mt-auto"
         >
-          {S.reset}
+          {SL.reset}
         </button>
       </div>
     </div>

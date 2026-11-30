@@ -2,7 +2,8 @@
 
 import Image from "@/components/ui/ResponsiveImage";
 import Link from "next/link";
-import { technology as t } from "@/content/technology";
+import { technology as techContent } from "@/content/technology";
+import { useT } from "@/i18n";
 import { StructureExplorer } from "@/components/technology/StructureExplorer";
 import { MicrocurrentActivation } from "@/components/technology/MicrocurrentActivation";
 import { SkinVideo } from "@/components/technology/SkinVideo";
@@ -15,11 +16,13 @@ import { Accordion, AnswerPending } from "@/components/ui/Accordion";
  * Hero 1440 × 593; content column x 110–1330; section titles Plus Jakarta 52.
  */
 export function TechnologyPage() {
+  const { L, t: tr } = useT();
+  const t = L(techContent);
 
   return (
     <>
       <section className="relative isolate flex h-[560px] items-end overflow-hidden md:h-[593px]">
-        <Image src={t.hero.image} alt="Disassembled RUBA modules, patches and circuit boards laid out on a beige surface" fill priority sizes="100vw" className="-z-10 object-cover" />
+        <Image src={t.hero.image} alt={tr("Disassembled RUBA modules, patches and circuit boards laid out on a beige surface")} fill priority sizes="100vw" className="-z-10 object-cover" />
         <div className="absolute inset-0 -z-10 bg-gradient-to-t from-espresso/70 via-espresso/20 to-transparent" aria-hidden />
         <div className="mx-auto w-full max-w-[1440px] px-6 pb-14 text-cream md:px-[121px] md:pb-[64px]">
           <h1 className="font-display text-[44px] font-semibold leading-[1.1] md:text-[64px]">{t.hero.title}</h1>
@@ -132,7 +135,7 @@ export function TechnologyPage() {
               {t.cta.button.label}
             </Link>
           </div>
-          <Image src={t.cta.image} alt="RUBA device mounted on its patch" width={420} height={317} className="h-auto w-full mix-blend-multiply" />
+          <Image src={t.cta.image} alt={tr("RUBA device mounted on its patch")} width={420} height={317} className="h-auto w-full mix-blend-multiply" />
         </div>
       </section>
     </>

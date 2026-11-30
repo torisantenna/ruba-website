@@ -2,7 +2,8 @@
 
 import Image from "@/components/ui/ResponsiveImage";
 import type { CSSProperties, ReactNode } from "react";
-import { editorial as e, outcomes, study, type OutcomeKey } from "@/content/pdp";
+import { editorial as eContent, outcomes as outcomesContent, study as studyContent, type OutcomeKey } from "@/content/pdp";
+import { useT } from "@/i18n";
 import { SampleFlag } from "@/components/ui/SampleFlag";
 
 /**
@@ -49,13 +50,17 @@ function Check({ className = "" }: { className?: string }) {
 }
 
 export function Editorial({ onExplore }: { onExplore: (k?: OutcomeKey) => void }) {
+  const { L, t } = useT();
+  const e = L(eContent);
+  const outcomes = L(outcomesContent);
+  const study = L(studyContent);
   const max = Math.max(...outcomes.map((o) => o.value));
   return (
     <div className="mx-auto w-full max-w-[625px]">
       {/* 01 Brand intro */}
       <Section style={bg.intro} className="pb-[22px] pt-[27px]">
         <p className="px-4 text-[24px] font-semibold leading-[1.25] text-text-2 md:text-[32px]">{e.intro.quote}</p>
-        <Image src={e.intro.image} alt="RUBA main module with two patch wings" width={625} height={370} className="mt-[41px] h-auto w-full" />
+        <Image src={e.intro.image} alt={t("RUBA main module with two patch wings")} width={625} height={370} className="mt-[41px] h-auto w-full" />
         <p className="mt-[22px] text-[21px] font-medium leading-[32px] text-text-2 md:text-[26px]">
           {e.intro.sub[0]}
           <br />
@@ -75,7 +80,7 @@ export function Editorial({ onExplore }: { onExplore: (k?: OutcomeKey) => void }
           <br />
           {e.curiosity.title[1]}
         </h2>
-        <Image src={e.curiosity.image} alt="A hand holding the RUBA device" width={625} height={562} className="mt-[11px] h-auto w-full" />
+        <Image src={e.curiosity.image} alt={t("A hand holding the RUBA device")} width={625} height={562} className="mt-[11px] h-auto w-full" />
         <div className="-mt-1 space-y-[44px] px-6 text-[21px] leading-[1.25] text-text-2 md:text-[26px]">
           {e.curiosity.lines.map((l, i) => (
             <p key={i} className={i === 1 ? "font-semibold text-text" : ""}>
@@ -116,7 +121,7 @@ export function Editorial({ onExplore }: { onExplore: (k?: OutcomeKey) => void }
           </figcaption>
         </figure>
         <div className="mt-[29px] grid grid-cols-1 overflow-hidden rounded-[8px] sm:grid-cols-[249px_1fr]">
-          <Image src={e.technology.artist.image} alt="Semi, makeup artist, wearing RUBA" width={249} height={425} className="h-full w-full object-cover" />
+          <Image src={e.technology.artist.image} alt={t("Semi, makeup artist, wearing RUBA")} width={249} height={425} className="h-full w-full object-cover" />
           <div className="bg-[#7d6052] p-8 text-left text-cream sm:px-[39px] sm:pt-[46px]">
             <span className="inline-block rounded-full border border-cream/70 px-5 py-2 text-[15px]">{e.technology.artist.pill}</span>
             <p className="mt-4 text-[20px] font-semibold leading-[1.3] md:text-[22px]">{e.technology.artist.quote}</p>
@@ -173,20 +178,20 @@ export function Editorial({ onExplore }: { onExplore: (k?: OutcomeKey) => void }
           {e.clinical.title[0]}
           <span className="font-bold text-heading underline decoration-[#c2a792] decoration-2 underline-offset-4">{e.clinical.title[1]}</span>
         </h2>
-        <Image src={e.clinical.image} alt="Model wearing RUBA on the cheek with microcurrent flow diagram" width={625} height={641} className="mt-[16px] h-auto w-full" />
+        <Image src={e.clinical.image} alt={t("Model wearing RUBA on the cheek with microcurrent flow diagram")} width={625} height={641} className="mt-[16px] h-auto w-full" />
       </Section>
 
       {/* 07 Clinical results */}
       <Section style={bg.results} className="px-[23px] pb-[10px] pt-[24px]">
         <div className="rounded-[20px] bg-white/55 px-[30px] pb-6 pt-[52px] text-left shadow-[0_10px_24px_rgb(89_56_43/0.08)]">
-          <h3 className="sr-only">Clinical results after 4 weeks</h3>
+          <h3 className="sr-only">{t("Clinical results after 4 weeks")}</h3>
           <ul className="space-y-[46px]">
             {outcomes.map((o) => (
               <li key={o.key}>
                 <button type="button" onClick={() => onExplore(o.key)} className="group block w-full text-left">
                   <span className="font-display flex items-start justify-between gap-4 text-text">
                     <span className="text-[19px] font-bold leading-[1.25] md:text-[21.5px]">
-                      {o.label} <span className="font-sans text-[13px] font-normal text-text-2">(After 4 weeks)</span>
+                      {o.label} <span className="font-sans text-[13px] font-normal text-text-2">{t("(After 4 weeks)")}</span>
                     </span>
                     <span className="mt-[30px] text-[30px] font-bold leading-none md:text-[35.6px]">
                       {o.sign}
@@ -215,7 +220,7 @@ export function Editorial({ onExplore }: { onExplore: (k?: OutcomeKey) => void }
           onClick={() => onExplore("hydration")}
           className="pill my-6 bg-button-dark text-[17px] text-white"
         >
-          Explore results by area
+          {t("Explore results by area")}
         </button>
       </Section>
 
@@ -234,7 +239,7 @@ export function Editorial({ onExplore }: { onExplore: (k?: OutcomeKey) => void }
 
       {/* 09 Key benefits */}
       <Section style={bg.benefits} className="pb-[45px]">
-        <Image src={e.benefits.image} alt="Model resting her head on her arm holding the RUBA charging cradle" width={625} height={482} className="h-auto w-full" />
+        <Image src={e.benefits.image} alt={t("Model resting her head on her arm holding the RUBA charging cradle")} width={625} height={482} className="h-auto w-full" />
         <ul className="mx-[21px] mt-[7px] grid grid-cols-3 gap-[12px] rounded-[16px] bg-white/45 px-[20px] pb-[34px] pt-[25px]">
           {e.benefits.items.map((b) => (
             <li key={b.label}>
@@ -254,7 +259,7 @@ export function Editorial({ onExplore }: { onExplore: (k?: OutcomeKey) => void }
         </H2>
         <p className="mt-2 text-[34px] font-bold text-[#c09682] md:text-[40px]">{e.device.subtitle}</p>
         <div className="relative mt-[46px] min-h-[430px] text-left">
-          <Image src={e.device.image} alt="RUBA main module above the Core-Active patch" width={444} height={430} className="absolute right-0 top-0 h-auto w-[71%]" />
+          <Image src={e.device.image} alt={t("RUBA main module above the Core-Active patch")} width={444} height={430} className="absolute right-0 top-0 h-auto w-[71%]" />
           {e.device.parts.map((p, i) => (
             <div key={p.title} className={`relative z-10 ml-[58px] max-w-[260px] ${i === 0 ? "pt-[79px]" : "mt-[150px]"}`}>
               <h3 className="text-[22px] font-bold text-text md:text-[23px]">{p.title}</h3>
@@ -268,7 +273,7 @@ export function Editorial({ onExplore }: { onExplore: (k?: OutcomeKey) => void }
           ))}
         </div>
         <div className="mx-[27px] mt-[70px] grid grid-cols-[244px_1fr] items-center overflow-hidden rounded-[16px] bg-[linear-gradient(132deg,#d6bbad_0%,#f2dfd4_34%,#fef4eb_80%)] text-left max-sm:grid-cols-1">
-          <Image src={e.device.band.image} alt="Ultra-light RUBA modules floating beside a feather" width={245} height={247} className="h-auto w-full" />
+          <Image src={e.device.band.image} alt={t("Ultra-light RUBA modules floating beside a feather")} width={245} height={247} className="h-auto w-full" />
           <div className="p-6">
             <p className="text-[24px] font-semibold leading-[1.3] text-text md:text-[27px]">
               {e.device.band.lead[0]}
@@ -333,7 +338,7 @@ export function Editorial({ onExplore }: { onExplore: (k?: OutcomeKey) => void }
                 <br />
                 {e.method.conventional.title[1]}
               </h3>
-              <Image src={e.method.conventional.image} alt="Handheld device" width={55} height={150} className="mx-auto mt-[11px]" />
+              <Image src={e.method.conventional.image} alt={t("Handheld device")} width={55} height={150} className="mx-auto mt-[11px]" />
               <ul className="mt-[16px] divide-y divide-[#d9c3b6] text-[15px] leading-[1.35]">
                 {e.method.conventional.points.map((p) => (
                   <li key={p} className="py-3">
@@ -348,7 +353,7 @@ export function Editorial({ onExplore }: { onExplore: (k?: OutcomeKey) => void }
                 <br />
                 {e.method.ruba.title[1]}
               </h3>
-              <Image src={e.method.ruba.image} alt="RUBA patch top view" width={210} height={100} className="mx-auto mt-[22px]" />
+              <Image src={e.method.ruba.image} alt={t("RUBA patch top view")} width={210} height={100} className="mx-auto mt-[22px]" />
               <ul className="mt-[18px] space-y-[26px] text-[16px] font-medium leading-[1.3]">
                 {e.method.ruba.points.map((p) => (
                   <li key={p} className="flex flex-col items-center gap-2">
@@ -373,7 +378,7 @@ export function Editorial({ onExplore }: { onExplore: (k?: OutcomeKey) => void }
         </H2>
         <p className="mx-auto mt-[36px] max-w-[451px] text-[17px] leading-[1.4] text-text-2 md:text-[19px]">{e.safety.lead}</p>
         <div className="mt-[26px] grid grid-cols-[293px_1fr] items-center gap-[40px] max-sm:grid-cols-1">
-          <Image src={e.safety.certificate} alt="Registration certificate issued by the Korean National Radio Research Agency" width={341} height={481} className="h-auto w-full" />
+          <Image src={e.safety.certificate} alt={t("Registration certificate issued by the Korean National Radio Research Agency")} width={341} height={481} className="h-auto w-full" />
           <div>
             <Image src={e.safety.flag} alt="" width={138} height={137} className="mx-auto" />
             <p className="mt-[14px] text-[21px] font-bold tracking-wider text-text">{e.safety.country}</p>

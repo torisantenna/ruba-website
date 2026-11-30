@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { productsFor, type ShopCategory } from "@/data/products";
 import { shopCopy } from "@/content/shop";
+import { useT } from "@/i18n";
 import { useStore } from "@/lib/store";
 import { ProductCard } from "@/components/shop/ProductCard";
 
@@ -18,7 +19,8 @@ export function ShopListing() {
   const params = useSearchParams();
   const tab = (tabs.includes(params.get("tab") as ShopCategory) ? params.get("tab") : "kits") as ShopCategory;
   const { market, hydrated } = useStore();
-  const t = shopCopy(market);
+  const { L, t: tr } = useT();
+  const t = L(shopCopy(market));
   // Figma shows the Refill Kit inside the "Beauty Device Kits" grid as well — that tab lists every product.
   const items = productsFor(market.code, tab === "kits" ? undefined : tab);
 
@@ -30,7 +32,7 @@ export function ShopListing() {
       >
         {t.title}
       </h1>
-      <div role="tablist" aria-label="Product categories" className="mt-8 flex flex-wrap justify-center gap-3 md:gap-8">
+      <div role="tablist" aria-label={tr("Product categories")} className="mt-8 flex flex-wrap justify-center gap-3 md:gap-8">
         {tabs.map((k) => {
           const active = k === tab;
           return (

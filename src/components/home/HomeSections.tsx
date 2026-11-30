@@ -8,6 +8,7 @@ import { faqAnswerPending, faqs, homeFaqMap } from "@/content/faq";
 import { findProduct } from "@/data/products";
 import { formatPrice } from "@/config/markets";
 import { useStore } from "@/lib/store";
+import { useT } from "@/i18n";
 import { useCarousel } from "@/lib/useCarousel";
 import { Pager, PlayPauseGlyph } from "@/components/ui/Pager";
 import { ChevronDown, PlayIcon, QuoteIcon, StarIcon } from "@/components/icons";
@@ -15,7 +16,8 @@ import { SampleFlag } from "@/components/ui/SampleFlag";
 
 /* ───────── 1. Hero — Figma 3872:43904, 1440 × 730 ───────── */
 export function HomeHero() {
-  const { hero } = home;
+  const { L, t } = useT();
+  const { hero } = L(home);
   const slides = hero.slides;
   const c = useCarousel(slides.length, { autoplay: 5000 });
   // Cross-fade without a blank frame: the incoming slide fades in ABOVE the outgoing one,
@@ -76,7 +78,7 @@ export function HomeHero() {
       </div>
       <div
         role="group"
-        aria-label="Hero slides"
+        aria-label={t("Hero slides")}
         className="absolute bottom-3 left-1/2 z-10 flex -translate-x-1/2 items-center gap-[2px] md:bottom-8"
       >
         {slides.map((sl, i) => (
@@ -98,7 +100,7 @@ export function HomeHero() {
         <button
           type="button"
           onClick={c.togglePlay}
-          aria-label={c.playing ? "Pause hero slideshow" : "Play hero slideshow"}
+          aria-label={c.playing ? t("Pause hero slideshow") : t("Play hero slideshow")}
           aria-pressed={!c.playing}
           className="ml-1 grid size-6 place-items-center text-white opacity-60 transition-opacity hover:opacity-100 focus-visible:opacity-100"
         >
@@ -111,10 +113,11 @@ export function HomeHero() {
 
 /* ───────── 2. Device carousel — bg #b98c76, 486 tall ───────── */
 export function DeviceIntro() {
-  const { device } = home;
+  const { L, t } = useT();
+  const { device } = L(home);
   const c = useCarousel(device.slides.length, { autoplay: 5000 });
   return (
-    <section aria-roledescription="carousel" aria-label="RUBA device" className="bg-rose" {...c.bind}>
+    <section aria-roledescription="carousel" aria-label={t("RUBA device")} className="bg-rose" {...c.bind}>
       <div className="container-site grid items-center gap-10 py-(--space-related) lg:grid-cols-[626px_1fr] lg:gap-12">
         <div className="relative aspect-[626/307] overflow-hidden rounded-[16px]" aria-live="polite">
           {device.slides.map((s, i) => (
@@ -137,7 +140,7 @@ export function DeviceIntro() {
             {device.title[1]}
           </h2>
           <p className="mt-6 text-[16px]">{device.lead}</p>
-          <ul className="mt-2 text-[18px] leading-[1.55] md:text-[20px]" aria-label="Six skin concerns tested">
+          <ul className="mt-2 text-[18px] leading-[1.55] md:text-[20px]" aria-label={t("Six skin concerns tested")}>
             {device.checks.map((row) => (
               <li key={row.join()} className="flex flex-wrap gap-x-3">
                 {row.map((c) => (
@@ -171,7 +174,8 @@ export function DeviceIntro() {
 const LINE_W = 119;
 const NUM_W = 20.4; // rendered width of a two-digit label at 16px (measured from the original layout)
 export function EverydayLife() {
-  const { everyday } = home;
+  const { L, t } = useT();
+  const { everyday } = L(home);
   const count = everyday.slides.length;
   // ONE source of truth for the active slide: upper indicator, track, dots, arrows, autoplay, swipe.
   const c = useCarousel(count, { autoplay: 4000 });
@@ -191,7 +195,7 @@ export function EverydayLife() {
         <div className="flex flex-col justify-between lg:pb-[46px]">
           <div className="flex items-center text-[16px]">
             <span className="mr-6 text-point">{everyday.eyebrow}</span>
-            <div role="group" aria-label="Everyday moments slides" className="contents">
+            <div role="group" aria-label={t("Everyday moments slides")} className="contents">
               {everyday.counter.map((n, i) => {
                 const active = i === c.index;
                 const gap = i === 0 ? 0 : active || i - 1 === c.index ? 24 : 16;
@@ -229,7 +233,7 @@ export function EverydayLife() {
             <p className="mt-2 text-[20px] font-medium md:text-[24px]">{everyday.subtitle}</p>
           </div>
         </div>
-        <div aria-roledescription="carousel" aria-label="Everyday moments" {...c.bind}>
+        <div aria-roledescription="carousel" aria-label={t("Everyday moments")} {...c.bind}>
           <div className="overflow-hidden" aria-live={c.running ? "off" : "polite"}>
             <div
               className={`flex ${track.animate ? "transition-transform duration-[600ms] ease-in-out" : ""} motion-reduce:transition-none`}
@@ -301,7 +305,8 @@ export function EverydayLife() {
 
 /* ───────── 4. Find your routine — bg #ab8c7d ───────── */
 export function KitLineup() {
-  const { kits } = home;
+  const { L, t } = useT();
+  const { kits } = L(home);
   const { market } = useStore();
   return (
     <section aria-labelledby="kits-title" className="bg-taupe">
@@ -358,7 +363,8 @@ export function KitLineup() {
 
 /* ───────── 5. Everyday routine, visible change ───────── */
 export function ResultsCarousel() {
-  const { results } = home;
+  const { L, t } = useT();
+  const { results } = L(home);
   const c = useCarousel(results.slides.length, { autoplay: 6000 });
   const s = results.slides[c.index];
   return (
@@ -372,7 +378,7 @@ export function ResultsCarousel() {
         <div
           className="mt-8 grid items-center gap-8 md:mt-[34px] lg:grid-cols-[626px_1fr] lg:gap-[54px]"
           aria-roledescription="carousel"
-          aria-label="Clinical before and after"
+          aria-label={t("Clinical before and after")}
           aria-live={c.running ? "off" : "polite"}
         >
           <figure className="relative grid overflow-hidden rounded-[16px]">
@@ -391,10 +397,10 @@ export function ResultsCarousel() {
             ))}
             <figcaption className="contents">
               <span className="absolute z-[2] bottom-4 left-[25%] -translate-x-1/2 rounded-full bg-cream px-5 py-[5px] text-[12px] font-semibold text-heading">
-                BEFORE
+                {t("BEFORE")}
               </span>
               <span className="absolute z-[2] bottom-4 left-[75%] -translate-x-1/2 rounded-full bg-ink-soft px-5 py-[5px] text-[12px] font-semibold text-white">
-                AFTER 4 WEEKS
+                {t("AFTER 4 WEEKS")}
               </span>
             </figcaption>
           </figure>
@@ -428,7 +434,8 @@ export function ResultsCarousel() {
 
 /* ───────── 6. Real stories ───────── */
 export function RealStories() {
-  const { stories } = home;
+  const { L, t } = useT();
+  const { stories } = L(home);
   return (
     <section aria-labelledby="stories-title" className="bg-ivory">
       <div className="container-site grid grid-cols-[minmax(0,1fr)] gap-10 pt-(--space-major) lg:grid-cols-[348px_minmax(0,1fr)] lg:gap-8">
@@ -449,7 +456,7 @@ export function RealStories() {
           {stories.reviews.map((r, i) => (
             <li key={i} className="flex gap-4 sm:gap-6">
               <div className="relative aspect-[208/281] w-[44%] shrink-0 overflow-hidden rounded-[16px] bg-sand sm:h-[281px] sm:w-[208px]">
-                <Image src={r.src} alt="Customer wearing RUBA patches" fill sizes="208px" className="object-cover" />
+                <Image src={r.src} alt={t("Customer wearing RUBA patches")} fill sizes="208px" className="object-cover" />
               </div>
               <figure className="flex min-w-0 flex-1 flex-col sm:w-[153px] sm:flex-none justify-center pt-[13px]">
                 <QuoteIcon className="text-button-dark" />
@@ -475,12 +482,13 @@ export function RealStories() {
 
 /* ───────── 7. FAQ — Figma Component 7–10, 1222 × 78, border #95847b, radius 20 ───────── */
 export function HomeFaq() {
+  const { t } = useT();
   const [open, setOpen] = useState<string | null>(null);
   return (
     <section aria-labelledby="faq-title" className="bg-ivory">
       <div className="container-site pb-(--space-major) pt-(--space-section)">
         <h2 id="faq-title" className="font-display text-[34px] font-semibold text-heading md:text-[42px]">
-          {home.faq.title}
+          {t(home.faq.title)}
         </h2>
         <div className="mt-8 flex flex-col gap-[21px]">
           {home.faq.categories.map((cat) => {
@@ -497,14 +505,14 @@ export function HomeFaq() {
                     onClick={() => setOpen(isOpen ? null : cat)}
                     className="flex h-[76px] w-full items-center justify-between pl-[7px] text-left text-[22px] font-medium leading-[35px] text-heading md:text-[25px]"
                   >
-                    {cat}
+                    {t(cat)}
                     <ChevronDown className={`shrink-0 text-black transition-transform duration-300 ${isOpen ? "rotate-180" : ""}`} />
                   </button>
                 </h3>
                 <div
                   id={panelId}
                   role="region"
-                  aria-label={cat}
+                  aria-label={t(cat)}
                   className={`grid transition-[grid-template-rows] duration-300 ease-[var(--ease-premium)] ${
                     isOpen ? "grid-rows-[1fr]" : "grid-rows-[0fr]"
                   }`}
@@ -517,11 +525,11 @@ export function HomeFaq() {
                             href={`/support/faq#${f.id}`}
                             className="text-[17px] text-text hover:text-heading hover:underline"
                           >
-                            {f.question}
+                            {t(f.question)}
                           </Link>
                         </li>
                       ))}
-                      {items.length === 0 && <li className="text-[15px] text-muted">{faqAnswerPending}</li>}
+                      {items.length === 0 && <li className="text-[15px] text-muted">{t(faqAnswerPending)}</li>}
                     </ul>
                   </div>
                 </div>
