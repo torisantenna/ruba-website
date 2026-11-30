@@ -6,36 +6,21 @@ import type { OutcomeKey } from "@/content/pdp";
 /**
  * Facial care areas drawn over explore-model.png in the image's own 540×367 coordinate space
  * (viewBox = image size, image is object-cover in an aspect-[540/367] box), so paths and labels
- * scale with the image and never drift off the face. Paths follow this model's contours; the
- * cheek and jaw use the side not covered by her hand.
+ * scale with the image and never drift off the face. Paths follow this model's contours.
  *
- * Each area opens one of the existing result tabs; no new numbers are introduced.
+ * Only results with a named facial site in the existing clinical popup get an area (eye,
+ * nasolabial, under-chin). Hydration, elasticity and texture are whole-skin measures, so they
+ * highlight no single area and show a "whole-face" note instead. No numbers are changed.
  */
 type Area = { id: string; label: string; tab: OutcomeKey; d: string; dot: [number, number]; side: "l" | "r" };
 
 const AREAS: Area[] = [
-  {
-    id: "forehead",
-    label: "Forehead",
-    tab: "texture",
-    d: "M118 27C138 10 182 2 228 2C272 2 310 10 334 25C306 31 266 24 226 25C186 26 148 34 118 27Z",
-    dot: [226, 16],
-    side: "r",
-  },
   {
     id: "eye",
     label: "Eye Area",
     tab: "eye",
     d: "M228 99C242 91 270 87 299 91C315 95 322 105 318 116C301 126 263 128 241 122C228 117 222 107 228 99Z",
     dot: [272, 112],
-    side: "r",
-  },
-  {
-    id: "cheeks",
-    label: "Cheeks",
-    tab: "hydration",
-    d: "M251 129C273 115 302 117 313 134C321 156 317 184 300 196C280 207 257 198 248 178C241 160 240 141 251 129Z",
-    dot: [282, 160],
     side: "r",
   },
   {
@@ -47,22 +32,17 @@ const AREAS: Area[] = [
     side: "l",
   },
   {
-    id: "chin",
-    label: "Chin",
+    id: "underchin",
+    label: "Under-Chin Area",
     tab: "chin",
-    d: "M182 263C205 253 245 253 268 263C276 279 270 294 250 302C228 308 200 306 186 296C174 286 172 273 182 263Z",
-    dot: [226, 284],
+    d: "M188 306C206 314 240 316 262 306C266 318 258 332 240 338C220 343 200 338 190 328C184 320 184 312 188 306Z",
+    dot: [226, 324],
     side: "r",
   },
-  {
-    id: "jawline",
-    label: "Jawline",
-    tab: "elasticity",
-    d: "M106 170C108 200 118 232 136 258C150 278 166 292 182 301L187 293C171 284 157 270 145 252C129 228 119 200 116 172Z",
-    dot: [131, 238],
-    side: "l",
-  },
 ];
+
+/** Results measured on the skin as a whole (no specific facial site in the study data). */
+const WHOLE_FACE: OutcomeKey[] = ["hydration", "elasticity", "texture"];
 
 const W = 540;
 const H = 367;
@@ -84,18 +64,19 @@ export function FaceAreas({ active, onSelect, t }: { active: OutcomeKey; onSelec
           </filter>
         </defs>
         {AREAS.map((a) => {
-          const on = a.id === selected || a.id === hover;
+          const sel = a.id === selected;
+          const hov = a.id === hover && !sel;
           return (
             <g key={a.id} className="cursor-pointer" onPointerEnter={() => setHover(a.id)} onPointerLeave={() => setHover(null)} onClick={() => onSelect(a.tab)}>
-              {/* glow + fill fade in/out together (300ms) */}
-              <path d={a.d} fill="url(#face-sel)" filter="url(#face-glow)" className={`transition-opacity duration-300 ${on ? "opacity-30" : "opacity-0"}`} />
-              <path d={a.d} fill="url(#face-sel)" className={`transition-opacity duration-300 ${on ? "opacity-35" : "opacity-0"}`} />
+              {/* selected: peach fill ~35% + soft glow; hover: lighter fill only. 300ms fades. */}
+              <path d={a.d} fill="url(#face-sel)" filter="url(#face-glow)" className={`transition-opacity duration-300 ${sel ? "opacity-25" : "opacity-0"}`} />
+              <path d={a.d} fill="url(#face-sel)" className={`transition-opacity duration-300 ${sel ? "opacity-35" : hov ? "opacity-15" : "opacity-0"}`} />
               <path
                 d={a.d}
                 fill="transparent"
-                stroke={on ? "#FFF6EC" : "#ffffff"}
-                strokeOpacity={on ? 0.95 : 0.5}
-                strokeWidth={on ? 1 : 0.7}
+                stroke="#FFF8EE"
+                strokeOpacity={sel ? 0.9 : hov ? 0.75 : 0.5}
+                strokeWidth={0.75}
                 vectorEffect="non-scaling-stroke"
                 className="transition-[stroke-opacity] duration-300"
               />
@@ -106,6 +87,7 @@ export function FaceAreas({ active, onSelect, t }: { active: OutcomeKey; onSelec
 
       {AREAS.map((a) => {
         const isSel = a.id === selected;
+        const isHov = a.id === hover && !isSel;
         const left = (a.dot[0] / W) * 100;
         const top = (a.dot[1] / H) * 100;
         return (
@@ -123,10 +105,14 @@ export function FaceAreas({ active, onSelect, t }: { active: OutcomeKey; onSelec
             } -ml-[3px]`}
           >
             <span className="size-[6px] shrink-0 rounded-full bg-white shadow-[0_0_4px_rgba(0,0,0,0.25)]" />
-            <span className={`h-px w-2.5 bg-white/60 ${isSel ? "" : "hidden"}`} />
+            <span className="h-px w-2.5 bg-[#FFF8EE]/60" />
             <span
               className={`rounded-full px-2.5 py-[5px] transition-[background-color,box-shadow] duration-300 [text-shadow:0_1px_3px_rgba(60,35,20,0.45)] ${
-                isSel ? "bg-[linear-gradient(135deg,#a77a5c_0%,#5c3520_100%)] shadow-[0_2px_8px_rgba(60,35,20,0.25)] [text-shadow:none]" : ""
+                isSel
+                  ? "bg-[linear-gradient(135deg,#a77a5c_0%,#5c3520_100%)] shadow-[0_2px_8px_rgba(60,35,20,0.25)] [text-shadow:none]"
+                  : isHov
+                    ? "bg-white/15"
+                    : ""
               }`}
             >
               {t(a.label)}
@@ -134,6 +120,15 @@ export function FaceAreas({ active, onSelect, t }: { active: OutcomeKey; onSelec
           </button>
         );
       })}
+      {/* Whole-skin results: no facial site is highlighted. */}
+      <p
+        aria-live="polite"
+        className={`absolute bottom-3 left-3 rounded-full bg-[linear-gradient(135deg,#a77a5c_0%,#5c3520_100%)] px-3 py-1.5 text-[11px] font-medium leading-none text-white transition-opacity duration-300 md:text-[12px] ${
+          WHOLE_FACE.includes(active) ? "opacity-100" : "opacity-0"
+        }`}
+      >
+        {t("Whole-face skin assessment")}
+      </p>
     </div>
   );
 }

@@ -14,6 +14,8 @@ import { SampleFlag } from "@/components/ui/SampleFlag";
  * Result bar: 13px gradient (176°, #c2a792 → #855435) drawn to scale (value ÷ largest value).
  */
 const CLOSE_MS = 200;
+/** Result bar lengths exactly as drawn in Figma (px at the 413px max; 3872:46189, 44636, 44680, 44727, 44774, 44821). */
+const BAR_W: Record<OutcomeKey, number> = { hydration: 413, elasticity: 202, texture: 329, eye: 409, chin: 286, smile: 383 };
 
 export function ExploreModal({ open, initial = "hydration", onClose }: { open: boolean; initial?: OutcomeKey; onClose: () => void }) {
   const { L, t: tr } = useT();
@@ -85,7 +87,6 @@ export function ExploreModal({ open, initial = "hydration", onClose }: { open: b
   }, [open, onClose]);
 
   if (!mounted) return null;
-  const max = Math.max(...outcomes.map((x) => x.value));
 
   return (
     <div
@@ -137,26 +138,26 @@ export function ExploreModal({ open, initial = "hydration", onClose }: { open: b
                   aria-labelledby={`tab-${tab.key}`}
                   aria-hidden={!isActive}
                   inert={!isActive}
-                  className={`col-start-1 row-start-1 transition-opacity duration-[220ms] ease-in-out motion-reduce:transition-none ${
+                  className={`col-start-1 row-start-1 min-w-0 text-[#4f2a17] transition-opacity duration-[220ms] ease-in-out motion-reduce:transition-none ${
                     isActive ? "opacity-100" : "pointer-events-none opacity-0"
                   }`}
                 >
-                  <h3 className="text-[22px] font-semibold md:text-[24px]">{tab.heading}</h3>
+                  <h3 className="text-[22px] font-semibold leading-normal md:text-[24px]">{tab.heading}</h3>
                   <p className="mt-2 text-[12px] leading-[1.6]">{tab.conditionLead}</p>
                   <p className="text-[16px] font-medium leading-[1.6]">{explore.condition}</p>
 
-                  <p className="mt-8 flex flex-wrap items-baseline gap-2">
+                  <p className="mt-8 flex flex-wrap items-center gap-x-2 gap-y-1 leading-normal">
                     <span className="text-[22px] font-semibold md:text-[24px]">{tab.metric}</span>
-                    <span className="text-[16px]">{tr("(After 4 Weeks of Use)")}</span>
+                    <span className="text-[16px] font-normal">{tr("(After 4 Weeks of Use)")}</span>
                   </p>
                   <div className="mt-2 flex items-center gap-4">
-                    <div className="h-[13px] flex-1 max-w-[413px]" aria-hidden>
+                    <div className="h-[12.96px] min-w-0 max-w-[413px] flex-1" aria-hidden>
                       <div
-                        className="h-full rounded-full bg-[linear-gradient(176deg,#c2a792_0%,#855435_100%)] transition-[width] duration-700 ease-[var(--ease-premium)]"
-                        style={{ width: `${(o.value / max) * 100}%` }}
+                        className="h-full rounded-full bg-[linear-gradient(176.33deg,#c2a792_0%,#855435_100%)] transition-[width] duration-700 ease-[var(--ease-premium)]"
+                        style={{ width: isActive ? `${(BAR_W[tab.key] / 413) * 100}%` : "0%" }}
                       />
                     </div>
-                    <span className="text-[28px] font-semibold md:text-[32px]">
+                    <span className="shrink-0 whitespace-nowrap text-[28px] font-semibold leading-normal md:text-[32px]">
                       {o.sign}
                       {o.value}%
                     </span>
@@ -164,15 +165,15 @@ export function ExploreModal({ open, initial = "hydration", onClose }: { open: b
 
                   {"voice" in tab && tab.voice ? (
                     <div className="mt-8">
-                      <p className="flex items-center gap-4">
+                      <p className="flex flex-wrap items-center gap-x-4 gap-y-1 leading-normal">
                         <span className="text-[22px] font-semibold md:text-[24px]">{tr("Real Customer Voices")}</span>
-                        <span className="flex items-center gap-1 text-[16px] text-[#392c28]">
+                        <span className="flex items-center text-[16px] font-normal text-[#392c28]">
                           <StarIcon filled={false} className="size-6" />
                           5.0
                         </span>
                       </p>
-                      <p className="mt-4 text-[16px] leading-[1.6]">
-                        {tab.voice.map((v, i) => (v.b ? <strong key={i}>{v.t}</strong> : <span key={i}>{v.t}</span>))}
+                      <p className="mt-4 text-[16px] font-normal leading-[1.6]">
+                        {tab.voice.map((v, i) => (v.b ? <strong key={i} className="font-bold">{v.t}</strong> : <span key={i}>{v.t}</span>))}
                       </p>
                       <SampleFlag className="mt-2" />
                     </div>
