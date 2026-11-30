@@ -1,14 +1,14 @@
 import type { Metadata } from "next";
-import { PendingPage } from "@/components/ui/PendingPage";
+import { Suspense } from "react";
+import { AccountView } from "./AccountView";
 
 export const metadata: Metadata = { title: "RUBA Passport", robots: { index: false } };
 
+/** Account — signed out: demo sign-in (Onboarding 05–07). Signed in: RUBA Passport (4 sections). */
 export default function AccountPage() {
   return (
-    <PendingPage
-      title="RUBA Passport"
-      text="Sign-in, membership, registered devices, benefits and order history are designed, but require an authentication and commerce backend before they can work. Nothing is stored or shown until that is connected."
-      figma="“Onboarding” (11 frames) and “My page_Account / RUBA Passport” (4 frames)"
-    />
+    <Suspense>
+      <AccountView />
+    </Suspense>
   );
 }

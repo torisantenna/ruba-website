@@ -3,9 +3,21 @@
 A Next.js 15 / React 19 / TypeScript / Tailwind CSS 4 implementation of the approved RUBA Figma designs
 (file `xqOnqW8kEDtgyeEQjFy5nt`, page **“Page 33”**, the latest copy of every completed section).
 
-> **This is a front-end build, not a working e-commerce store.** The cart, checkout steps and forms are
-> functional in the browser, but no payment, shipping, tax, account or order backend is connected.
-> No order can be placed and no payment is ever simulated (see `src/lib/checkout.ts`).
+> **This is a front-end prototype with a browser-only Demo Mode.** Sign-in, RUBA Passport, cart, checkout,
+> payment and order creation run entirely in the browser for presentations and UX testing (guideline §10–§12).
+> No real payment is captured, no card number is stored and no order leaves the page (see `src/lib/checkout.ts`).
+
+## Demo mode (presentation flow)
+
+| What | How it works |
+|---|---|
+| Markets | US (default) · Taiwan (繁體中文, NT$) · Singapore (S$). Kept while navigating; **any reload / new tab resets to US**. |
+| Sign in | `/account` — any valid-format test e-mail + any 4+ character test password opens TINO’s Passport (Plus member). Reference account: `marineridge@gmail.com` / `0123456789`. |
+| Passport | `/account#membership`, `#devices`, `#orders`, `#benefits` (footer links deep-link to each tab). |
+| Promo codes | `RUBA10` (10 % off, everyone) · `PLUS10` (Passport member coupon, single use). Plus members also get 5 % member price + free standard shipping. |
+| Test cards | Any 13–19 digit number succeeds (e.g. `4242 4242 4242 4242`); `4000 0000 0000 0002` simulates a decline. Wallets (PayPal, Apple Pay, LINE Pay, JKOPAY, PayNow, GrabPay) confirm instantly. |
+| Orders | Checkout → `/order-complete?no=…` → `/order-details?no=…` → appears in Passport › My Orders; kits with a device can be registered in My Devices. |
+| Reset | Sign out clears cart, demo orders, registered demo devices, used benefits and checkout drafts. Signing in again restores TINO’s baseline data (`src/data/demo.ts`). Session data lives in `sessionStorage`, so a new tab starts clean. |
 
 ---
 
