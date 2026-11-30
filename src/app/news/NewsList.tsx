@@ -18,7 +18,8 @@ import { useStore } from "@/lib/store";
  * External articles open in a new tab (noopener noreferrer), so this tab's market, filters
  * and page stay as they were.
  *
- * Hero image: Figma News banner (3872:47356), exported at 1440 × 584; the dark tone is part of the image.
+ * Hero image: clean original of the Figma News banner (3872:47356), 1971 × 798 (frame 1440 × 584);
+ * the Figma overlay (bottom gradient + 20% warm tint) is applied in CSS, not baked into the file.
  */
 const HERO_IMAGE: string | null = asset("/images/news/hero.png");
 
@@ -115,10 +116,18 @@ export function NewsList() {
   return (
     <div lang={market.contentLocale}>
       {/* Hero — Figma 1440 × 584, title block at x 110 */}
-      <section className="relative isolate flex h-[380px] items-end overflow-hidden md:h-auto md:min-h-[360px] md:aspect-[1440/584]">
+      <section className="relative isolate flex h-[380px] items-end overflow-hidden md:h-auto md:aspect-[1440/584]">
         {HERO_IMAGE && <Image src={HERO_IMAGE} alt={t.heroAlt} fill priority sizes="100vw" className="-z-10 object-cover" />}
-        <div aria-hidden className="absolute inset-0 -z-10 bg-gradient-to-t from-[rgb(40_28_22/0.35)] via-[rgb(40_28_22/0.08)] to-transparent" />
-        <div className="container-site pb-12 text-cream md:pb-[86px] xl:pb-[102px]">
+        {/* Figma 3872:47356 overlay layers, applied in CSS over the clean original */}
+        <div
+          aria-hidden
+          className="absolute inset-0 -z-10"
+          style={{
+            backgroundImage:
+              "linear-gradient(180deg, rgba(36,21,11,0) 35.702%, rgba(36,21,11,0.5) 100%), linear-gradient(90deg, rgba(69,28,0,0.2) 0%, rgba(69,28,0,0.2) 100%)",
+          }}
+        />
+        <div className="container-site pb-12 text-cream md:pb-12 lg:pb-[86px] xl:pb-[102px]">
           <h1 className="font-display text-[44px] font-semibold leading-[1.1] md:text-[64px] md:leading-[80px]">{t.title}</h1>
           <p className="mt-2 max-w-[360px] text-[17px] leading-[1.55] text-white [text-wrap:pretty] md:max-w-[400px] md:text-[24px]">{t.lead}</p>
         </div>

@@ -9,12 +9,12 @@ export function AboutView() {
   const a = L(aContent);
   return (
     <>
-      <section className="relative isolate flex h-[620px] items-end overflow-hidden md:h-auto md:min-h-[440px] md:aspect-[1440/730]">
+      <section className="relative isolate flex h-[620px] items-end overflow-hidden md:h-auto md:aspect-[1440/730]">
         <Image src={a.hero.image} alt={t("Model resting on her arm beside the RUBA charging cradle")} fill priority sizes="100vw" className="-z-10 object-cover object-[60%_center]" />
         <div aria-hidden className="absolute inset-0 -z-10 bg-gradient-to-t from-espresso/55 via-transparent to-transparent" />
-        <div className="mx-auto w-full max-w-[1440px] px-6 pb-16 text-cream md:px-[125px] md:pb-[110px]">
-          <h1 className="font-display text-[48px] font-semibold leading-none md:text-[64px]">{a.hero.title}</h1>
-          <p className="mt-6 text-[19px] leading-[1.4] md:text-[24px]">
+        <div className="mx-auto w-full max-w-[1440px] px-6 pb-16 text-cream md:px-10 md:pb-12 lg:px-[125px] lg:pb-[110px]">
+          <h1 className="font-display text-[48px] font-semibold leading-none md:text-[48px] lg:text-[64px]">{a.hero.title}</h1>
+          <p className="mt-6 text-[19px] leading-[1.4] md:mt-4 md:text-[20px] lg:mt-6 lg:text-[24px]">
             {a.hero.text[0]}
             <br />
             {a.hero.text[1]}

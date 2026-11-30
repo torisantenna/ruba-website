@@ -29,7 +29,7 @@ export function HomeHero() {
     <section
       aria-labelledby="hero-title"
       aria-roledescription="carousel"
-      className="relative isolate h-[620px] overflow-hidden md:h-auto md:min-h-[440px] md:aspect-[1440/730]"
+      className="relative isolate h-[620px] overflow-hidden md:h-auto md:aspect-[1440/730]"
       {...c.bind}
     >
       {slides.map((sl, i) => {
@@ -54,7 +54,7 @@ export function HomeHero() {
       })}
       {/* gradient is part of the source render; this extra layer only helps small-screen legibility */}
       <div aria-hidden className="absolute inset-0 -z-10 bg-gradient-to-b from-transparent from-50% to-hero-shade/50 md:hidden" />
-      <div className="mx-auto flex h-full max-w-[1440px] items-end px-6 pb-14 md:px-[125px] md:pb-[98px]">
+      <div className="mx-auto flex h-full max-w-[1440px] items-end px-6 pb-14 md:px-10 md:pb-14 lg:px-[125px] lg:pb-[98px]">
         <div key={c.index} className="hero-text-in text-cream" aria-live={c.running ? "off" : "polite"}>
           <h1 id="hero-title" className="font-display text-[40px] font-semibold leading-[1.1] md:text-[64px] md:leading-normal">
             {s.title}
