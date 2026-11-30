@@ -9,7 +9,7 @@ export function AboutView() {
   const a = L(aContent);
   return (
     <>
-      <section className="relative isolate flex h-[620px] items-end overflow-hidden md:h-[730px]">
+      <section className="relative isolate flex h-[620px] items-end overflow-hidden md:h-[730px] lg:aspect-[1440/730] lg:h-auto lg:min-h-[560px]">
         <Image src={a.hero.image} alt={t("Model resting on her arm beside the RUBA charging cradle")} fill priority sizes="100vw" className="-z-10 object-cover object-[60%_center]" />
         <div aria-hidden className="absolute inset-0 -z-10 bg-gradient-to-t from-espresso/55 via-transparent to-transparent" />
         <div className="mx-auto w-full max-w-[1440px] px-6 pb-16 text-cream md:px-[125px] md:pb-[110px]">

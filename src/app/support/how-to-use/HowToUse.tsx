@@ -116,7 +116,7 @@ export function HowToUse() {
   return (
     <>
       {/* Hero banner — Figma 3872:49581 (1440 × 584) + title block 3872:49582. Stationary across tabs. */}
-      <section className="relative isolate flex h-[440px] items-end overflow-hidden md:h-[584px]">
+      <section className="relative isolate flex h-[440px] items-end overflow-hidden md:h-[584px] lg:aspect-[1440/584] lg:h-auto lg:min-h-[480px]">
         <Image src={hL.hero} alt={hL.heroAlt} fill priority sizes="100vw" className="-z-10 object-cover object-[60%_center]" />
         <div aria-hidden className="absolute inset-0 -z-10 bg-gradient-to-t from-hero-shade/45 via-hero-shade/10 to-transparent" />
         <div className="container-site pb-12 text-white md:pb-[70px]">

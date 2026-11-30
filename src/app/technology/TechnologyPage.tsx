@@ -21,7 +21,7 @@ export function TechnologyPage() {
 
   return (
     <>
-      <section className="relative isolate flex h-[560px] items-end overflow-hidden md:h-[593px]">
+      <section className="relative isolate flex h-[560px] items-end overflow-hidden md:h-[593px] lg:aspect-[1440/593] lg:h-auto lg:min-h-[480px]">
         <Image src={t.hero.image} alt={tr("Disassembled RUBA modules, patches and circuit boards laid out on a beige surface")} fill priority sizes="100vw" className="-z-10 object-cover" />
         <div className="absolute inset-0 -z-10 bg-gradient-to-t from-espresso/70 via-espresso/20 to-transparent" aria-hidden />
         <div className="mx-auto w-full max-w-[1440px] px-6 pb-14 text-cream md:px-[121px] md:pb-[64px]">

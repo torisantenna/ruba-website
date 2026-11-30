@@ -29,7 +29,7 @@ export function HomeHero() {
     <section
       aria-labelledby="hero-title"
       aria-roledescription="carousel"
-      className="relative isolate h-[620px] overflow-hidden md:h-[730px]"
+      className="relative isolate h-[620px] overflow-hidden md:h-[730px] lg:aspect-[1440/730] lg:h-auto lg:min-h-[560px]"
       {...c.bind}
     >
       {slides.map((sl, i) => {
