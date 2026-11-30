@@ -50,9 +50,9 @@ export function ShippingReturnsView() {
           <ol className="mt-10 grid grid-cols-5 gap-2 md:mt-6">
             {s.delivery.stages.map((st, i) => (
               <li key={st.label} className="relative flex flex-col items-center text-center">
-                {i < s.delivery.stages.length - 1 && <span aria-hidden className="absolute left-1/2 top-[40px] h-px w-full bg-[#d6c4b8] md:top-[60px]" />}
-                <Image src={st.image} alt="" width={120} height={120} className="relative z-10 size-20 rounded-full bg-ivory md:size-[120px]" />
-                <span className="mt-3 text-[13px] font-medium text-heading md:text-[20px]">{st.label}</span>
+                {i < s.delivery.stages.length - 1 && <span aria-hidden className="absolute left-1/2 top-6 h-px w-full bg-[#d6c4b8] min-[420px]:top-8 sm:top-[40px] md:top-[60px]" />}
+                <Image src={st.image} alt="" width={120} height={120} className="relative z-10 size-12 rounded-full bg-ivory min-[420px]:size-16 sm:size-20 md:size-[120px]" />
+                <span className="mt-3 text-[12px] font-medium leading-tight text-heading min-[420px]:text-[13px] md:text-[20px] md:leading-normal">{st.label}</span>
               </li>
             ))}
           </ol>
@@ -73,7 +73,7 @@ export function ShippingReturnsView() {
 
         <section aria-labelledby="returns">
           <SectionHead eyebrow={s.returns.eyebrow} title={s.returns.title} />
-          <div className="mt-10 grid items-center gap-6 rounded-[24px] bg-cream p-8 md:grid-cols-[1fr_597px] md:p-[58px]">
+          <div className="mt-10 grid items-center gap-6 rounded-[24px] bg-cream p-8 lg:grid-cols-[1fr_597px] md:p-[58px]">
             <div>
               <h3 className="font-display text-[26px] font-semibold text-heading md:text-[32px]">{s.returns.conditionsTitle}</h3>
               <p className="mt-3 text-[16px] leading-[1.6] text-text-2 md:text-[18px]">{s.returns.conditionsText}</p>

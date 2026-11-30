@@ -21,6 +21,8 @@ export const technology = {
     title: "Product Structure",
     subtitle: "Discover the technology behind RUBA, one layer at a time",
     hint: "SCROLL TO EXPLORE · CLICK TO SWITCH",
+    /** Same hint on touch screens (no mouse → "tap"). */
+    hintTouch: "SCROLL TO EXPLORE · TAP TO SWITCH",
     reset: "Reset",
     /** Buttons, in the Figma order (DEVICE / PATCH / CONTACT of RUBA). */
     tabs: [

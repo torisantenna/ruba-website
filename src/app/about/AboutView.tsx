@@ -1,6 +1,7 @@
 "use client";
 
 import Image from "@/components/ui/ResponsiveImage";
+import { BrDesktop } from "@/components/ui/BrDesktop";
 import { about as aContent } from "@/content/about";
 import { useT } from "@/i18n";
 
@@ -16,7 +17,7 @@ export function AboutView() {
           <h1 className="font-display text-[48px] font-semibold leading-none md:text-[48px] lg:text-[64px]">{a.hero.title}</h1>
           <p className="mt-6 text-[19px] leading-[1.4] md:mt-4 md:text-[20px] lg:mt-6 lg:text-[24px]">
             {a.hero.text[0]}
-            <br />
+            <BrDesktop />
             {a.hero.text[1]}
           </p>
           <a href={a.hero.cta.href} className="mt-6 inline-block text-[16px] font-semibold tracking-wide underline-offset-8 hover:underline md:text-[20px]">
@@ -68,9 +69,9 @@ export function AboutView() {
 
       <section id="science" aria-labelledby="science-title" className="scroll-mt-28 pb-(--space-major)">
         <div className="relative">
-          <Image src={a.science.image} alt={t("RUBA modules, patches, cradle and packaging laid out on a brown surface")} width={1440} height={561} sizes="100vw" className="h-[420px] w-full object-cover object-right md:h-auto" />
+          <Image src={a.science.image} alt={t("RUBA modules, patches, cradle and packaging laid out on a brown surface")} width={1440} height={561} sizes="100vw" className="h-[300px] w-full object-cover object-right sm:h-[420px] md:h-auto" />
         </div>
-        <div className="container-site -mt-[80px] relative md:-mt-[200px]">
+        <div className="container-site relative mt-10 md:-mt-[200px]">
           <h2 id="science-title" className="font-display text-[34px] font-semibold text-heading md:text-[52px] md:text-cream">
             {a.science.title}
           </h2>
@@ -89,7 +90,7 @@ export function AboutView() {
                 <h3 className="text-[19px] font-semibold text-heading md:text-[21.5px]">{s.title}</h3>
                 <p className="mt-2 text-[15px] leading-[1.4] text-text-2 md:text-[17px]">
                   {s.text[0]}
-                  <br />
+                  <BrDesktop />
                   {s.text[1]}
                 </p>
               </li>
