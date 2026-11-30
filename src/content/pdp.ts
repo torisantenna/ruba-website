@@ -108,8 +108,24 @@ export const explore = {
   ],
 };
 
+export type ExploreButtonTone = "light" | "dark";
+
 export const gallery = {
-  main: { src: asset("/images/pdp/gallery-main.png"), alt: "RUBA Black Friday campaign — model wearing RUBA with the charging cradle", w: 624, h: 453 },
+  /**
+   * `buttonTone` picks the Explore RUBA button for the banner area the button sits on
+   * (bottom-right, Figma 3872:44875 / 4030:26153), not the banner's overall average:
+   *   "light" — champagne/peach button, brown text — for dark/mid-tone areas
+   *   "dark"  — champagne→deep-brown button, white text — for light areas
+   * Set it per banner (and per market, if a market ever gets its own banner).
+   * gallery-main.png: button area mean luminance ≈ 0.56 on warm brown → "light" (Figma top layer 4030:26153).
+   */
+  main: {
+    src: asset("/images/pdp/gallery-main.png"),
+    alt: "RUBA Black Friday campaign — model wearing RUBA with the charging cradle",
+    w: 624,
+    h: 453,
+    buttonTone: "light" as ExploreButtonTone,
+  },
   // Thumbnails are detail-page summary cards; they link to the matching editorial section.
   thumbs: [
     { src: asset("/images/pdp/thumb-1.png"), alt: "RUBA 360° Care — conductive polymer patch", target: "#wearable" },

@@ -12,6 +12,16 @@ import { Editorial } from "@/components/pdp/Editorial";
 import { ExploreModal } from "@/components/pdp/ExploreModal";
 
 /**
+ * Explore RUBA button tones — sampled from Figma 4030:26153 (light) and 3872:44875 (dark).
+ * Static class strings chosen from banner data, so the colour is fixed at render: no flash on load.
+ */
+const EXPLORE_TONE = {
+  light:
+    "border-[#ffdcc4] bg-[linear-gradient(160deg,#ffe5d4_0%,#feb780_100%)] text-[#4f2a17] focus-visible:outline-[#4f2a17]",
+  dark: "border-[#865435] bg-[linear-gradient(160deg,#bd9f8b_0%,#8c5e3f_100%)] text-white focus-visible:outline-white",
+} as const;
+
+/**
  * Product detail — Figma 3872:44868 (page) / 3872:45139 (with exploration modal open).
  * Left: 624px gallery + 625px editorial column. Right: 538px purchase panel, sticky.
  */
@@ -56,12 +66,16 @@ export function ProductDetail({ slug }: { slug: string }) {
         <div>
           <div className="relative overflow-hidden">
             <Image src={gallery.main.src} alt={gallery.main.alt} width={gallery.main.w} height={gallery.main.h} priority className="h-auto w-full" />
-            <a
-              href="#wearable"
-              className="absolute bottom-[41px] right-[37px] flex h-10 items-center gap-6 rounded-full border border-white/60 bg-white/15 px-5 text-[11px] font-semibold text-white backdrop-blur-sm"
+            <button
+              type="button"
+              aria-haspopup="dialog"
+              onClick={() => setExplore({ open: true, key: "hydration" })}
+              className={`absolute bottom-[41px] right-[37px] flex h-10 items-center gap-6 rounded-full border px-5 text-[11px] font-semibold transition-[filter] duration-200 hover:brightness-[1.04] focus-visible:outline-2 focus-visible:outline-offset-2 ${
+                EXPLORE_TONE[gallery.main.buttonTone]
+              }`}
             >
               {gallery.badge} <span aria-hidden>→</span>
-            </a>
+            </button>
           </div>
           <ul className="mt-6 grid grid-cols-4 gap-4" aria-label={t("Product highlights")}>
             {gallery.thumbs.map((t) => (
