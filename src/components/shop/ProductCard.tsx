@@ -24,6 +24,7 @@ export function ProductCard({ product, priority }: { product: Product; priority?
   const t = L(shopCopy(market));
   const [liked, setLiked] = useState(false);
   const href = `/shop/${product.slug}`;
+  const monthly = product.billing === "monthly";
 
   return (
     <article className="group relative">
@@ -75,13 +76,20 @@ export function ProductCard({ product, priority }: { product: Product; priority?
           <Link href={href} className="hover:underline hover:underline-offset-4">
             {product.name}
           </Link>{" "}
-          <span className="text-[18px] font-normal md:text-[20px]">{t.totalPatches(product.totalPatches)}</span>
+          <span className="text-[18px] font-normal md:text-[20px]">
+            {monthly ? t.planPatches(product.totalPatches) : t.totalPatches(product.totalPatches)}
+          </span>
         </h2>
         <p className="mt-[6px] font-medium leading-[1.6] text-[#897261]">
           <span className="text-[20px]">{product.unitLabel}</span>
-          {product.unitDetail && <span className="ml-1 text-[12px]">[{product.unitDetail}]</span>}
+          {product.unitDetail && (
+            // Subscription detail is set at the label size in Figma (4030:25514); kits use the 12px detail.
+            <span className={monthly ? "ml-1 text-[20px]" : "ml-1 text-[12px]"}>[{product.unitDetail}]</span>
+          )}
         </p>
-        <p className="mt-[20px] text-[24px] font-semibold leading-normal text-heading">{formatPrice(product.price, market)}</p>
+        <p className="mt-[20px] text-[24px] font-semibold leading-normal text-heading">{formatPrice(product.price, market)}
+          {monthly && t.perMonth}
+        </p>
         <p className="mt-[8px] flex items-center text-[14px] text-button-dark">
           <StarIcon filled={false} className="size-4 text-button-dark" />
           <span className="ml-[2px]">{product.rating.score.toFixed(1)}</span>
