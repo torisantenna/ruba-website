@@ -11,7 +11,7 @@ export function AboutView() {
   return (
     <>
       <section className="relative isolate flex h-[620px] items-end overflow-hidden md:h-auto md:aspect-[1440/730]">
-        <Image src={a.hero.image} alt={t("Model resting on her arm beside the RUBA charging cradle")} fill priority sizes="100vw" className="-z-10 object-cover object-[60%_center]" />
+        <Image src={a.hero.image} alt={t("Model resting on her arm beside the RUBA charging cradle")} fill priority sizes="100vw" className="-z-10 object-cover object-[36%_center] md:object-[60%_center]" />
         <div aria-hidden className="absolute inset-0 -z-10 bg-gradient-to-t from-espresso/55 via-transparent to-transparent" />
         <div className="mx-auto w-full max-w-[1440px] px-6 pb-16 text-cream md:px-10 md:pb-12 lg:px-[125px] lg:pb-[110px]">
           <h1 className="font-display text-[48px] font-semibold leading-none md:text-[48px] lg:text-[64px]">{a.hero.title}</h1>
@@ -82,10 +82,10 @@ export function AboutView() {
               </span>
             ))}
           </p>
-          <ol className="mt-24 grid grid-cols-2 gap-y-10 border-t border-[#d6c4b8] pt-10 text-center md:mt-[140px] md:grid-cols-4">
+          <ol className="mt-14 grid grid-cols-2 gap-x-4 gap-y-10 border-t border-[#d6c4b8] pt-10 text-center md:mt-[140px] md:grid-cols-4 md:gap-x-0">
             {a.science.timeline.map((s, i) => (
               <li key={s.title} className="relative">
-                <span aria-hidden className="absolute -top-[46px] left-1/2 size-3 -translate-x-1/2 rounded-full bg-rose ring-4 ring-ivory" />
+                <span aria-hidden className="mx-auto mb-4 block size-3 rounded-full bg-rose ring-4 ring-ivory md:absolute md:-top-[46px] md:left-1/2 md:mb-0 md:-translate-x-1/2" />
                 <span className="sr-only">{`${t("Step")} ${i + 1}: `}</span>
                 <h3 className="text-[19px] font-semibold text-heading md:text-[21.5px]">{s.title}</h3>
                 <p className="mt-2 text-[15px] leading-[1.4] text-text-2 md:text-[17px]">

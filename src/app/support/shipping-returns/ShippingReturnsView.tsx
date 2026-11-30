@@ -17,10 +17,12 @@ export function ShippingReturnsView() {
           <SectionHead eyebrow={s.info.eyebrow} title={s.info.title} />
           <ul className="mt-10 grid gap-6 md:grid-cols-3">
             {s.info.cards.map((c) => (
-              <li key={c.title} className="rounded-[20px] bg-cream p-8">
-                <Image src={c.image} alt="" width={113} height={113} />
-                <h3 className="mt-4 text-[22px] font-semibold text-heading md:text-[24px]">{c.title}</h3>
-                <p className="mt-2 text-[16px] leading-[1.5] text-text-2">{c.text}</p>
+              <li key={c.title} className="flex items-center gap-5 rounded-[20px] bg-cream p-6 md:block md:p-8">
+                <Image src={c.image} alt="" width={113} height={113} className="size-[76px] shrink-0 min-[400px]:size-[88px] md:size-[113px]" />
+                <div className="min-w-0">
+                  <h3 className="text-[20px] font-semibold text-heading md:mt-4 md:text-[24px]">{c.title}</h3>
+                  <p className="mt-1 text-[15px] leading-[1.5] text-text-2 md:mt-2 md:text-[16px]">{c.text}</p>
+                </div>
               </li>
             ))}
           </ul>
@@ -91,12 +93,14 @@ export function ShippingReturnsView() {
           <div className="mt-6 rounded-[24px] bg-cream p-8 md:p-[58px]">
             <h3 className="font-display text-[26px] font-semibold text-heading md:text-[32px]">{s.returns.processTitle}</h3>
             <p className="mt-3 text-[16px] text-text-2 md:text-[18px]">{s.returns.processText}</p>
-            <ol className="mt-10 grid grid-cols-2 gap-6 md:grid-cols-5">
+            <ol className="mt-8 grid gap-5 md:mt-10 md:grid-cols-5 md:gap-6">
               {s.returns.process.map((p, i) => (
-                <li key={p.title} className="text-center">
-                  <span className="mx-auto grid size-14 place-items-center rounded-full bg-heading text-[18px] font-semibold text-cream">{i + 1}</span>
-                  <p className="mt-4 text-[15px] font-semibold tracking-wide text-heading md:text-[16px]">{p.title}</p>
-                  <p className="mt-1 text-[14px] text-text-2 md:text-[16px]">{p.text}</p>
+                <li key={p.title} className="flex items-center gap-4 md:block md:text-center">
+                  <span className="grid size-12 shrink-0 place-items-center rounded-full bg-heading text-[17px] font-semibold text-cream md:mx-auto md:size-14 md:text-[18px]">{i + 1}</span>
+                  <div className="min-w-0">
+                    <p className="text-[15px] font-semibold tracking-wide text-heading md:mt-4 md:text-[16px]">{p.title}</p>
+                    <p className="mt-0.5 text-[14px] text-text-2 md:mt-1 md:text-[16px]">{p.text}</p>
+                  </div>
                 </li>
               ))}
             </ol>

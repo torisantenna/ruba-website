@@ -1,5 +1,6 @@
 "use client";
 
+import { KeepHyphenated } from "@/components/ui/KeepHyphenated";
 import Image from "@/components/ui/ResponsiveImage";
 import { asset } from "@/lib/basePath";
 import { useEffect, useMemo, useRef, useState } from "react";
@@ -319,7 +320,7 @@ function ArticleRow({
           </p>
           <h2 className="mt-1.5 text-[18px] font-normal leading-[1.3] text-[#666666] [text-wrap:pretty] md:text-[22px] lg:text-[24px]">
             <a {...linkProps} className="transition-colors duration-200 [@media(hover:hover)]:group-hover:text-[#8c6047] focus-visible:underline">
-              {title}
+              <KeepHyphenated text={title} />
               {sr}
             </a>
           </h2>

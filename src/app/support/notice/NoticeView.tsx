@@ -1,5 +1,6 @@
 "use client";
 
+import { KeepHyphenated } from "@/components/ui/KeepHyphenated";
 import Image from "@/components/ui/ResponsiveImage";
 import { notice as nContent } from "@/content/support";
 import { SupportHeader } from "@/components/support/SupportHeader";
@@ -16,7 +17,7 @@ export function NoticeView() {
           <div className="relative z-10 p-8 md:p-[49px]">
             <p className="text-[20px] font-semibold text-point md:text-[24px]">{n.featured.tag}</p>
             <p className="mt-10 text-[16px] text-text-2 md:mt-[88px] md:text-[20px]">{n.featured.date}</p>
-            <h2 className="font-display mt-2 text-[30px] font-semibold text-heading md:text-[40px]">{n.featured.title}</h2>
+            <h2 className="font-display mt-2 text-[30px] font-semibold text-heading md:text-[40px]"><KeepHyphenated text={n.featured.title} /></h2>
             <p className="mt-3 max-w-[380px] text-[16px] leading-[1.5] text-text-2 md:text-[20px]">{n.featured.text}</p>
           </div>
           <Image src={n.featured.image} alt={t("Interior of the RUBA pop-up store")} width={878} height={534} priority className="h-auto w-full md:-ml-[120px]" />
@@ -28,7 +29,7 @@ export function NoticeView() {
               <article>
                 <Image src={c.image} alt="" width={380} height={439} className="h-auto w-full" />
                 <p className="mt-4 text-[14px] font-semibold tracking-wide text-point">{c.tag}</p>
-                <h3 className="mt-1 text-[22px] font-semibold text-heading md:text-[24px]">{c.title}</h3>
+                <h3 className="mt-1 text-[22px] font-semibold text-heading md:text-[24px]"><KeepHyphenated text={c.title} /></h3>
                 {"text" in c && c.text && <p className="mt-1 text-[15px] text-text-2">{c.text}</p>}
                 <p className="mt-2 text-[15px] text-text-2">{c.date}</p>
               </article>
