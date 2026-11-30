@@ -120,8 +120,8 @@ export function NewsList() {
         {HERO_IMAGE && <Image src={HERO_IMAGE} alt={t.heroAlt} fill priority sizes="100vw" className="-z-10 object-cover" />}
         <div aria-hidden className="absolute inset-0 -z-10 bg-gradient-to-t from-[rgb(40_28_22/0.55)] via-[rgb(40_28_22/0.15)] to-transparent" />
         <div className="container-site pb-12 text-cream md:pb-[86px] xl:pb-[102px]">
-          <h1 className="font-display text-[44px] font-semibold leading-[1.1] md:text-[64px]">{t.title}</h1>
-          <p className="mt-3 max-w-[520px] text-[17px] leading-[1.5] text-cream/90 [text-wrap:pretty] md:text-[22px]">{t.lead}</p>
+          <h1 className="font-display text-[44px] font-semibold leading-[1.1] md:text-[64px] md:leading-[80px]">{t.title}</h1>
+          <p className="mt-2 max-w-[360px] text-[17px] leading-[1.55] text-white [text-wrap:pretty] md:max-w-[400px] md:text-[24px]">{t.lead}</p>
         </div>
       </section>
 
@@ -133,9 +133,9 @@ export function NewsList() {
             e.preventDefault();
             runSearch(draft);
           }}
-          className="flex h-[56px] items-center gap-2 rounded-full border border-[#e3d2c7] bg-cream pl-5 pr-2 shadow-[0_2px_12px_rgb(60_48_44/0.05)] focus-within:border-heading md:h-[65px] md:pl-7"
+          className="flex h-[56px] items-center gap-2 rounded-[16px] border border-[#e7dcd7] bg-[#fffaf7] pl-4 pr-2 focus-within:border-[#a77e67] md:h-[65px] md:gap-3 md:pl-[22px] md:pr-3"
         >
-          <SearchIcon aria-hidden className="size-5 shrink-0 text-muted" />
+          <SearchIcon aria-hidden className="size-5 shrink-0 text-[#6c5850] md:size-[22px]" />
           <label htmlFor="news-q" className="sr-only">
             {t.searchLabel}
           </label>
@@ -149,7 +149,7 @@ export function NewsList() {
             }}
             placeholder={t.searchPh}
             enterKeyHint="search"
-            className="h-full min-w-0 flex-1 bg-transparent text-[16px] text-ink-soft outline-none placeholder:text-muted md:text-[18px] [&::-webkit-search-cancel-button]:hidden"
+            className="h-full min-w-0 flex-1 bg-transparent text-[16px] text-ink-soft outline-none placeholder:text-[#6c5850] md:text-[22px] xl:text-[24px] [&::-webkit-search-cancel-button]:hidden"
           />
           {draft && (
             <button
@@ -165,7 +165,7 @@ export function NewsList() {
               <CloseIcon className="size-4" />
             </button>
           )}
-          <button type="submit" className="h-10 shrink-0 rounded-full bg-button-dark px-5 text-[14px] font-semibold tracking-[0.04em] text-white transition-colors hover:bg-heading md:px-8">
+          <button type="submit" className="h-10 shrink-0 rounded-full bg-[#53433d] px-5 text-[14px] font-medium text-white transition-colors hover:bg-heading md:h-[41px] md:w-[124px] md:px-0 md:text-[16px]">
             {t.search}
           </button>
         </form>
@@ -184,10 +184,10 @@ export function NewsList() {
                   setCat(c);
                   setPage(1);
                 }}
-                className={`rounded-full px-5 py-2 text-[15px] transition-colors duration-200 md:px-7 md:text-[18px] ${
+                className={`h-[42px] rounded-full px-5 text-[16px] font-medium transition-colors duration-200 md:h-[51px] md:px-[38px] md:text-[22px] xl:text-[24px] ${
                   active
                     ? "bg-[linear-gradient(180deg,#c5a58f_0%,#8c6047_100%)] text-white"
-                    : "border border-[#c9ad9b] text-[#8c6047] hover:bg-[#f3e6dd]"
+                    : "border border-[#a77e67] text-[#95847b] hover:bg-[#f3e6dd] hover:text-[#8c6047]"
                 }`}
               >
                 {t.categories[c]}
@@ -247,8 +247,8 @@ export function NewsList() {
                     onClick={() => goPage(n)}
                     aria-label={t.page(n)}
                     aria-current={n === current ? "page" : undefined}
-                    className={`grid h-9 min-w-9 place-items-center rounded-full px-2 text-[18px] transition-colors md:text-[20px] ${
-                      n === current ? "font-semibold text-heading" : "text-muted hover:text-heading"
+                    className={`font-nav grid h-9 min-w-9 place-items-center rounded-full px-2 text-[18px] font-medium leading-[1.3] transition-colors md:text-[20px] ${
+                      n === current ? "text-black" : "text-muted hover:text-black"
                     }`}
                   >
                     {n}
@@ -309,7 +309,7 @@ function ArticleRow({
             <span aria-hidden className="text-[#d0b9aa]">·</span>
             <span className={official ? "rounded-full bg-[#eadfd7] px-2 py-0.5 text-button-dark" : "text-text-2"}>{official ? t.official : t.press}</span>
           </p>
-          <h2 className="mt-1.5 text-[18px] font-medium leading-[1.4] text-heading [text-wrap:pretty] md:text-[22px] lg:text-[24px]">
+          <h2 className="mt-1.5 text-[18px] font-normal leading-[1.3] text-[#666666] [text-wrap:pretty] md:text-[22px] lg:text-[24px]">
             <a {...linkProps} className="transition-colors duration-200 [@media(hover:hover)]:group-hover:text-[#8c6047] focus-visible:underline">
               {title}
               {sr}
