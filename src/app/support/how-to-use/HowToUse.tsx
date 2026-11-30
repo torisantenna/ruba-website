@@ -196,12 +196,12 @@ export function HowToUse() {
             </div>
             <Image src={hL.care.side[1]} alt={tr("Wiping a RUBA module with a cloth")} width={292} height={310} className="hidden h-auto w-full rounded-[16px] lg:mt-[86px] lg:block" />
           </div>
-          <ul className="mt-16 grid gap-x-[80px] gap-y-14 md:mt-[80px] md:grid-cols-2">
+          <ul className="mt-16 grid grid-cols-2 gap-x-[clamp(10px,3.2vw,80px)] gap-y-14 md:mt-[80px] md:gap-x-[80px]">
             {hL.care.items.map((c) => (
               <li key={c.title}>
                 <Image src={c.image} alt="" width={569} height={307} className="h-auto w-full rounded-[16px]" />
-                <h3 className="font-display mt-8 text-[26px] font-semibold text-heading md:text-[32px]">{c.title}</h3>
-                <p className="mt-2 max-w-[460px] text-[16px] leading-[1.6] text-text-2 md:text-[20px]">{c.text}</p>
+                <h3 className="font-display mt-[clamp(12px,4vw,32px)] text-[clamp(15px,4.6vw,26px)] font-semibold leading-tight text-heading md:mt-8 md:text-[32px] md:leading-normal">{c.title}</h3>
+                <p className="mt-2 max-w-[460px] text-[clamp(11.5px,3.3vw,16px)] leading-[1.55] text-text-2 md:text-[20px] md:leading-[1.6]">{c.text}</p>
               </li>
             ))}
           </ul>

@@ -401,7 +401,7 @@ export function StructureExplorer() {
           </div>
         </div>
 
-        <div role="tablist" aria-label={tr("Product structure")} className="mt-10 flex flex-wrap items-center gap-3 md:mt-[60px] md:gap-[19.2px] lg:flex-nowrap">
+        <div role="tablist" aria-label={tr("Product structure")} className="mt-10 flex items-center gap-[clamp(6px,2vw,12px)] md:mt-[60px] md:flex-wrap md:gap-[19.2px] lg:flex-nowrap">
           {SL.tabs.map((tab) => {
             const on = current.tab === tab.key;
             return (
@@ -411,7 +411,7 @@ export function StructureExplorer() {
                 role="tab"
                 aria-selected={on}
                 onClick={() => onTab(tab.key)}
-                className={`rounded-[9.6px] border-[1.2px] border-solid px-6 py-[10px] text-[16px] font-medium leading-normal whitespace-nowrap transition-[color,border-color,background-color] duration-300 md:px-[60px] md:py-[12px] md:text-[19.2px] ${
+                className={`min-h-[44px] rounded-[9.6px] border-[1.2px] border-solid px-[clamp(10px,3.3vw,24px)] py-[10px] text-[clamp(11.5px,3.4vw,16px)] font-medium leading-normal whitespace-nowrap md:min-h-0 transition-[color,border-color,background-color] duration-300 md:px-[60px] md:py-[12px] md:text-[19.2px] ${
                   on ? "border-transparent text-white [background-origin:border-box]" : "border-[#b0a497] bg-transparent text-[#b0a497] hover:text-[#857469]"
                 }`}
                 style={on ? { backgroundImage: "linear-gradient(165.32deg, rgb(194, 167, 146) 0%, rgb(133, 84, 53) 100%)" } : undefined}

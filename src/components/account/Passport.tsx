@@ -88,13 +88,13 @@ export function Passport() {
                     go(k);
                   }}
                   aria-current={active ? "page" : undefined}
-                  className={`flex h-[48px] items-center gap-3 rounded-full border px-5 text-[15px] transition-colors lg:px-[30px] lg:text-[16px] ${
+                  className={`flex h-[48px] min-w-0 items-center justify-center gap-[clamp(6px,2vw,12px)] whitespace-nowrap rounded-full border px-[clamp(8px,3vw,20px)] text-[clamp(12.5px,3.6vw,15px)] transition-colors sm:text-[clamp(12px,1.9vw,15px)] lg:justify-start lg:gap-3 lg:px-[30px] lg:text-[16px] ${
                     active
                       ? "border-transparent bg-[linear-gradient(180deg,#b48d75,#8c6047)] text-white"
                       : "border-[#b9a08f] text-button-dark hover:bg-[#f3e6dd]"
                   }`}
                 >
-                  <I className="size-5 shrink-0" />
+                  <I className="size-[clamp(16px,4.6vw,20px)] shrink-0 lg:size-5" />
                   {t.nav[k]}
                 </a>
               );
@@ -455,7 +455,7 @@ function Devices() {
       <div>
         <h2 className="text-[26px] font-semibold text-heading md:text-[28px]">{t.service}</h2>
         <p className="mt-1 text-[15px] text-text-2">{t.serviceSub}</p>
-        <ul className="mt-5 grid gap-4 sm:grid-cols-3">
+        <ul className="trio trio-link mt-5 grid gap-4 sm:grid-cols-3">
           {t.serviceRows.map(([title, sub, href], i) => {
             const I = [Icon.wrench, Icon.doc, Icon.headset][i];
             return (

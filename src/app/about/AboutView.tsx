@@ -41,20 +41,20 @@ export function AboutView() {
           {a.values.title}
         </h2>
         <p className="mx-auto mt-4 max-w-[640px] text-[16px] leading-[1.6] text-text-2">{a.values.text}</p>
-        <ul className="mt-12 grid gap-4 text-left md:grid-cols-2 md:gap-4">
+        <ul className="mt-12 grid grid-cols-2 gap-[clamp(8px,2.4vw,16px)] text-left md:gap-4">
           {a.values.items.map((v) => (
-            <li key={v.title} className={`relative overflow-hidden rounded-[16px] ${v.wide ? "md:col-span-2" : ""}`}>
+            <li key={v.title} className={`relative overflow-hidden rounded-[16px] ${v.wide ? "col-span-2" : ""}`}>
               <Image
                 src={v.image}
                 alt=""
                 width={v.wide ? 1216 : 599}
                 height={399}
-                className="h-[320px] w-full object-cover md:h-[399px]"
+                className="h-[clamp(180px,50vw,320px)] w-full object-cover md:h-[399px]"
               />
               <div aria-hidden className="absolute inset-0 bg-gradient-to-t from-black/45 via-black/5 to-transparent" />
-              <div className="absolute bottom-8 left-8 text-cream md:left-[37px]">
-                <h3 className="font-display text-[34px] font-semibold tracking-wide md:text-[43px]">{v.title}</h3>
-                <p className="mt-1 text-[18px] md:text-[21.5px]">{v.text}</p>
+              <div className="absolute bottom-[clamp(12px,4vw,32px)] left-[clamp(12px,4vw,32px)] right-2 text-cream md:right-auto md:bottom-8 md:left-[37px]">
+                <h3 className="font-display text-[clamp(17px,5.4vw,34px)] font-semibold tracking-wide md:text-[43px]">{v.title}</h3>
+                <p className="mt-1 text-[clamp(11px,3.2vw,18px)] leading-snug md:text-[21.5px] md:leading-normal">{v.text}</p>
               </div>
             </li>
           ))}
@@ -82,13 +82,13 @@ export function AboutView() {
               </span>
             ))}
           </p>
-          <ol className="mt-14 grid grid-cols-2 gap-x-4 gap-y-10 border-t border-[#d6c4b8] pt-10 text-center md:mt-[140px] md:grid-cols-4 md:gap-x-0">
+          <ol className="mt-14 grid grid-cols-4 gap-x-[clamp(4px,1.6vw,12px)] border-t border-[#d6c4b8] pt-10 text-center md:mt-[140px] md:gap-x-0">
             {a.science.timeline.map((s, i) => (
               <li key={s.title} className="relative">
-                <span aria-hidden className="mx-auto mb-4 block size-3 rounded-full bg-rose ring-4 ring-ivory md:absolute md:-top-[46px] md:left-1/2 md:mb-0 md:-translate-x-1/2" />
+                <span aria-hidden className="absolute -top-[46px] left-1/2 size-3 -translate-x-1/2 rounded-full bg-rose ring-4 ring-ivory" />
                 <span className="sr-only">{`${t("Step")} ${i + 1}: `}</span>
-                <h3 className="text-[19px] font-semibold text-heading md:text-[21.5px]">{s.title}</h3>
-                <p className="mt-2 text-[15px] leading-[1.4] text-text-2 md:text-[17px]">
+                <h3 className="text-[clamp(11.5px,3.4vw,19px)] font-semibold leading-tight text-heading md:text-[21.5px] md:leading-normal">{s.title}</h3>
+                <p className="mt-2 text-[clamp(10px,2.9vw,15px)] leading-[1.4] text-text-2 md:text-[17px]">
                   {s.text[0]}
                   <BrDesktop />
                   {s.text[1]}

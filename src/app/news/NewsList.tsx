@@ -180,7 +180,7 @@ export function NewsList() {
         </form>
 
         {/* Category pills — Figma Group 1597880972 */}
-        <div className="mt-8 flex flex-wrap gap-2.5 md:mt-[54px] md:gap-4" role="group" aria-label={t.categoriesLabel}>
+        <div className="mt-8 flex gap-[clamp(4px,1.5vw,10px)] md:mt-[54px] md:flex-wrap md:gap-4" role="group" aria-label={t.categoriesLabel}>
           {CATS.map((c) => {
             const active = c === cat;
             return (
@@ -193,7 +193,7 @@ export function NewsList() {
                   setCat(c);
                   setPage(1);
                 }}
-                className={`h-[42px] rounded-full px-5 text-[16px] font-medium transition-colors duration-200 md:h-[51px] md:px-[38px] md:text-[22px] xl:text-[24px] ${
+                className={`h-[44px] min-w-0 whitespace-nowrap rounded-full px-[clamp(8px,2.4vw,20px)] text-[clamp(11px,3.1vw,16px)] font-medium transition-colors duration-200 md:h-[51px] md:px-[38px] md:text-[22px] xl:text-[24px] ${
                   active
                     ? "bg-[linear-gradient(180deg,#c5a58f_0%,#8c6047_100%)] text-white"
                     : "border border-[#a77e67] text-[#95847b] hover:bg-[#f3e6dd] hover:text-[#8c6047]"
