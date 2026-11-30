@@ -76,6 +76,7 @@ export function FaceAreas({
       <svg viewBox={`0 0 ${W} ${H}`} preserveAspectRatio="xMidYMid slice" className="absolute inset-0 size-full" aria-hidden>
         {AREAS.map((a) => {
           const on = a.id === selected || a.id === hover;
+          const dim = !!selected && !on;
           return (
             <g key={a.id} className="cursor-pointer" onPointerEnter={() => setHover(a.id)} onPointerLeave={() => setHover(null)} onClick={() => onSelect(a.tab)}>
               <path
@@ -83,15 +84,15 @@ export function FaceAreas({
                 fill={a.color}
                 fillOpacity={on ? 0.35 : 0.25}
                 stroke={a.color}
-                strokeOpacity={on ? 1 : 0.85}
+                strokeOpacity={on ? 1 : dim ? 0.6 : 0.85}
                 strokeWidth={1.25}
                 strokeDasharray="1.25 2"
                 strokeLinecap="round"
                 vectorEffect="non-scaling-stroke"
                 className="transition-[fill-opacity,stroke-opacity] duration-300"
               />
-              <line x1={a.dot[0]} y1={a.dot[1]} x2={LABEL_X - 6} y2={a.dot[1]} stroke="#fff" strokeOpacity={on ? 1 : 0.85} strokeWidth={1} vectorEffect="non-scaling-stroke" />
-              <circle cx={a.dot[0]} cy={a.dot[1]} r={3.5} fill="#fff" />
+              <line x1={a.dot[0]} y1={a.dot[1]} x2={LABEL_X - 6} y2={a.dot[1]} stroke="#fff" strokeOpacity={on ? 1 : dim ? 0.45 : 0.85} className="transition-[stroke-opacity] duration-300" strokeWidth={1} vectorEffect="non-scaling-stroke" />
+              <circle cx={a.dot[0]} cy={a.dot[1]} r={3.5} fill="#fff" fillOpacity={dim ? 0.6 : 1} className="transition-[fill-opacity] duration-300" />
             </g>
           );
         })}
@@ -111,7 +112,7 @@ export function FaceAreas({
             aria-controls={`explore-${a.tab}`}
             style={{ left: `${(LABEL_X / W) * 100}%`, top: `${(a.labelY / H) * 100}%` }}
             className={`absolute flex -translate-y-1/2 flex-col items-start text-left leading-none text-white transition-opacity duration-300 focus-visible:outline-2 focus-visible:outline-white ${
-              selected && !isSel ? "opacity-80" : "opacity-100"
+              selected && !isSel && hover !== a.id ? "opacity-60" : "opacity-100"
             }`}
           >
             <span className="whitespace-nowrap text-[max(9px,2.3cqw)] font-medium">{t(a.label)}</span>
