@@ -178,7 +178,7 @@ export function Header() {
               role="presentation"
               className={`pointer-events-none absolute -bottom-[12px] left-0 h-[2px] w-[89px] rounded-full bg-indicator ${
                 bar.x === null ? "opacity-0" : "opacity-100"
-              } duration-300 ease-[var(--ease-premium)] ${bar.animate ? "transition-[transform,opacity]" : "transition-opacity"}`}
+              } duration-[220ms] ease-in-out motion-reduce:transition-none ${bar.animate ? "transition-[transform,opacity]" : "transition-opacity"}`}
               style={{ transform: `translateX(${(bar.x ?? bar.last) - 44.5}px)` }}
             />
           </ul>
