@@ -311,7 +311,7 @@ export function StructureExplorer() {
               </div>
             );
           })}
-          <span className="sr-only">{`RUBA ${current.key === "default" ? "fully assembled" : current.key} view`}</span>
+          <span className="sr-only">{tr(current.key === "default" ? "RUBA fully assembled view" : `RUBA ${current.key} view`)}</span>
         </div>
         <figcaption style={{ fontFamily: INTER }} className="mt-[14px] text-[14px] tracking-wide text-[#b0a497] md:text-[16px] md:tracking-normal">
           {SL.hint}

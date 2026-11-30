@@ -99,9 +99,9 @@ export function TechnologyPage() {
         </div>
         <ol className="mt-10 grid gap-8 md:grid-cols-3 lg:mt-[230px]">
           {t.skin.steps.map((st) => (
-            <li key={st.n} className="flex items-start gap-5">
+            <li key={st.n} className="flex flex-col items-start gap-4 sm:flex-row sm:gap-5 md:flex-col md:gap-4 xl:flex-row xl:gap-5">
               <Image src={st.image} alt="" width={159} height={144} className="w-[140px] shrink-0 rounded-[16px] md:w-[159px]" />
-              <div className="pt-2">
+              <div className="min-w-0 pt-2">
                 <span className="text-[16px] text-muted">{st.n}</span>
                 <h3 className="mt-1 text-[20px] font-semibold text-heading">{st.title}</h3>
                 <p className="mt-2 text-[13px] leading-[1.5] text-text-2">{st.text}</p>

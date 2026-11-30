@@ -16,7 +16,7 @@ import { SampleFlag } from "@/components/ui/SampleFlag";
 
 /* ───────── 1. Hero — Figma 3872:43904, 1440 × 730 ───────── */
 export function HomeHero() {
-  const { L, t } = useT();
+  const { L, t, f } = useT();
   const { hero } = L(home);
   const slides = hero.slides;
   const c = useCarousel(slides.length, { autoplay: 5000 });
@@ -63,7 +63,7 @@ export function HomeHero() {
         </div>
         <Link
           href={hero.deviceCard.href}
-          aria-label={`${hero.deviceCard.label} — shop all RUBA kits`}
+          aria-label={`${hero.deviceCard.label} — ${t("shop all RUBA kits")}`}
           className="group ml-auto hidden h-[246px] w-[242px] shrink-0 cursor-pointer flex-col items-center justify-center gap-[5px] rounded-[16px] border border-white/25 bg-gradient-to-b from-[rgb(35_29_25/0.1)] to-[rgb(137_114_97/0.1)] backdrop-blur-[6px] transition-[transform,border-color] duration-500 hover:-translate-y-1 hover:border-white/45 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white lg:flex xl:mr-[-13px]"
         >
           <Image
@@ -86,7 +86,7 @@ export function HomeHero() {
             key={sl.image}
             type="button"
             onClick={() => c.go(i)}
-            aria-label={`Show slide ${i + 1} of ${slides.length}: ${sl.title}`}
+            aria-label={f("Show slide {n} of {total}: {title}", { n: i + 1, total: slides.length, title: sl.title })}
             aria-current={i === c.index ? "true" : undefined}
             className="grid h-6 place-items-center px-[5px]"
           >
@@ -391,8 +391,8 @@ export function ResultsCarousel() {
                   i === c.index ? "relative z-[1] opacity-100" : "opacity-0"
                 }`}
               >
-                <Image src={sl.before} alt={i === c.index ? `Before: ${sl.alt}` : ""} width={313} height={327} sizes="(min-width: 1024px) 313px, 50vw" className="h-auto w-full" />
-                <Image src={sl.after} alt={i === c.index ? `After 4 weeks: ${sl.alt}` : ""} width={313} height={327} sizes="(min-width: 1024px) 313px, 50vw" className="h-auto w-full" />
+                <Image src={sl.before} alt={i === c.index ? `${t("BEFORE")}: ${sl.alt}` : ""} width={313} height={327} sizes="(min-width: 1024px) 313px, 50vw" className="h-auto w-full" />
+                <Image src={sl.after} alt={i === c.index ? `${t("AFTER 4 WEEKS")}: ${sl.alt}` : ""} width={313} height={327} sizes="(min-width: 1024px) 313px, 50vw" className="h-auto w-full" />
               </div>
             ))}
             <figcaption className="contents">

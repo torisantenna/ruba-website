@@ -377,7 +377,7 @@ const zh: Copy = {
     newHere: "第一次使用 RUBA？首次登入後即會建立您的 Passport。",
   },
   passport: {
-    heroTitle: "Your RUBA, Your Passport",
+    heroTitle: "你的 RUBA，你的 Passport",
     heroSub: "陪伴您每一段 RUBA 保養旅程的專屬空間。",
     nav: { membership: "我的會員", devices: "我的裝置", orders: "我的訂單", benefits: "會員優惠" },
     signOut: "登出",

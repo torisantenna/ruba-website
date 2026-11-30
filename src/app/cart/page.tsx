@@ -9,6 +9,7 @@ import { computeTotals, promotions, shippingOptions, taxRule, validatePromo } fr
 import { commerceCopy } from "@/content/commerce";
 import { site } from "@/config/site";
 import { Steps } from "@/components/ui/Steps";
+import { useT } from "@/i18n";
 import { toast } from "@/components/ui/Toaster";
 
 /**
@@ -18,6 +19,7 @@ import { toast } from "@/components/ui/Toaster";
 export default function CartPage() {
   const { lines, count, setQty, remove, market, setMarket, hydrated, signedIn, promoCode, setPromoCode, benefitUses } = useStore();
   const c = commerceCopy(market);
+  const { t: tr } = useT();
   const t = c.cart;
   const [code, setCode] = useState("");
   const [promoError, setPromoError] = useState<string | null>(null);
@@ -215,7 +217,7 @@ export default function CartPage() {
         {t.trust.map(([title, text], i) => (
           <li key={title} className="rounded-[16px] border border-[#e3d2c7] p-5">
             <strong className="block text-heading">{title}</strong>
-            {i === 2 ? `${site.supportHours} · ${site.supportEmail}` : text}
+            {i === 2 ? `${tr(site.supportHours)} · ${site.supportEmail}` : text}
           </li>
         ))}
       </ul>

@@ -31,4 +31,6 @@ export const enSG: Record<string, string> = {
   "Free express shipping": "Free express delivery",
   "Standard international · Member free shipping": "Standard international · Member free delivery",
   "Weekdays 10:00–17:00 KST": "Weekdays 10:00–17:00 KST (9:00–16:00 SGT)",
+  "October 9, 2026": "9 October 2026",
+  "NOV 30, 2026": "30 NOV 2026",
 };

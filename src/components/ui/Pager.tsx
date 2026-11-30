@@ -1,4 +1,7 @@
+"use client";
+
 import { ChevronLeft, ChevronRight } from "@/components/icons";
+import { useT } from "@/i18n";
 
 /**
  * Carousel controls — Figma "Frame 1597881090": 14px chevrons + 5px dots, 13px pitch, 8px gap.
@@ -30,12 +33,13 @@ export function Pager({
   onTogglePlay?: () => void;
   className?: string;
 }) {
+  const { t, f } = useT();
   const on = tone === "dark" ? "bg-espresso" : "bg-cream";
   const off = tone === "dark" ? "bg-espresso/25" : "bg-cream/45";
   return (
-    <div className={`flex items-center gap-2 ${className}`} role="group" aria-label={`${label} slides`}>
+    <div className={`flex items-center gap-2 ${className}`} role="group" aria-label={f("{label} slides", { label: t(label) })}>
       {arrows && (
-        <button type="button" onClick={onPrev} aria-label={`Previous ${label} slide`} className="grid size-8 place-items-center text-espresso">
+        <button type="button" onClick={onPrev} aria-label={f("Previous {label} slide", { label: t(label) })} className="grid size-8 place-items-center text-espresso">
           <ChevronLeft />
         </button>
       )}
@@ -44,7 +48,7 @@ export function Pager({
           <button
             key={i}
             type="button"
-            aria-label={`Go to ${label} slide ${i + 1}`}
+            aria-label={f("Go to {label} slide {n}", { label: t(label), n: i + 1 })}
             aria-current={i === index ? "true" : undefined}
             onClick={() => onSelect(i)}
             className="grid size-5 place-items-center"
@@ -61,7 +65,7 @@ export function Pager({
         <button
           type="button"
           onClick={onTogglePlay}
-          aria-label={playing ? `Pause ${label} autoplay` : `Play ${label} autoplay`}
+          aria-label={f(playing ? "Pause {label} autoplay" : "Play {label} autoplay", { label: t(label) })}
           aria-pressed={!playing}
           className={`grid size-5 place-items-center opacity-60 transition-opacity hover:opacity-100 focus-visible:opacity-100 ${
             tone === "dark" ? "text-espresso" : "text-cream"
@@ -71,7 +75,7 @@ export function Pager({
         </button>
       )}
       {arrows && (
-        <button type="button" onClick={onNext} aria-label={`Next ${label} slide`} className="grid size-8 place-items-center text-espresso">
+        <button type="button" onClick={onNext} aria-label={f("Next {label} slide", { label: t(label) })} className="grid size-8 place-items-center text-espresso">
           <ChevronRight />
         </button>
       )}

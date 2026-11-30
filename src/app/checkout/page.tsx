@@ -56,21 +56,6 @@ export default function CheckoutPage() {
   const done = useRef(false);
   const price = (n: number) => formatPrice(n, market);
 
-  // Prefill for the signed-in demo member: the default address (US address book) and contact details.
-  // Runs on entry and after a market change; never overwrites an address the shopper has started typing.
-  // Markets with no saved address (TW / SG) start with empty address fields and the member e-mail.
-  useEffect(() => {
-    if (!hydrated || !signedIn) return;
-    setF((prev) => {
-      const typed = (["firstName", "lastName", "street", "apt", "city", "region", "postal"] as const).some((k) => prev[k]);
-      if (typed) return prev;
-      const contact = {
-        email: prev.email || (memberEmail ?? tino.email),
-        phone: prev.phone || (market.code === "us" ? tino.phone : ""),
-      };
-      return market.code === "us" ? { ...prev, ...tino.address, ...contact } : { ...prev, ...contact };
-    });
-  }, [hydrated, signedIn, memberEmail, market.code]);
 
   // A market change resets the address form (different fields) and payment method.
   const lastMarket = useRef(market.code);
@@ -82,6 +67,25 @@ export default function CheckoutPage() {
     setPay("card");
     setF((prev) => ({ ...empty, email: prev.email, phone: prev.phone }));
   }, [market.code]);
+
+  // (Declared after the reset above so that, on a market change, the reset runs first and the
+  // saved address is filled back in — effects run in declaration order.)
+  // Prefill for the signed-in demo member: the default address (US address book) and contact details.
+  // Runs on entry and after a market change; never overwrites an address the shopper has started typing.
+  // Markets with no saved address (TW / SG) start with empty address fields and the member e-mail.
+  useEffect(() => {
+    if (!hydrated || !signedIn) return;
+    setF((prev) => {
+      const typed = (["firstName", "lastName", "street", "apt", "city", "region", "postal"] as const).some((k) => prev[k]);
+      if (typed) return prev;
+      const contact = {
+        email: prev.email || (memberEmail ?? tino.email),
+        // the demo member's saved phone is a US number: keep it for the US only
+        phone: market.code === "us" ? prev.phone || tino.phone : prev.phone === tino.phone ? "" : prev.phone,
+      };
+      return market.code === "us" ? { ...prev, ...tino.address, ...contact } : { ...prev, ...contact };
+    });
+  }, [hydrated, signedIn, memberEmail, market.code]);
 
   // Freeze the country from payment onwards so the amount can't change mid-payment (guideline §06).
   useEffect(() => {
