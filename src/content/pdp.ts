@@ -130,12 +130,19 @@ export const gallery = {
     buttonTone: "dark" as ExploreButtonTone,
     buttonPos: { right: "23.7%", bottom: "6.8%" },
   },
-  // Thumbnails are detail-page summary cards; they link to the matching editorial section.
-  thumbs: [
-    { src: asset("/images/pdp/thumb-1.png"), alt: "RUBA 360° Care — conductive polymer patch", target: "#wearable" },
-    { src: asset("/images/pdp/thumb-2.png"), alt: "Clinical results summary", target: "#clinical" },
-    { src: asset("/images/pdp/thumb-3.png"), alt: "Main module and Core-Active patch", target: "#device" },
-    { src: asset("/images/pdp/thumb-4.png"), alt: "Why a wearable device", target: "#why-wearable" },
+  /**
+   * Product introduction slides that follow the promo banner in the gallery carousel
+   * (1248 × 906 masters in assets/image-masters/pdp, same 624:453 ratio as the banner).
+   * Supplied by the design team as the latest Figma exports; shared by every market
+   * (no localised versions exist yet).
+   */
+  slides: [
+    { src: asset("/images/pdp/slide-1.png"), alt: "RUBA 360° Care — conductive polymer patch for seamless skin contact" },
+    { src: asset("/images/pdp/slide-2.png"), alt: "Clinical results summary across six care areas" },
+    { src: asset("/images/pdp/slide-3.png"), alt: "Main module and Core-Active patch" },
+    { src: asset("/images/pdp/slide-4.png"), alt: "A premium anti-aging solution born from medical device technology" },
+    { src: asset("/images/pdp/slide-5.png"), alt: "How microcurrent works through the skin layers" },
+    { src: asset("/images/pdp/slide-6.png"), alt: "Microcurrent delivered through a patch — RUBA Aison compared with RF/EMS devices" },
   ],
   badge: "Explore RUBA",
 };
