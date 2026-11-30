@@ -2,8 +2,10 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { useState } from "react";
 import { technology as t } from "@/content/technology";
+import { StructureExplorer } from "@/components/technology/StructureExplorer";
+import { MicrocurrentActivation } from "@/components/technology/MicrocurrentActivation";
+import { SkinVideo } from "@/components/technology/SkinVideo";
 import { Accordion, AnswerPending } from "@/components/ui/Accordion";
 
 /**
@@ -11,9 +13,6 @@ import { Accordion, AnswerPending } from "@/components/ui/Accordion";
  * Hero 1440 × 593; content column x 110–1330; section titles Plus Jakarta 52.
  */
 export function TechnologyPage() {
-  const [stateIdx, setStateIdx] = useState(0);
-  const [active, setActive] = useState(false);
-  const s = t.structure.states[stateIdx];
 
   return (
     <>
@@ -43,48 +42,7 @@ export function TechnologyPage() {
           {t.structure.title}
         </h2>
         <p className="mt-2 text-[17px] text-text-2 md:text-[20px]">{t.structure.subtitle}</p>
-        <div className="mt-12 grid items-center gap-10 text-left lg:grid-cols-[1fr_695px] lg:gap-6">
-          <figure className="flex flex-col items-center">
-            <div className="relative grid aspect-square w-full max-w-[440px] place-items-center">
-              {t.structure.states.map((st, i) => (
-                <Image
-                  key={st.key}
-                  src={st.poster}
-                  alt={`RUBA ${st.tab.toLowerCase()} view`}
-                  width={440}
-                  height={440}
-                  aria-hidden={i !== stateIdx}
-                  className={`absolute inset-0 m-auto max-h-full w-auto object-contain mix-blend-multiply transition-all duration-700 ${
-                    i === stateIdx ? "scale-100 opacity-100" : "scale-95 opacity-0"
-                  }`}
-                />
-              ))}
-            </div>
-            <figcaption className="mt-4 text-[14px] tracking-wide text-muted">{t.structure.hint}</figcaption>
-          </figure>
-          <div>
-            <h3 className="font-display text-[28px] font-semibold text-heading md:text-[40px]">{s.title}</h3>
-            <p className="mt-6 max-w-[620px] text-[17px] leading-[1.6] text-text-2 md:text-[20px]">{s.text}</p>
-            <div role="tablist" aria-label="Product structure" className="mt-10 flex flex-wrap items-center gap-2 border-b border-[#e3d2c7]">
-              {t.structure.states.map((st, i) => (
-                <button
-                  key={st.key}
-                  role="tab"
-                  aria-selected={i === stateIdx}
-                  onClick={() => setStateIdx(i)}
-                  className={`-mb-px border-b-2 px-4 pb-3 text-[17px] font-semibold tracking-wide transition-colors md:text-[19px] ${
-                    i === stateIdx ? "border-heading text-heading" : "border-transparent text-muted hover:text-heading"
-                  }`}
-                >
-                  {st.tab}
-                </button>
-              ))}
-              <button type="button" onClick={() => setStateIdx(0)} className="ml-auto pb-3 text-[15px] text-muted underline-offset-4 hover:underline">
-                {t.structure.reset}
-              </button>
-            </div>
-          </div>
-        </div>
+        <StructureExplorer />
       </section>
 
       {/* Microcurrent technology */}
@@ -106,37 +64,7 @@ export function TechnologyPage() {
             ))}
           </ul>
         </div>
-        <div className="relative mt-10 overflow-hidden rounded-[24px] bg-[#7c6656]">
-          <button
-            type="button"
-            onClick={() => setActive((v) => !v)}
-            aria-pressed={active}
-            aria-label={active ? "Turn RUBA off" : "Activate RUBA"}
-            className="relative block w-full"
-          >
-            <Image src={t.microcurrent.image} alt="Two RUBA devices on four-petal patches" width={991} height={557} className="mx-auto h-auto w-full max-w-[991px]" />
-            {/* microcurrent flow — subtle animated rings, only while active */}
-            <span aria-hidden className={`pointer-events-none absolute inset-0 transition-opacity duration-500 ${active ? "opacity-100" : "opacity-0"}`}>
-              {[0, 1, 2].map((i) => (
-                <span
-                  key={i}
-                  className="absolute left-[34%] top-[47%] size-[260px] -translate-x-1/2 -translate-y-1/2 rounded-full border border-cream/60 motion-safe:animate-[ruba-pulse_2.4s_ease-out_infinite]"
-                  style={{ animationDelay: `${i * 0.8}s` }}
-                />
-              ))}
-            </span>
-          </button>
-          <div className="absolute left-6 top-6 flex items-center gap-3 rounded-full bg-black/20 px-3 py-2 text-[12px] font-semibold text-cream backdrop-blur md:left-[61px]">
-            <span className={`relative h-5 w-9 rounded-full transition-colors ${active ? "bg-rose" : "bg-white/30"}`}>
-              <span className={`absolute top-0.5 size-4 rounded-full bg-white transition-all ${active ? "left-[18px]" : "left-0.5"}`} />
-            </span>
-            {active ? "ON" : "OFF"}
-          </div>
-          <div className="absolute bottom-6 right-6 max-w-[260px] text-right text-cream md:bottom-[40px] md:right-[40px]">
-            <p className="text-[20px] font-semibold md:text-[22px]">{t.microcurrent.toggle.title}</p>
-            <p className="mt-1 text-[14px] text-cream/85 md:text-[16px]">{t.microcurrent.toggle.hint}</p>
-          </div>
-        </div>
+        <MicrocurrentActivation />
       </section>
 
       {/* How it works on skin */}
@@ -149,7 +77,7 @@ export function TechnologyPage() {
             <p className="mt-3 text-[18px] font-medium text-heading md:text-[20px]">{t.skin.subtitle}</p>
             <p className="mt-3 text-[16px] leading-[1.6] text-text-2">{t.skin.text}</p>
           </div>
-          <Image src={t.skin.image} alt="Cross-section illustration: RUBA patch on the skin surface above dermal layers" width={1057} height={379} className="mt-6 h-auto w-full lg:absolute lg:right-[-110px] lg:top-0 lg:mt-0 lg:w-[1057px] lg:-z-0 lg:opacity-95" />
+          <SkinVideo />
         </div>
         <ol className="mt-10 grid gap-8 md:grid-cols-3 lg:mt-[230px]">
           {t.skin.steps.map((st) => (
