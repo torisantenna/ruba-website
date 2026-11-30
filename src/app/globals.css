@@ -125,3 +125,9 @@
 @media (prefers-reduced-motion: reduce) {
   .hero-text-in, .fade-in-700 { animation: none; }
 }
+
+/* Account / Passport / Order screens — panel and list entrance (6px rise). */
+@keyframes ruba-fade {
+  from { opacity: 0; transform: translateY(6px); }
+  to { opacity: 1; transform: none; }
+}

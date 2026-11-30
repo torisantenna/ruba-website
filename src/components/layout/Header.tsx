@@ -4,7 +4,8 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useId, useRef, useState } from "react";
 import { mainNav, type NavItem } from "@/config/site";
-import { markets, type MarketCode } from "@/config/markets";
+import { marketOrder, markets, type MarketCode } from "@/config/markets";
+import { toast } from "@/components/ui/Toaster";
 import { productsFor } from "@/data/products";
 import { useStore } from "@/lib/store";
 import { BagIcon, ChevronDown, CloseIcon, LogoRuba, MenuIcon, SearchIcon, UserIcon } from "@/components/icons";
@@ -24,7 +25,10 @@ function isActive(pathname: string, item: NavItem) {
 
 export function Header() {
   const pathname = usePathname();
-  const { count, market, setMarket, hydrated } = useStore();
+  const { count, market, setMarket, hydrated, signedIn } = useStore();
+  const changeMarket = (c: MarketCode) => {
+    if (!setMarket(c)) toast(market.code === "tw" ? "付款處理中，暫時無法變更國家。" : "Country is locked while your payment is processing.");
+  };
   const [openMenu, setOpenMenu] = useState<string | null>(null);
   const [mobileOpen, setMobileOpen] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
@@ -152,18 +156,19 @@ export function Header() {
               )}
             </Link>
             <Link
-              href="/account"
-              aria-label="RUBA Passport account"
-              className="grid size-9 place-items-center rounded-full transition-opacity hover:opacity-70"
+              href={signedIn ? "/account#membership" : "/account"}
+              aria-label={signedIn ? "RUBA Passport (signed in as TINO)" : "Sign in to RUBA Passport"}
+              className="relative grid size-9 place-items-center rounded-full transition-opacity hover:opacity-70"
             >
               <UserIcon />
+              {hydrated && signedIn && <span aria-hidden className="absolute right-1 top-1 size-2 rounded-full bg-[#8c6047] ring-2 ring-[rgb(249_246_242)]" />}
             </Link>
             <MarketSwitcher
               value={market.code}
               open={marketOpen}
               setOpen={setMarketOpen}
               onChange={(c) => {
-                setMarket(c);
+                changeMarket(c);
                 setMarketOpen(false);
               }}
             />
@@ -210,6 +215,25 @@ export function Header() {
         hidden={!mobileOpen}
         className="mx-auto mt-2 max-h-[calc(100dvh-90px)] w-full max-w-[1220px] overflow-y-auto rounded-[24px] bg-cream p-6 shadow-nav lg:hidden"
       >
+        <div className="mb-6 sm:hidden">
+          <p className="text-[13px] text-muted">Country / Language / Currency</p>
+          <div className="mt-2 grid grid-cols-3 gap-2" role="group" aria-label="Shipping country">
+            {marketOrder.map((code) => (
+              <button
+                key={code}
+                type="button"
+                aria-pressed={market.code === code}
+                onClick={() => changeMarket(code)}
+                className={`rounded-[12px] border px-2 py-2 text-center text-[13px] leading-tight ${
+                  market.code === code ? "border-heading bg-heading text-cream" : "border-[#d6c4b8] text-nav"
+                }`}
+              >
+                {markets[code].nativeLabel}
+                <span className="block text-[11px] opacity-75">{markets[code].currency}</span>
+              </button>
+            ))}
+          </div>
+        </div>
         <ul className="space-y-5">
           {mainNav.map((item) => (
             <li key={item.label}>
@@ -277,9 +301,9 @@ function MarketSwitcher({
           id={id}
           role="listbox"
           aria-label="Shipping country"
-          className="absolute right-0 top-[calc(100%+12px)] w-[220px] overflow-hidden rounded-[16px] bg-cream py-2 shadow-nav"
+          className="absolute right-0 top-[calc(100%+12px)] w-[240px] overflow-hidden rounded-[16px] bg-cream py-2 shadow-nav"
         >
-          {Object.values(markets).map((m) => (
+          {marketOrder.map((code) => markets[code]).map((m) => (
             <li key={m.code} role="option" aria-selected={m.code === value} aria-disabled={!m.enabled}>
               <button
                 type="button"
@@ -289,8 +313,13 @@ function MarketSwitcher({
                   m.code === value ? "font-semibold text-heading" : "text-text-2"
                 } enabled:hover:bg-ivory disabled:cursor-not-allowed disabled:opacity-50`}
               >
-                <span>{m.label}</span>
-                <span className="text-[12px] text-muted">{m.enabled ? m.currency : "Coming soon"}</span>
+                <span>
+                  {m.nativeLabel}
+                  <span className="block text-[12px] font-normal text-muted">{m.languageLabel}</span>
+                </span>
+                <span className="text-[12px] text-muted">
+                  {m.symbol} {m.currency}
+                </span>
               </button>
             </li>
           ))}
