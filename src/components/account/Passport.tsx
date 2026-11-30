@@ -153,7 +153,6 @@ function Membership() {
   const country = { us: "USA", tw: "TWN", sg: "SGP" }[profile.region];
   const mrz = `P<RUBA<<${mrzName}<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<`.slice(0, 44);
   const mrz2 = `${profile.memberId}${country}${profile.memberSince.replace(/-/g, "").slice(2)}PLUS<<<<<<<<<<<<<<<<<<`.slice(0, 44);
-  const initials = profile.name.split(" ").map((w) => w[0]).join("").slice(0, 2).toUpperCase();
 
   return (
     <div className="space-y-12">
@@ -173,16 +172,17 @@ function Membership() {
             </div>
             <div className="mt-[3.5%] flex gap-[4%]">
               <div className="relative aspect-[193/250] w-[23%] shrink-0 overflow-hidden rounded-[10px]">
-                {profile.portrait ? (
-                  <Image src={profile.portrait} alt={`${profile.name} member photo`} fill sizes="180px" className="object-cover" />
-                ) : (
-                  <span aria-hidden className="font-display grid size-full place-items-center bg-[#e9d6c9] text-[clamp(18px,4vw,40px)] font-medium tracking-[0.06em] text-[#8b5a43]">
-                    {initials}
-                  </span>
-                )}
+                {/* Figma card model photo — the same for every member (never initials or another image) */}
+                <Image src={profile.portrait ?? asset("/images/passport/portrait.png")} alt="" fill sizes="180px" className="object-cover" />
               </div>
               <dl className="grid flex-1 grid-cols-2 content-start gap-x-[6%] gap-y-[7%] text-[clamp(8px,1.6vw,15px)] font-medium">
-                <Field k={t.card.name} v={displayName} />
+                {/* MEMBER NAME = the signed-in email, exactly as entered; wraps (max 2 lines) inside its own column */}
+                <div className="min-w-0">
+                  <dt className="text-[clamp(5px,0.85vw,8px)] tracking-[0.18em] text-[#a2806f]">{t.card.name}</dt>
+                  <dd title={profile.email} className="mt-1 line-clamp-2 break-all text-[0.86em] leading-[1.25] tracking-[0.02em]">
+                    {profile.email}
+                  </dd>
+                </div>
                 <Field k={t.card.id} v={profile.memberId} />
                 <div>
                   <dt className="text-[clamp(5px,0.85vw,8px)] tracking-[0.18em] text-[#a2806f]">{t.card.tier}</dt>
