@@ -1,5 +1,6 @@
 "use client";
 
+import { MobileParagraphs } from "@/components/ui/MobileParagraphs";
 import { useMemo, useState } from "react";
 import { faqCategories, faqs, type FaqCategory } from "@/content/faq";
 import { site } from "@/config/site";
@@ -112,8 +113,8 @@ export function FaqPage() {
             {t("Explore questions from other customers or submit your own question to the RUBA support team.")}
           </p>
           <div className="mt-8 rounded-[20px] border border-dashed border-muted p-8 text-center">
-            <p className="text-[16px] text-text-2">
-              {t("The customer Q&A board needs a backend before questions can be posted or listed. The design’s board entries are sample data, so none are shown here.")}
+            <p className="text-[16px] text-text-2 max-md:[text-wrap:balance]">
+              <MobileParagraphs text={t("The customer Q&A board needs a backend before questions can be posted or listed. The design’s board entries are sample data, so none are shown here.")} />
             </p>
             <a href={`mailto:${site.supportEmail}?subject=Question%20for%20RUBA`} className="pill mt-6 bg-button-dark text-[16px] text-white">
               {t("Ask a Question")}
@@ -126,7 +127,7 @@ export function FaqPage() {
             {t("Need More Help?")}
           </h2>
           <p className="mt-2 text-[16px] text-text-2">{t("For help with a specific order, or anything FAQ and Q&A can’t solve, reach our team directly.")}</p>
-          <ul className="trio mt-8 grid gap-6 md:grid-cols-3">
+          <ul className="mt-8 grid gap-6 md:grid-cols-3">
             <li>
               <h3 className="text-[19px] font-semibold text-heading">{t("Contact Support")}</h3>
               <p className="mt-1 text-[15px] text-text-2">{t("Send our team a message about anything RUBA. Add your order number for a faster reply.")}</p>

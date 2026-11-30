@@ -491,20 +491,20 @@ export function HomeFaq() {
         <h2 id="faq-title" className="font-display text-[34px] font-semibold text-heading md:text-[42px]">
           {t(home.faq.title)}
         </h2>
-        <div className="mt-8 flex flex-col gap-[21px]">
+        <div className="mt-8 flex flex-col gap-[14px] md:gap-[21px]">
           {home.faq.categories.map((cat) => {
             const isOpen = open === cat;
             const items = faqs.filter((f) => homeFaqMap[cat].includes(f.category));
             const panelId = `faq-${cat.toLowerCase()}`;
             return (
-              <div key={cat} className="rounded-[20px] border border-muted px-[25px]">
+              <div key={cat} className="rounded-[16px] border border-muted px-[18px] md:rounded-[20px] md:px-[25px]">
                 <h3>
                   <button
                     type="button"
                     aria-expanded={isOpen}
                     aria-controls={panelId}
                     onClick={() => setOpen(isOpen ? null : cat)}
-                    className="flex h-[76px] w-full items-center justify-between pl-[7px] text-left text-[22px] font-medium leading-[35px] text-heading md:text-[25px]"
+                    className="flex h-[60px] w-full items-center justify-between pl-[4px] text-left text-[17px] font-medium leading-[1.3] text-heading md:h-[76px] md:pl-[7px] md:text-[25px] md:leading-[35px]"
                   >
                     {t(cat)}
                     <ChevronDown className={`shrink-0 text-black transition-transform duration-300 ${isOpen ? "rotate-180" : ""}`} />

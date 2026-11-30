@@ -291,11 +291,12 @@ html {
  * hero › section › body keep the same hierarchy without oversized titles. Desktop untouched.
  */
 @media (width < 48rem) {
-  #main h1.font-display {
+  /* only shrinks headings whose mobile size is 30px+; smaller card/section titles keep their own size */
+  #main h1.font-display:is([class^="text-[3"], [class*=" text-[3"], [class^="text-[4"], [class*=" text-[4"], [class^="text-[5"], [class*=" text-[5"], [class^="text-[6"], [class*=" text-[6"]) {
     font-size: clamp(28px, 8.8vw, 36px);
     line-height: 1.18;
   }
-  #main h2.font-display {
+  #main h2.font-display:is([class^="text-[3"], [class*=" text-[3"], [class^="text-[4"], [class*=" text-[4"], [class^="text-[5"], [class*=" text-[5"], [class^="text-[6"], [class*=" text-[6"]) {
     font-size: clamp(23px, 7.2vw, 29px);
     line-height: 1.25;
   }

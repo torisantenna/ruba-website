@@ -77,13 +77,13 @@ export function SectionNav({ anchors }: { anchors: readonly Anchor[] }) {
         {anchors.map((a) => {
           const on = active === a.href;
           return (
-            <li key={a.href} className="min-w-0 flex-auto md:flex-none md:shrink-0">
+            <li key={a.href} className="min-w-0 flex-1 min-[431px]:flex-auto md:flex-none md:shrink-0">
               <a
                 href={a.href}
                 data-href={a.href}
                 aria-current={on ? "location" : undefined}
                 onClick={(e) => go(e, a.href)}
-                className={`relative isolate flex min-h-[44px] items-center justify-center rounded-[999px] px-[clamp(4px,1.15vw,14px)] py-1 font-sans text-[clamp(10px,2.62vw,13px)] min-[360px]:whitespace-nowrap leading-[1.2] md:h-[51px] md:min-h-0 md:whitespace-nowrap md:py-0 md:leading-normal transition-colors duration-[250ms] ease-[var(--ease-premium)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#855435] md:h-[51px] md:px-[20px] md:text-[16px] ${
+                className={`relative isolate flex min-h-[44px] items-center justify-center rounded-[999px] px-[clamp(6px,1.8vw,14px)] py-1 font-sans text-[clamp(11.5px,3.1vw,13px)] [text-wrap:balance] min-[431px]:whitespace-nowrap leading-[1.2] md:h-[51px] md:min-h-0 md:whitespace-nowrap md:py-0 md:leading-normal transition-colors duration-[250ms] ease-[var(--ease-premium)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#855435] md:h-[51px] md:px-[20px] md:text-[16px] ${
                   on ? "font-medium text-white" : "font-normal text-[#786857] hover:text-[#5a4a3b]"
                 }`}
               >
