@@ -718,6 +718,7 @@ export const zhTW: Record<string, string> = {
   "Add to cart": "加入購物車",
   "Save to wishlist": "加入收藏",
   "PLUS MEMBER": "PLUS 會員",
+  "PREMIUM MEMBER": "PREMIUM 會員",
   "Name": "姓名",
   "Email": "電子郵件",
   "Phone": "電話",
