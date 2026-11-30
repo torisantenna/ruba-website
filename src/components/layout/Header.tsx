@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useEffect, useId, useRef, useState } from "react";
+import { useCallback, useEffect, useId, useLayoutEffect, useRef, useState } from "react";
 import { mainNav, type NavItem } from "@/config/site";
 import { marketOrder, markets, type MarketCode } from "@/config/markets";
 import { toast } from "@/components/ui/Toaster";
@@ -16,6 +16,9 @@ import { BagIcon, ChevronDown, CloseIcon, LogoRuba, MenuIcon, SearchIcon, UserIc
  * 1220 × 62, radius 31/50, bg rgba(249,246,242,.8), shadow 0 4 12 rgba(0,0,0,.15),
  * Pretendard SemiBold 16 #342a23, active indicator 2px #bab2a6 under the active item.
  * Submenus expand the pill downward (variants in 3650:25077).
+ *
+ * One shared sliding indicator: it sits under the hovered/focused item, or the item whose submenu
+ * is open, and otherwise under the current page's item — never two bars at once.
  */
 function isActive(pathname: string, item: NavItem) {
   if (item.href === "/shop") return pathname.startsWith("/shop");
@@ -32,6 +35,7 @@ export function Header() {
     if (!setMarket(c)) toast(market.code === "tw" ? "付款處理中，暫時無法變更國家。" : "Country is locked while your payment is processing.");
   };
   const [openMenu, setOpenMenu] = useState<string | null>(null);
+  const [hovered, setHovered] = useState<string | null>(null); // desktop menu item under the mouse / focus
   const [mobileOpen, setMobileOpen] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
   const [marketOpen, setMarketOpen] = useState(false);
@@ -42,6 +46,7 @@ export function Header() {
     setMobileOpen(false);
     setOpenMenu(null);
     setSearchOpen(false);
+    setHovered(null);
   }, [pathname]);
 
   useEffect(() => {
@@ -82,6 +87,34 @@ export function Header() {
 
   const submenu = mainNav.find((n) => n.label === openMenu)?.children;
 
+  /* ---------- shared sliding indicator ---------- */
+  const menuRef = useRef<HTMLUListElement>(null);
+  const itemRefs = useRef<Record<string, HTMLLIElement | null>>({});
+  const [bar, setBar] = useState<{ x: number | null; last: number; animate: boolean }>({ x: null, last: 0, animate: false });
+  const target = hovered ?? openMenu ?? mainNav.find((item) => isActive(pathname, item))?.label ?? null;
+
+  const place = useCallback(() => {
+    const li = target ? itemRefs.current[target] : null;
+    const x = li && li.offsetWidth ? li.offsetLeft + li.offsetWidth / 2 : null;
+    setBar((b) => ({
+      x,
+      last: x ?? b.last,
+      // slide only between two visible positions; otherwise fade in/out in place (no slide from 0)
+      animate: b.x !== null && x !== null,
+    }));
+  }, [target]);
+
+  useLayoutEffect(() => {
+    place();
+  }, [place]);
+
+  useEffect(() => {
+    const ro = new ResizeObserver(() => place());
+    if (menuRef.current) ro.observe(menuRef.current);
+    document.fonts?.ready.then(() => place());
+    return () => ro.disconnect();
+  }, [place]);
+
   return (
     <header className="fixed inset-x-0 top-3 z-50 px-3 md:top-[18px] md:px-8 xl:px-0">
       <a
@@ -102,16 +135,33 @@ export function Header() {
           </Link>
 
           {/* Desktop menu — Figma x positions: Shop 339, About 430, Technology 574, Support 713 within the 1160 inner row */}
-          <ul className="absolute left-1/2 hidden -translate-x-1/2 items-center gap-[30px] lg:flex xl:left-[369px] xl:translate-x-0">
+          <ul
+            ref={menuRef}
+            onMouseLeave={() => setHovered(null)}
+            onBlur={(e) => {
+              if (!e.currentTarget.contains(e.relatedTarget as Node | null)) setHovered(null);
+            }}
+            className="absolute left-1/2 hidden -translate-x-1/2 items-center gap-[30px] lg:flex xl:left-[369px] xl:translate-x-0"
+          >
             {mainNav.map((item) => {
               const active = isActive(pathname, item);
               const expanded = openMenu === item.label;
               return (
                 <li
                   key={item.label}
+                  ref={(el) => {
+                    itemRefs.current[item.label] = el;
+                  }}
                   className="relative"
                   onMouseEnter={() => open(item.children ? item.label : null)}
-                  onFocus={() => open(item.children ? item.label : null)}
+                  onPointerEnter={(e) => {
+                    // the bar follows a real mouse only — a tap on a touch screen must not leave it stuck
+                    if (e.pointerType === "mouse") setHovered(item.label);
+                  }}
+                  onFocus={() => {
+                    setHovered(item.label);
+                    open(item.children ? item.label : null);
+                  }}
                 >
                   <Link
                     href={item.href}
@@ -121,15 +171,18 @@ export function Header() {
                   >
                     {t(item.label)}
                   </Link>
-                  <span
-                    aria-hidden
-                    className={`absolute -bottom-[12px] left-1/2 h-[2px] w-[89px] -translate-x-1/2 rounded-full bg-indicator transition-opacity duration-300 ${
-                      active || expanded ? "opacity-100" : "opacity-0"
-                    }`}
-                  />
                 </li>
               );
             })}
+            {/* shared indicator — same 89 × 2 #bab2a6 bar, 12px below the items, slides between them */}
+            <li
+              aria-hidden
+              role="presentation"
+              className={`pointer-events-none absolute -bottom-[12px] left-0 h-[2px] w-[89px] rounded-full bg-indicator ${
+                bar.x === null ? "opacity-0" : "opacity-100"
+              } duration-300 ease-[var(--ease-premium)] ${bar.animate ? "transition-[transform,opacity]" : "transition-opacity"}`}
+              style={{ transform: `translateX(${(bar.x ?? bar.last) - 44.5}px)` }}
+            />
           </ul>
 
           <div className="ml-auto flex items-center gap-[18px] text-nav md:gap-[30px]">
