@@ -108,14 +108,41 @@ export const explore = {
   ],
 };
 
+export type ExploreButtonTone = "light" | "dark";
+
 export const gallery = {
-  main: { src: asset("/images/pdp/gallery-main.png"), alt: "RUBA Black Friday campaign — model wearing RUBA with the charging cradle", w: 624, h: 453 },
-  // Thumbnails are detail-page summary cards; they link to the matching editorial section.
-  thumbs: [
-    { src: asset("/images/pdp/thumb-1.png"), alt: "RUBA 360° Care — conductive polymer patch", target: "#wearable" },
-    { src: asset("/images/pdp/thumb-2.png"), alt: "Clinical results summary", target: "#clinical" },
-    { src: asset("/images/pdp/thumb-3.png"), alt: "Main module and Core-Active patch", target: "#device" },
-    { src: asset("/images/pdp/thumb-4.png"), alt: "Why a wearable device", target: "#why-wearable" },
+  /**
+   * Explore RUBA button, set per banner:
+   *   `buttonTone` — judged on the banner area the button actually sits on, not the banner average:
+   *     "light" (champagne/peach, brown text — Figma 4030:26153) for dark areas,
+   *     "dark"  (champagne→deep brown, white text — Figma 3872:44875) for light areas.
+   *   `buttonPos` — right/bottom offsets in % of the banner, so the button keeps clear of the
+   *     artwork's own text and badges at every width.
+   * gallery-main.png: the Figma spot (x438–587, y382–422) covers the "Yonsei University" badge
+   * (x488–606, y290–418), so the button sits just left of the badge, bottom aligned with Figma
+   * (bottom 31px). That area is the model's shoulder, mean luminance 0.67 → "dark".
+   */
+  main: {
+    src: asset("/images/pdp/gallery-main.png"),
+    alt: "RUBA Black Friday campaign — model wearing RUBA with the charging cradle",
+    w: 624,
+    h: 453,
+    buttonTone: "dark" as ExploreButtonTone,
+    buttonPos: { right: "23.7%", bottom: "6.8%" },
+  },
+  /**
+   * Product introduction slides that follow the promo banner in the gallery carousel
+   * (1248 × 906 masters in assets/image-masters/pdp, same 624:453 ratio as the banner).
+   * Supplied by the design team as the latest Figma exports; shared by every market
+   * (no localised versions exist yet).
+   */
+  slides: [
+    { src: asset("/images/pdp/slide-1.png"), alt: "RUBA 360° Care — conductive polymer patch for seamless skin contact" },
+    { src: asset("/images/pdp/slide-2.png"), alt: "Clinical results summary across six care areas" },
+    { src: asset("/images/pdp/slide-3.png"), alt: "Main module and Core-Active patch" },
+    { src: asset("/images/pdp/slide-4.png"), alt: "A premium anti-aging solution born from medical device technology" },
+    { src: asset("/images/pdp/slide-5.png"), alt: "How microcurrent works through the skin layers" },
+    { src: asset("/images/pdp/slide-6.png"), alt: "Microcurrent delivered through a patch — RUBA Aison compared with RF/EMS devices" },
   ],
   badge: "Explore RUBA",
 };

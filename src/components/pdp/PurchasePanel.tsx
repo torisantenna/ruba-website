@@ -1,5 +1,6 @@
 "use client";
 
+import { shopCopy } from "@/content/shop";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { formatPrice } from "@/config/markets";
@@ -16,7 +17,7 @@ import { useT } from "@/i18n";
  */
 export function PurchasePanel({ product }: { product: Product }) {
   const { market, add } = useStore();
-  const { t, f } = useT();
+  const { t, f, L } = useT();
   const router = useRouter();
   const [qty, setQty] = useState(1);
   const price = (n: number) => formatPrice(n, market).replace(/^\$/, market.currency === "USD" ? "US$" : "$");
@@ -37,7 +38,10 @@ export function PurchasePanel({ product }: { product: Product }) {
       <dl className="mt-4 space-y-2 text-[18px] md:text-[20px]">
         <div className="flex gap-2">
           <dt className="font-medium">{t("Price")}</dt>
-          <dd className="font-semibold">{price(product.price)}</dd>
+          <dd className="font-semibold">
+            {price(product.price)}
+            {product.billing === "monthly" && L(shopCopy(market)).perMonth}
+          </dd>
         </div>
         <div className="flex flex-wrap gap-x-4">
           <dt>{t("What’s Included")}</dt>

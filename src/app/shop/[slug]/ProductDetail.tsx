@@ -1,15 +1,15 @@
 "use client";
 
-import Image from "@/components/ui/ResponsiveImage";
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { findProduct, products } from "@/data/products";
-import { gallery as galleryContent, type OutcomeKey } from "@/content/pdp";
+import { type OutcomeKey } from "@/content/pdp";
 import { useStore } from "@/lib/store";
 import { useT } from "@/i18n";
 import { PurchasePanel } from "@/components/pdp/PurchasePanel";
 import { Editorial } from "@/components/pdp/Editorial";
 import { ExploreModal } from "@/components/pdp/ExploreModal";
+import { GalleryCarousel } from "@/components/pdp/GalleryCarousel";
 
 /**
  * Product detail — Figma 3872:44868 (page) / 3872:45139 (with exploration modal open).
@@ -17,8 +17,7 @@ import { ExploreModal } from "@/components/pdp/ExploreModal";
  */
 export function ProductDetail({ slug }: { slug: string }) {
   const { market, hydrated } = useStore();
-  const { L, t, f } = useT();
-  const gallery = L(galleryContent);
+  const { t, f } = useT();
   const product = findProduct(market.code, slug);
   const [explore, setExplore] = useState<{ open: boolean; key: OutcomeKey }>({ open: false, key: "hydration" });
 
@@ -54,24 +53,7 @@ export function ProductDetail({ slug }: { slug: string }) {
       </nav>
       <div className="grid gap-10 lg:grid-cols-[minmax(0,625px)_minmax(0,538px)] lg:justify-between">
         <div>
-          <div className="relative overflow-hidden">
-            <Image src={gallery.main.src} alt={gallery.main.alt} width={gallery.main.w} height={gallery.main.h} priority className="h-auto w-full" />
-            <a
-              href="#wearable"
-              className="absolute bottom-[41px] right-[37px] flex h-10 items-center gap-6 rounded-full border border-white/60 bg-white/15 px-5 text-[11px] font-semibold text-white backdrop-blur-sm"
-            >
-              {gallery.badge} <span aria-hidden>→</span>
-            </a>
-          </div>
-          <ul className="mt-6 grid grid-cols-4 gap-4" aria-label={t("Product highlights")}>
-            {gallery.thumbs.map((t) => (
-              <li key={t.src}>
-                <a href={t.target} className="block overflow-hidden transition-opacity hover:opacity-80" aria-label={t.alt}>
-                  <Image src={t.src} alt="" width={144} height={144} className="h-auto w-full" />
-                </a>
-              </li>
-            ))}
-          </ul>
+          <GalleryCarousel onExplore={() => setExplore({ open: true, key: "hydration" })} paused={explore.open} />
           <div id="wearable" className="mt-[72px] scroll-mt-28">
             <Editorial onExplore={(key = "hydration") => setExplore({ open: true, key })} />
           </div>

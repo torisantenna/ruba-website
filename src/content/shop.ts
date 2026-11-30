@@ -9,6 +9,9 @@ const en = {
   title: "Shop",
   tabs: { kits: "Beauty Device Kits", refill: "Refill Patches", subscription: "RUBA Subscription Plans" } as Record<ShopCategory, string>,
   totalPatches: (n: number) => `[Total patches: ${n}]`,
+  /** Subscription card title suffix — Figma 4030:25514 "[60 patches]". */
+  planPatches: (n: number) => `[${n} patches]`,
+  perMonth: " / month",
   reviews: (n: number) => `review ${n}`,
   addToCart: "Add to cart",
   wishlist: "Save to wishlist",
@@ -21,6 +24,8 @@ const zhHant: typeof en = {
   title: "台灣商城",
   tabs: { kits: "美容儀套組", refill: "替換貼片", subscription: "RUBA 訂閱方案" },
   totalPatches: (n: number) => `[貼片總數: ${n}]`,
+  planPatches: (n: number) => `[${n}片]`,
+  perMonth: " / 月",
   reviews: (n: number) => `${n} 則評價`,
   addToCart: "加入購物車",
   wishlist: "加入收藏",
