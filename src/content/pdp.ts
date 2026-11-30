@@ -116,11 +116,10 @@ export const gallery = {
    *   `buttonTone` — judged on the banner area the button actually sits on, not the banner average:
    *     "light" (champagne/peach, brown text — Figma 4030:26153) for dark areas,
    *     "dark"  (champagne→deep brown, white text — Figma 3872:44875) for light areas.
-   *   `buttonPos` — right/bottom offsets in % of the banner, so the button keeps clear of the
-   *     artwork's own text and badges at every width.
-   * gallery-main.png: the Figma spot (x438–587, y382–422) covers the "Yonsei University" badge
-   * (x488–606, y290–418), so the button sits just left of the badge, bottom aligned with Figma
-   * (bottom 31px). That area is the model's shoulder, mean luminance 0.67 → "dark".
+   *   `buttonPos` — right/bottom offsets in % of the banner, taken from the Figma frame so the
+   *     button scales with the banner at every width.
+   * gallery-main.png: Figma 3872:44875 / 4030:26153 sit at x438–587, y382–422 of the 624×453
+   * banner → right 37px (5.93%), bottom 31px (6.84%), 149×40. Mean luminance there 0.54 → "dark".
    */
   main: {
     src: asset("/images/pdp/gallery-main.png"),
@@ -128,7 +127,7 @@ export const gallery = {
     w: 624,
     h: 453,
     buttonTone: "dark" as ExploreButtonTone,
-    buttonPos: { right: "23.7%", bottom: "6.8%" },
+    buttonPos: { right: "5.93%", bottom: "6.84%" },
   },
   /**
    * Product introduction slides that follow the promo banner in the gallery carousel
