@@ -6,6 +6,7 @@ import { technology as t } from "@/content/technology";
 import { StructureExplorer } from "@/components/technology/StructureExplorer";
 import { MicrocurrentActivation } from "@/components/technology/MicrocurrentActivation";
 import { SkinVideo } from "@/components/technology/SkinVideo";
+import { MICROCURRENT_ICONS } from "@/components/technology/MicrocurrentIcons";
 import { Accordion, AnswerPending } from "@/components/ui/Accordion";
 
 /**
@@ -51,25 +52,39 @@ export function TechnologyPage() {
       </div>
 
       {/* Microcurrent technology */}
-      <section id="microcurrent" aria-labelledby="mc-title" className="container-site scroll-mt-28 pt-24 md:pt-[125px]">
-        <div className="grid gap-8 lg:grid-cols-[1fr_auto] lg:items-end">
-          <div>
-            <h2 id="mc-title" className="font-display text-[36px] font-semibold text-heading md:text-[52px]">
+      {/* Figma 3872:46234 — full-width band in the video's own brown, so the product sits on the
+          section itself (no card). mt cancels the white band's -74px overlap: brown starts where
+          the white band ends, as in Figma. ≥1280: every block placed as in the 1440 × 855 frame
+          (percentages of that frame); below: stacked. */}
+      <section id="microcurrent" aria-labelledby="mc-title" className="mt-[74px] scroll-mt-28 overflow-hidden bg-[#7b6856] text-white">
+        <div className="relative mx-auto max-w-[1440px] px-6 pb-12 pt-14 md:px-10 md:pt-16 xl:aspect-[1440/855] xl:p-0">
+          {/* 3872:46243 */}
+          <div className="relative z-10 xl:absolute xl:left-[7.639%] xl:top-[5.965%]">
+            <h2 id="mc-title" className="font-display text-[36px] font-semibold leading-[1.55] text-white md:text-[52px]">
               {t.microcurrent.title}
             </h2>
-            <p className="mt-3 text-[18px] font-medium text-heading md:text-[20px]">{t.microcurrent.subtitle}</p>
-            <p className="mt-3 max-w-[500px] text-[16px] leading-[1.6] text-text-2">{t.microcurrent.text}</p>
+            <p style={{ fontFamily: 'Inter, "DM Sans Variable", ui-sans-serif, system-ui, sans-serif' }} className="mt-4 text-[18px] font-medium leading-normal text-white md:mt-[31px] md:text-[20px]">
+              {t.microcurrent.subtitle}
+            </p>
+            <p className="mt-4 max-w-[494px] text-[16px] leading-[1.55] text-white/80">{t.microcurrent.text}</p>
           </div>
-          <ul className="flex gap-8 md:gap-12">
-            {t.microcurrent.features.map((f) => (
-              <li key={f.title} className="text-center">
-                <span className="block text-[16px] font-semibold text-heading">{f.title}</span>
-                <span className="text-[13px] text-text-2">{f.sub}</span>
-              </li>
-            ))}
+          {/* 3872:46270 — icons 3872:46273 / 46280 / 46287 */}
+          <ul className="relative z-10 mt-10 flex flex-wrap gap-x-[32px] gap-y-6 xl:absolute xl:right-[7.5%] xl:top-[17.31%] xl:mt-0 xl:flex-nowrap">
+            {t.microcurrent.features.map((f, i) => {
+              const Icon = MICROCURRENT_ICONS[i];
+              return (
+                <li key={f.title} style={{ width: [140, 119, 120][i] }} className="flex flex-col items-center gap-[16px] text-center leading-normal">
+                  {Icon && <Icon className="size-[53.031px]" />}
+                  <span className="flex flex-col items-center gap-[3px] whitespace-nowrap">
+                    <span className="text-[16px] font-medium text-white">{f.title}</span>
+                    <span className="text-[12px] text-white/80">{f.sub}</span>
+                  </span>
+                </li>
+              );
+            })}
           </ul>
+          <MicrocurrentActivation />
         </div>
-        <MicrocurrentActivation />
       </section>
 
       {/* How it works on skin */}
