@@ -3,7 +3,7 @@ import { NewsList } from "./NewsList";
 
 export const metadata: Metadata = {
   title: "News",
-  description: "RUBA and ASEN brand news, insights and science & research stories.",
+  description: "Verified media coverage of RUBA and ASEN — brand news, insights and science & research.",
   alternates: { canonical: "/news" },
 };
 
