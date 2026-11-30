@@ -445,7 +445,7 @@ function Devices() {
             );
           })}
           <li>
-            <Stamp label={t.nextStamp} title={tr("RUBA ROUTINE")} count="✦" />
+            <Stamp label={t.nextStamp} title={tr("RUBA ROUTINE")} count="" />
           </li>
         </ul>
       </div>
@@ -542,16 +542,45 @@ function Devices() {
   );
 }
 
+/**
+ * Routine stamps — as the Figma stamp art: filled = double copper oval, small-caps label, rules above and
+ * below the serif title, side dots, serif count; next = dashed oval, outline sparkle, "Next Stamp", label.
+ * Drawn in SVG + container units so lines stay crisp and the whole stamp scales as one piece.
+ */
 function Stamp({ label, title, count, filled }: { label: string; title: string; count: string; filled?: boolean }) {
+  if (!filled) {
+    return (
+      <div className="relative mx-auto aspect-[500/320] w-full max-w-[250px] [container-type:inline-size]">
+        <svg aria-hidden viewBox="0 0 500 320" className="absolute inset-0 size-full" fill="none">
+          <ellipse cx="250" cy="160" rx="246" ry="154" stroke="#8a7466" strokeWidth="2.5" strokeDasharray="18 12" />
+          <path d="M246 62c2 12 6 16 18 18-12 2-16 6-18 18-2-12-6-16-18-18 12-2 16-6 18-18z" stroke="#8a7466" strokeWidth="2.5" strokeLinejoin="round" />
+        </svg>
+        <div className="absolute inset-x-0 top-[36%] flex flex-col items-center text-center leading-tight">
+          <span className="text-[7.2cqw] text-[#2f2520]">{label}</span>
+          <span className="mt-[2cqw] text-[10cqw] tracking-[0.02em] text-[#8a7466]">{title}</span>
+        </div>
+      </div>
+    );
+  }
   return (
-    <div
-      className={`mx-auto flex aspect-[250/160] w-full max-w-[250px] flex-col items-center justify-center rounded-[50%] border-2 p-3 text-center font-serif ${
-        filled ? "border-[#b07a5e] bg-[#f7ebe3] text-[#8b5a43]" : "border-dashed border-[#c7a996] text-[#a07c69]"
-      }`}
-    >
-      <span className="text-[11px] tracking-[0.18em]">{label}</span>
-      <span className="my-1 w-[80%] border-y border-current/40 py-1 text-[20px] tracking-[0.04em]">{title}</span>
-      <span className="text-[18px]">{count}</span>
+    <div className="relative mx-auto aspect-[500/320] w-full max-w-[250px] font-serif text-[#8b5a3e] [container-type:inline-size]">
+      <svg aria-hidden viewBox="0 0 500 320" className="absolute inset-0 size-full" fill="none">
+        <defs>
+          <linearGradient id="stamp-copper" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0" stopColor="#c99f86" />
+            <stop offset="1" stopColor="#a8714f" />
+          </linearGradient>
+        </defs>
+        <ellipse cx="250" cy="160" rx="244" ry="152" fill="#fff" stroke="url(#stamp-copper)" strokeWidth="5" />
+        <ellipse cx="250" cy="160" rx="232" ry="141" stroke="url(#stamp-copper)" strokeWidth="1.6" />
+        <line x1="84" y1="108" x2="416" y2="108" stroke="#c39a82" strokeWidth="1.6" />
+        <line x1="84" y1="206" x2="416" y2="206" stroke="#c39a82" strokeWidth="1.6" />
+        <circle cx="62" cy="159" r="4.5" fill="#b3826a" />
+        <circle cx="438" cy="159" r="4.5" fill="#b3826a" />
+      </svg>
+      <span className="absolute inset-x-0 top-[17%] text-center text-[4.6cqw] tracking-[0.16em] text-[#a77a62]">{label}</span>
+      <span className="absolute inset-x-[16%] top-[38%] truncate text-center text-[9.6cqw] font-semibold leading-tight tracking-[0.03em]">{title}</span>
+      <span className="absolute inset-x-0 top-[69%] text-center text-[8cqw] font-semibold leading-tight">{count}</span>
     </div>
   );
 }
