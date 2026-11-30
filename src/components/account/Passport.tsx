@@ -202,7 +202,7 @@ function Membership() {
             <p className="font-display absolute left-[57.251cqw] top-[36.323cqw] whitespace-nowrap text-[1.924cqw] font-medium leading-normal tracking-[0.192cqw]">{FIGMA_CARD.valid}</p>
             {/* tier badge 3872:50593 */}
             <span className="absolute left-[31.031cqw] top-[26.540cqw] flex h-[3.288cqw] items-center gap-[0.802cqw] rounded-full bg-[#b69d83] px-[2.406cqw]">
-              <span className="font-display whitespace-nowrap text-[1.408cqw] font-medium leading-normal tracking-[0.141cqw] text-[#f5f2ed]">{tr("PLUS MEMBER")}</span>
+              <span className="font-display whitespace-nowrap text-[1.408cqw] font-medium leading-normal tracking-[0.141cqw] text-[#f5f2ed]">{tr("PREMIUM MEMBER")}</span>
               <svg aria-hidden viewBox="0 0 15 15" className="size-[1.761cqw]" fill="none">
                 <path d="M3.125 13.75H11.875M1.25 3.75L4.375 6.875L7.5 1.875L10.625 6.875L13.75 3.75L11.875 11.875H3.125L1.25 3.75Z" strokeWidth="0.9375" strokeLinecap="round" strokeLinejoin="round" stroke="#F5F2ED" />
               </svg>
