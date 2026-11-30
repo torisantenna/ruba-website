@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import type { OutcomeKey } from "@/content/pdp";
+import { SkinConceptFx } from "./SkinConceptFx";
 
 /**
  * Facial assessment overlay on explore-model.png, drawn in the image's own 540×367 coordinate
@@ -9,8 +10,8 @@ import type { OutcomeKey } from "@/content/pdp";
  * connectors and labels scale together and stay on the face at every width.
  *
  * Only results tied to a named facial site get an area (eye, nasolabial, under-chin). Hydration,
- * elasticity and texture are whole-skin measures: no area is highlighted, the "Whole-face" badge
- * shows instead. Values come from the site's existing `outcomes` data — nothing is computed here.
+ * elasticity and texture are whole-skin measures: no area is highlighted; a faint concept visual
+ * (SkinConceptFx) is shown instead. Values come from the site's existing `outcomes` data — nothing is computed here.
  *
  * Style (reference, 2026-12-01): translucent tinted fill 25–35%, 1.25px dotted outline, 1px white
  * connector, 7px white anchor dot, white label (name Medium, value Bold, smaller %), no backgrounds.
@@ -130,15 +131,8 @@ export function FaceAreas({
         );
       })}
 
-      {/* Whole-skin results: no facial site is highlighted. */}
-      <p
-        aria-live="polite"
-        className={`absolute bottom-3 left-3 rounded-full bg-[linear-gradient(135deg,#a77a5c_0%,#5c3520_100%)] px-3 py-1.5 text-[11px] font-medium leading-none text-white transition-opacity duration-300 md:text-[12px] ${
-          WHOLE_FACE.includes(active) ? "opacity-100" : "opacity-0"
-        }`}
-      >
-        {t("Whole-face skin assessment")}
-      </p>
+      {/* Whole-skin results: concept visual only (no text, badge or numbers). Keyed so the entrance plays once per selection. */}
+      {WHOLE_FACE.includes(active) ? <SkinConceptFx key={active} kind={active} /> : null}
     </div>
   );
 }
