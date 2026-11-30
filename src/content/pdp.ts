@@ -112,19 +112,23 @@ export type ExploreButtonTone = "light" | "dark";
 
 export const gallery = {
   /**
-   * `buttonTone` picks the Explore RUBA button for the banner area the button sits on
-   * (bottom-right, Figma 3872:44875 / 4030:26153), not the banner's overall average:
-   *   "light" — champagne/peach button, brown text — for dark/mid-tone areas
-   *   "dark"  — champagne→deep-brown button, white text — for light areas
-   * Set it per banner (and per market, if a market ever gets its own banner).
-   * gallery-main.png: button area mean luminance ≈ 0.56 on warm brown → "light" (Figma top layer 4030:26153).
+   * Explore RUBA button, set per banner:
+   *   `buttonTone` — judged on the banner area the button actually sits on, not the banner average:
+   *     "light" (champagne/peach, brown text — Figma 4030:26153) for dark areas,
+   *     "dark"  (champagne→deep brown, white text — Figma 3872:44875) for light areas.
+   *   `buttonPos` — right/bottom offsets in % of the banner, so the button keeps clear of the
+   *     artwork's own text and badges at every width.
+   * gallery-main.png: the Figma spot (x438–587, y382–422) covers the "Yonsei University" badge
+   * (x488–606, y290–418), so the button sits just left of the badge, bottom aligned with Figma
+   * (bottom 31px). That area is the model's shoulder, mean luminance 0.67 → "dark".
    */
   main: {
     src: asset("/images/pdp/gallery-main.png"),
     alt: "RUBA Black Friday campaign — model wearing RUBA with the charging cradle",
     w: 624,
     h: 453,
-    buttonTone: "light" as ExploreButtonTone,
+    buttonTone: "dark" as ExploreButtonTone,
+    buttonPos: { right: "23.7%", bottom: "6.8%" },
   },
   // Thumbnails are detail-page summary cards; they link to the matching editorial section.
   thumbs: [

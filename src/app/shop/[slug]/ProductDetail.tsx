@@ -70,13 +70,25 @@ export function ProductDetail({ slug }: { slug: string }) {
               type="button"
               aria-haspopup="dialog"
               onClick={() => setExplore({ open: true, key: "hydration" })}
-              className={`absolute bottom-[41px] right-[37px] flex h-10 items-center gap-6 rounded-full border px-5 text-[11px] font-semibold transition-[filter] duration-200 hover:brightness-[1.04] focus-visible:outline-2 focus-visible:outline-offset-2 ${
+              style={{ right: gallery.main.buttonPos.right, bottom: gallery.main.buttonPos.bottom }}
+              className={`absolute hidden min-[480px]:flex h-10 items-center gap-6 rounded-full border px-5 text-[11px] font-semibold transition-[filter] duration-200 hover:brightness-[1.04] focus-visible:outline-2 focus-visible:outline-offset-2 ${
                 EXPLORE_TONE[gallery.main.buttonTone]
               }`}
             >
               {gallery.badge} <span aria-hidden>→</span>
             </button>
           </div>
+          {/* Below 480px the banner is too small to hold the button clear of its badge: show it under the image. */}
+          <button
+          type="button"
+          aria-haspopup="dialog"
+          onClick={() => setExplore({ open: true, key: "hydration" })}
+          className={`mt-3 ml-auto flex w-fit min-[480px]:hidden h-10 items-center gap-6 rounded-full border px-5 text-[11px] font-semibold transition-[filter] duration-200 hover:brightness-[1.04] focus-visible:outline-2 focus-visible:outline-offset-2 ${
+            EXPLORE_TONE[gallery.main.buttonTone]
+          }`}
+            >
+          {gallery.badge} <span aria-hidden>→</span>
+            </button>
           <ul className="mt-6 grid grid-cols-4 gap-4" aria-label={t("Product highlights")}>
             {gallery.thumbs.map((t) => (
               <li key={t.src}>
