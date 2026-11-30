@@ -4,6 +4,7 @@ import Image from "@/components/ui/ResponsiveImage";
 import { gallery as galleryContent } from "@/content/pdp";
 import { useT } from "@/i18n";
 import { useCarousel } from "@/lib/useCarousel";
+import { useEffect, useRef, useState, type PointerEvent } from "react";
 
 /**
  * Explore RUBA button tones — sampled from Figma 4030:26153 (light) and 3872:44875 (dark).
@@ -32,6 +33,45 @@ export function GalleryCarousel({ onExplore, paused }: { onExplore: () => void; 
   const slides = [{ src: gallery.main.src, alt: gallery.main.alt }, ...gallery.slides];
   const c = useCarousel(slides.length, { autoplay: AUTOPLAY_MS, paused });
   const onPromo = c.index === 0;
+
+  // Thumbnail strip — mouse drag-to-scroll (touch and trackpads scroll natively).
+  const stripRef = useRef<HTMLUListElement>(null);
+  const drag = useRef<{ x: number; left: number } | null>(null);
+  const dragMoved = useRef(false);
+  const [dragging, setDragging] = useState(false);
+  const onStripDown = (e: PointerEvent<HTMLUListElement>) => {
+    if (e.pointerType !== "mouse" || e.button !== 0 || !stripRef.current) return;
+    drag.current = { x: e.clientX, left: stripRef.current.scrollLeft };
+    dragMoved.current = false;
+  };
+  const onStripMove = (e: PointerEvent<HTMLUListElement>) => {
+    const d = drag.current;
+    const el = stripRef.current;
+    if (!d || !el) return;
+    const dx = e.clientX - d.x;
+    if (!dragMoved.current && Math.abs(dx) > 5) {
+      dragMoved.current = true;
+      setDragging(true);
+      el.setPointerCapture(e.pointerId);
+    }
+    if (dragMoved.current) el.scrollLeft = d.left - dx;
+  };
+  const onStripUp = () => {
+    drag.current = null;
+    setDragging(false); // snap re-engages and settles on the nearest thumbnail
+    window.setTimeout(() => (dragMoved.current = false), 0); // swallow the click that ends a drag
+  };
+
+  // Keep the active thumbnail in view when the banner changes (strip only — never the page).
+  useEffect(() => {
+    const el = stripRef.current;
+    if (!el || c.index === 0 || drag.current) return;
+    const li = el.children[c.index - 1] as HTMLElement | undefined;
+    if (!li) return;
+    const left = li.offsetLeft;
+    const right = left + li.offsetWidth;
+    if (left < el.scrollLeft || right > el.scrollLeft + el.clientWidth) el.scrollTo({ left, behavior: "smooth" });
+  }, [c.index]);
   const tone = EXPLORE_TONE[gallery.main.buttonTone];
 
   return (
@@ -102,21 +142,43 @@ export function GalleryCarousel({ onExplore, paused }: { onExplore: () => void; 
         {gallery.badge} <span aria-hidden>→</span>
       </button>
 
-      <ul className="mt-6 grid grid-cols-6 gap-2 md:gap-3" aria-label={t("Product highlights")}>
+      {/* Thumbnail strip: horizontal scroll-snap carousel of the six intro slides at their own
+          624:453 ratio (no crop). Drag (mouse), trackpad and swipe only scroll the strip; only a
+          click/tap selects. The strip follows the main banner so the active thumb stays in view. */}
+      <ul
+        ref={stripRef}
+        aria-label={t("Product highlights")}
+        className={`relative mt-6 flex gap-3 overflow-x-auto overscroll-x-contain [scrollbar-width:none] [&::-webkit-scrollbar]:hidden ${
+          dragging ? "cursor-grabbing select-none snap-none" : "cursor-grab snap-x snap-mandatory scroll-smooth"
+        }`}
+        onPointerDown={onStripDown}
+        onPointerMove={onStripMove}
+        onPointerUp={onStripUp}
+        onPointerCancel={onStripUp}
+        onTouchStart={(e) => e.stopPropagation()}
+        onTouchEnd={(e) => e.stopPropagation()}
+      >
         {gallery.slides.map((s, i) => {
           const active = c.index === i + 1;
           return (
-            <li key={s.src}>
+            <li key={s.src} className="w-[40%] shrink-0 snap-start sm:w-[30%] lg:w-[27%]">
               <button
                 type="button"
-                onClick={() => c.go(i + 1)}
+                draggable={false}
+                onClick={(e) => {
+                  if (dragMoved.current) {
+                    e.preventDefault();
+                    return;
+                  }
+                  c.go(i + 1);
+                }}
                 aria-label={s.alt}
                 aria-current={active ? "true" : undefined}
-                className={`block aspect-square w-full overflow-hidden ring-inset transition-[box-shadow,opacity] duration-200 ${
+                className={`block aspect-[624/453] w-full overflow-hidden ring-inset transition-[box-shadow,opacity] duration-200 ${
                   active ? "ring-2 ring-[#855435]" : "ring-0 hover:opacity-80"
                 }`}
               >
-                <Image src={s.src} alt="" width={144} height={144} sizes="(min-width: 1024px) 96px, 16vw" className="size-full object-cover" />
+                <Image src={s.src} alt="" width={624} height={453} draggable={false} sizes="(min-width: 1024px) 170px, 40vw" className="pointer-events-none size-full object-cover" />
               </button>
             </li>
           );

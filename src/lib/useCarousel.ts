@@ -76,8 +76,14 @@ export function useCarousel(
 
   const bind = {
     ref: setNode,
-    onMouseEnter: () => setHovered(true),
-    onMouseLeave: () => setHovered(false),
+    // Real mouse hover only: a touch tap fires an emulated mouseenter but never a mouseleave,
+    // which used to leave the carousel paused for good on phones and tablets.
+    onPointerEnter: (e: React.PointerEvent) => {
+      if (e.pointerType === "mouse") setHovered(true);
+    },
+    onPointerLeave: (e: React.PointerEvent) => {
+      if (e.pointerType === "mouse") setHovered(false);
+    },
     // Pause for KEYBOARD focus only — a mouse click on an arrow/dot should not freeze autoplay.
     onFocus: (e: React.FocusEvent) => {
       const t = e.target as HTMLElement;
