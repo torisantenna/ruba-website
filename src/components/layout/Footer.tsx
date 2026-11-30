@@ -18,7 +18,7 @@ export function Footer() {
             <Link
               href="/"
               className="font-display text-[26px] font-medium leading-[26px] tracking-[3.6px] text-white"
-              aria-label="RUBA home"
+              aria-label={t("RUBA home")}
             >
               RUBA
             </Link>
@@ -35,7 +35,7 @@ export function Footer() {
               </a>
             </p>
           </div>
-          <nav aria-label="Footer" className="grid grid-cols-2 gap-x-6 gap-y-10 sm:grid-cols-3 xl:grid-cols-5 xl:gap-x-8">
+          <nav aria-label={t("Footer")} className="grid grid-cols-2 gap-x-6 gap-y-10 sm:grid-cols-3 xl:grid-cols-5 xl:gap-x-8">
             {footerNav.map((col) => (
               <div key={col.title}>
                 <h2 className="text-[14px] font-medium leading-[20px] text-white">{t(col.title)}</h2>

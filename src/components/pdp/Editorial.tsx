@@ -212,7 +212,7 @@ export function Editorial({ onExplore }: { onExplore: (k?: OutcomeKey) => void }
           </ul>
           <p className="mt-[40px] text-center text-[11px] leading-[1.25] text-text-2">{study.short}</p>
           <p className="mt-2 text-center text-[11px] text-text-2">
-            Bar lengths are drawn to scale relative to the largest change (+42.3%). Grey marker = baseline.
+            {t("Bar lengths are drawn to scale relative to the largest change (+42.3%). Grey marker = baseline.")}
           </p>
         </div>
         <button

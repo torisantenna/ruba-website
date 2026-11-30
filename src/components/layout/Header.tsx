@@ -112,7 +112,12 @@ export function Header() {
     const ro = new ResizeObserver(() => place());
     if (menuRef.current) ro.observe(menuRef.current);
     document.fonts?.ready.then(() => place());
-    return () => ro.disconnect();
+    // The menu is display:none below 1280px; widening the window past that must re-measure the bar.
+    window.addEventListener("resize", place);
+    return () => {
+      ro.disconnect();
+      window.removeEventListener("resize", place);
+    };
   }, [place]);
 
   return (
@@ -129,8 +134,8 @@ export function Header() {
         }`}
         onMouseLeave={scheduleClose}
       >
-        <nav aria-label="Main" className="relative flex h-[56px] items-center px-5 md:h-[62px] md:px-[30px]">
-          <Link href="/" aria-label="RUBA home" className="flex h-[39px] w-[105px] shrink-0 items-center text-nav">
+        <nav aria-label={t("Main")} className="relative flex h-[56px] items-center px-4 min-[360px]:px-5 md:h-[62px] md:px-[30px]">
+          <Link href="/" aria-label={t("RUBA home")} className="flex h-[39px] w-[90px] shrink-0 items-center text-nav min-[360px]:w-[105px]">
             <LogoRuba className="h-[22px] w-auto md:h-[26.2px]" />
           </Link>
 
@@ -185,7 +190,7 @@ export function Header() {
             />
           </ul>
 
-          <div className="ml-auto flex items-center gap-[18px] text-nav md:gap-[30px]">
+          <div className="ml-auto flex items-center gap-[10px] text-nav min-[360px]:gap-[18px] md:gap-[30px]">
             <button
               type="button"
               aria-label={t("Search products")}

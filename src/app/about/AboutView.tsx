@@ -85,7 +85,7 @@ export function AboutView() {
             {a.science.timeline.map((s, i) => (
               <li key={s.title} className="relative">
                 <span aria-hidden className="absolute -top-[46px] left-1/2 size-3 -translate-x-1/2 rounded-full bg-rose ring-4 ring-ivory" />
-                <span className="sr-only">Step {i + 1}: </span>
+                <span className="sr-only">{`${t("Step")} ${i + 1}: `}</span>
                 <h3 className="text-[19px] font-semibold text-heading md:text-[21.5px]">{s.title}</h3>
                 <p className="mt-2 text-[15px] leading-[1.4] text-text-2 md:text-[17px]">
                   {s.text[0]}
