@@ -1,6 +1,6 @@
 "use client";
 
-import Image from "next/image";
+import Image from "@/components/ui/ResponsiveImage";
 import { useState } from "react";
 import { asset } from "@/lib/basePath";
 

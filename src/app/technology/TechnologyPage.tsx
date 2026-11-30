@@ -1,6 +1,6 @@
 "use client";
 
-import Image from "next/image";
+import Image from "@/components/ui/ResponsiveImage";
 import Link from "next/link";
 import { technology as t } from "@/content/technology";
 import { StructureExplorer } from "@/components/technology/StructureExplorer";

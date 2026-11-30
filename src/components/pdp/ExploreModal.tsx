@@ -1,6 +1,6 @@
 "use client";
 
-import Image from "next/image";
+import Image from "@/components/ui/ResponsiveImage";
 import { useEffect, useRef, useState } from "react";
 import { explore, outcomes, study, type OutcomeKey } from "@/content/pdp";
 import { CloseIcon, StarIcon } from "@/components/icons";

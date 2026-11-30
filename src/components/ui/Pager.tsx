@@ -13,6 +13,8 @@ export function Pager({
   label,
   tone = "dark",
   arrows = true,
+  playing,
+  onTogglePlay,
   className = "",
 }: {
   count: number;
@@ -23,6 +25,9 @@ export function Pager({
   label: string;
   tone?: "dark" | "light";
   arrows?: boolean;
+  /** Optional autoplay control (rendered only when `onTogglePlay` is given). */
+  playing?: boolean;
+  onTogglePlay?: () => void;
   className?: string;
 }) {
   const on = tone === "dark" ? "bg-espresso" : "bg-cream";
@@ -52,11 +57,38 @@ export function Pager({
           </button>
         ))}
       </div>
+      {onTogglePlay && (
+        <button
+          type="button"
+          onClick={onTogglePlay}
+          aria-label={playing ? `Pause ${label} autoplay` : `Play ${label} autoplay`}
+          aria-pressed={!playing}
+          className={`grid size-5 place-items-center opacity-60 transition-opacity hover:opacity-100 focus-visible:opacity-100 ${
+            tone === "dark" ? "text-espresso" : "text-cream"
+          }`}
+        >
+          <PlayPauseGlyph playing={Boolean(playing)} />
+        </button>
+      )}
       {arrows && (
         <button type="button" onClick={onNext} aria-label={`Next ${label} slide`} className="grid size-8 place-items-center text-espresso">
           <ChevronRight />
         </button>
       )}
     </div>
+  );
+}
+
+/** 10px pause / play glyph for carousel autoplay controls. */
+export function PlayPauseGlyph({ playing, size = 10 }: { playing: boolean; size?: number }) {
+  return playing ? (
+    <svg aria-hidden width={size} height={size} viewBox="0 0 10 10" fill="currentColor">
+      <rect x="1.5" y="1" width="2.4" height="8" rx="0.6" />
+      <rect x="6.1" y="1" width="2.4" height="8" rx="0.6" />
+    </svg>
+  ) : (
+    <svg aria-hidden width={size} height={size} viewBox="0 0 10 10" fill="currentColor">
+      <path d="M2.2 1.2v7.6a.5.5 0 0 0 .76.43l6.1-3.8a.5.5 0 0 0 0-.86l-6.1-3.8a.5.5 0 0 0-.76.43Z" />
+    </svg>
   );
 }

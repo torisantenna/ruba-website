@@ -110,3 +110,18 @@
   0% { transform: translate(-50%, -50%) scale(0.4); opacity: 0.9; }
   100% { transform: translate(-50%, -50%) scale(1.4); opacity: 0; }
 }
+
+/* Home hero carousel — headline/description enter with a subtle 8px rise (600ms). */
+@keyframes ruba-hero-text-in {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+.hero-text-in { animation: ruba-hero-text-in 600ms cubic-bezier(0.22, 0.61, 0.36, 1) both; }
+
+/* Clinical results copy cross-fade (700ms). */
+@keyframes ruba-fade-in { from { opacity: 0; } to { opacity: 1; } }
+.fade-in-700 { animation: ruba-fade-in 700ms ease-in-out both; }
+
+@media (prefers-reduced-motion: reduce) {
+  .hero-text-in, .fade-in-700 { animation: none; }
+}

@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import Image from "next/image";
+import Image from "@/components/ui/ResponsiveImage";
 import { about as a } from "@/content/about";
 
 export const metadata: Metadata = {
