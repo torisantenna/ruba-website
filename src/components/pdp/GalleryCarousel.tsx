@@ -7,18 +7,63 @@ import { useCarousel } from "@/lib/useCarousel";
 import { useEffect, useRef, useState, type PointerEvent } from "react";
 
 /**
- * Explore RUBA button tones — sampled from Figma 4030:26153 (light) and 3872:44875 (dark).
- * Static class strings chosen from banner data, so the colour is fixed at render: no flash on load.
+ * Explore RUBA button — Figma 4030:26153 (light) / 3872:44875 (dark), 149×40.
+ * Double border: a 0.74px outer pill stroke, a ~2.3px transparent gap, then the filled inner pill
+ * (x2.35 y2.22, 144.3×35.5). Gradients run top-left → bottom-right as in Figma.
  */
 const EXPLORE_TONE = {
-  light:
-    "border-[#ffdcc4] bg-[linear-gradient(160deg,#ffe5d4_0%,#feb780_100%)] text-[#4f2a17] focus-visible:outline-[#4f2a17]",
-  dark: "border-[#865435] bg-[linear-gradient(160deg,#bd9f8b_0%,#8c5e3f_100%)] text-white focus-visible:outline-white",
+  light: { stroke: ["#ffeadf", "#ffb174"], fill: ["#ffeadf", "#ffb174", 1], text: "text-[#4f2a17] focus-visible:outline-[#4f2a17]" },
+  dark: { stroke: ["#855435", "#855435"], fill: ["#c2a792", "#855435", 0.9], text: "text-white focus-visible:outline-white" },
 } as const;
 
+function ExploreButton({ tone, label, onClick }: { tone: keyof typeof EXPLORE_TONE; label: string; onClick: () => void }) {
+  return (
+    <button
+      type="button"
+      aria-haspopup="dialog"
+      onClick={onClick}
+      className="group relative block h-10 w-[149px] rounded-full focus-visible:outline-2 focus-visible:outline-offset-2"
+    >
+      {(["light", "dark"] as const).map((k) => {
+        const v = EXPLORE_TONE[k];
+        return (
+          <svg
+            key={k}
+            viewBox="0 0 149 40"
+            aria-hidden
+            className={`absolute inset-0 size-full overflow-visible transition-opacity duration-[400ms] ease-in-out motion-reduce:transition-none ${
+              tone === k ? "opacity-100" : "opacity-0"
+            }`}
+          >
+            <defs>
+              <linearGradient id={`exp-s-${k}`} x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0" stopColor={v.stroke[0]} />
+                <stop offset="1" stopColor={v.stroke[1]} />
+              </linearGradient>
+              <linearGradient id={`exp-f-${k}`} x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0" stopColor={v.fill[0]} />
+                <stop offset="1" stopColor={v.fill[1]} stopOpacity={v.fill[2]} />
+              </linearGradient>
+            </defs>
+            <rect x="0.37" y="0.37" width="148.26" height="39.26" rx="19.63" fill="none" stroke={`url(#exp-s-${k})`} strokeWidth="0.74" />
+            <rect x="2.35" y="2.22" width="144.3" height="35.5" rx="17.75" fill={`url(#exp-f-${k})`} className="transition-[filter] duration-200 group-hover:brightness-[1.04]" />
+          </svg>
+        );
+      })}
+      <span
+        className={`relative flex w-[107.2px] items-center justify-between pl-5 text-[10.36px] font-semibold leading-none transition-colors duration-[400ms] ${EXPLORE_TONE[tone].text}`}
+        style={{ boxSizing: "content-box" }}
+      >
+        {label}
+        <svg viewBox="0 0 10 6.66" className="h-[6.66px] w-[10px]" aria-hidden>
+          <path d="M0 3.33h9.3M6.6.5l2.9 2.83L6.6 6.16" fill="none" stroke="currentColor" strokeWidth="1" strokeLinecap="round" strokeLinejoin="round" />
+        </svg>
+      </span>
+    </button>
+  );
+}
+
 const AUTOPLAY_MS = 4000;
-const BTN =
-  "h-10 items-center gap-6 rounded-full border px-5 text-[11px] font-semibold transition-[filter] duration-200 hover:brightness-[1.04] focus-visible:outline-2 focus-visible:outline-offset-2";
 
 /**
  * Product detail gallery — promo banner (slide 0) followed by the six product introduction
@@ -30,9 +75,8 @@ const BTN =
 export function GalleryCarousel({ onExplore, paused }: { onExplore: () => void; paused: boolean }) {
   const { L, t } = useT();
   const gallery = L(galleryContent);
-  const slides = [{ src: gallery.main.src, alt: gallery.main.alt }, ...gallery.slides];
+  const slides = [{ src: gallery.main.src, alt: gallery.main.alt, tone: gallery.main.tone }, ...gallery.slides];
   const c = useCarousel(slides.length, { autoplay: AUTOPLAY_MS, paused });
-  const onPromo = c.index === 0;
 
   // Thumbnail strip — mouse drag-to-scroll (touch and trackpads scroll natively).
   const stripRef = useRef<HTMLUListElement>(null);
@@ -65,14 +109,13 @@ export function GalleryCarousel({ onExplore, paused }: { onExplore: () => void; 
   // Keep the active thumbnail in view when the banner changes (strip only — never the page).
   useEffect(() => {
     const el = stripRef.current;
-    if (!el || c.index === 0 || drag.current) return;
-    const li = el.children[c.index - 1] as HTMLElement | undefined;
+    if (!el || drag.current) return;
+    const li = el.children[c.index] as HTMLElement | undefined;
     if (!li) return;
     const left = li.offsetLeft;
     const right = left + li.offsetWidth;
     if (left < el.scrollLeft || right > el.scrollLeft + el.clientWidth) el.scrollTo({ left, behavior: "smooth" });
   }, [c.index]);
-  const tone = EXPLORE_TONE[gallery.main.buttonTone];
 
   return (
     <div {...c.bind} role="region" aria-roledescription="carousel" aria-label={t("Product images")}>
@@ -100,26 +143,17 @@ export function GalleryCarousel({ onExplore, paused }: { onExplore: () => void; 
           </div>
         ))}
 
-        {/* Explore RUBA lives on the promo banner only, so it never covers the other slides' copy. */}
-        <button
-          type="button"
-          aria-haspopup="dialog"
-          onClick={onExplore}
-          tabIndex={onPromo ? 0 : -1}
-          aria-hidden={!onPromo}
-          style={{ right: gallery.main.buttonPos.right, bottom: gallery.main.buttonPos.bottom }}
-          className={`absolute hidden min-[480px]:flex ${BTN} ${tone} transition-opacity duration-[400ms] ${
-            onPromo ? "opacity-100" : "pointer-events-none opacity-0"
-          }`}
-        >
-          {gallery.badge} <span aria-hidden>→</span>
-        </button>
+        {/* Explore RUBA: one overlay above all slides (never crossfades with them), fixed at the
+            Figma spot; only its tone follows the current slide. */}
+        <div className="absolute z-10" style={{ right: gallery.buttonPos.right, bottom: gallery.buttonPos.bottom }}>
+          <ExploreButton tone={slides[c.index].tone} label={gallery.badge} onClick={onExplore} />
+        </div>
 
         <button
           type="button"
           onClick={c.togglePlay}
           aria-label={c.playing ? t("Pause slideshow") : t("Play slideshow")}
-          className="absolute left-3 top-3 grid size-8 place-items-center rounded-full bg-white/70 text-heading backdrop-blur-sm transition-colors hover:bg-white focus-visible:outline-2 focus-visible:outline-heading"
+          className="absolute left-3 top-3 z-10 grid size-8 place-items-center rounded-full bg-white/70 text-heading backdrop-blur-sm transition-colors hover:bg-white focus-visible:outline-2 focus-visible:outline-heading"
         >
           {c.playing ? (
             <svg viewBox="0 0 12 12" className="size-3" aria-hidden><path d="M3 2h2v8H3zM7 2h2v8H7z" fill="currentColor" /></svg>
@@ -129,20 +163,7 @@ export function GalleryCarousel({ onExplore, paused }: { onExplore: () => void; 
         </button>
       </div>
 
-      {/* Below 480px the banner is too small to hold the button clear of its badge: show it under the image.
-          `invisible` (not removed) on other slides so the thumbnails never jump. */}
-      <button
-        type="button"
-        aria-haspopup="dialog"
-        onClick={onExplore}
-        tabIndex={onPromo ? 0 : -1}
-        aria-hidden={!onPromo}
-        className={`mt-3 ml-auto flex w-fit min-[480px]:hidden ${BTN} ${tone} ${onPromo ? "" : "invisible"}`}
-      >
-        {gallery.badge} <span aria-hidden>→</span>
-      </button>
-
-      {/* Thumbnail strip: horizontal scroll-snap carousel of the six intro slides at their own
+      {/* Thumbnail strip: horizontal scroll-snap carousel of all 7 slides (promo + six intro) at their own
           624:453 ratio (no crop). Drag (mouse), trackpad and swipe only scroll the strip; only a
           click/tap selects. The strip follows the main banner so the active thumb stays in view. */}
       <ul
@@ -158,8 +179,8 @@ export function GalleryCarousel({ onExplore, paused }: { onExplore: () => void; 
         onTouchStart={(e) => e.stopPropagation()}
         onTouchEnd={(e) => e.stopPropagation()}
       >
-        {gallery.slides.map((s, i) => {
-          const active = c.index === i + 1;
+        {slides.map((s, i) => {
+          const active = c.index === i;
           return (
             <li key={s.src} className="w-[40%] shrink-0 snap-start sm:w-[30%] lg:w-[27%]">
               <button
@@ -170,7 +191,7 @@ export function GalleryCarousel({ onExplore, paused }: { onExplore: () => void; 
                     e.preventDefault();
                     return;
                   }
-                  c.go(i + 1);
+                  c.go(i);
                 }}
                 aria-label={s.alt}
                 aria-current={active ? "true" : undefined}

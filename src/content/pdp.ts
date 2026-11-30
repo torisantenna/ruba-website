@@ -112,39 +112,34 @@ export type ExploreButtonTone = "light" | "dark";
 
 export const gallery = {
   /**
-   * Explore RUBA button, set per banner:
-   *   `buttonTone` — judged on the banner area the button actually sits on, not the banner average:
-   *     "light" (champagne/peach, brown text — Figma 4030:26153) for dark areas,
-   *     "dark"  (champagne→deep brown, white text — Figma 3872:44875) for light areas.
-   *   `buttonPos` — right/bottom offsets in % of the banner, taken from the Figma frame so the
-   *     button scales with the banner at every width.
-   * gallery-main.png: Figma 3872:44875 / 4030:26153 sit at x438–587, y382–422 of the 624×453
-   * banner (right 5.93%), but the Figma banner 3872:44869 shows the Yonsei badge at x490–606,
-   * y290–418, so the original spot overlaps the badge by ~36px. Minimal fix: same bottom (31px,
-   * 6.84%), shifted left only until it clears the badge → x331–480 (right 144px, 22.8%).
-   * Mean luminance there 0.67 → "dark".
+   * Explore RUBA button — one overlay on top of the carousel (not part of any slide), shown on
+   * all 7 slides at the same spot. Position = Figma 3872:44875 / 4030:26153: x438–587, y382–422 of
+   * the 624×453 banner → right 37px (5.93%), bottom 31px (6.84%), 149×40, scaling with the banner.
+   * Only the style changes per slide (`tone`), from the luminance of the area under the button:
+   *   "light" (peach/champagne, brown text — Figma 4030:26153) on dark banners,
+   *   "dark"  (beige→deep brown, white text — Figma 3872:44875) on light banners.
+   * Promo uses "light" as in the Figma promo frame; intro slides measure 0.70–0.94 → "dark".
    */
+  buttonPos: { right: "5.93%", bottom: "6.84%" },
   main: {
     src: asset("/images/pdp/gallery-main.png"),
     alt: "RUBA Black Friday campaign — model wearing RUBA with the charging cradle",
     w: 624,
     h: 453,
-    buttonTone: "dark" as ExploreButtonTone,
-    buttonPos: { right: "22.8%", bottom: "6.84%" },
+    tone: "light" as ExploreButtonTone,
   },
   /**
    * Product introduction slides that follow the promo banner in the gallery carousel
    * (1248 × 906 masters in assets/image-masters/pdp, same 624:453 ratio as the banner).
-   * Supplied by the design team as the latest Figma exports; shared by every market
-   * (no localised versions exist yet).
+   * Shared by every market (no localised versions exist yet).
    */
   slides: [
-    { src: asset("/images/pdp/slide-1.png"), alt: "RUBA 360° Care — conductive polymer patch for seamless skin contact" },
-    { src: asset("/images/pdp/slide-2.png"), alt: "Clinical results summary across six care areas" },
-    { src: asset("/images/pdp/slide-3.png"), alt: "Main module and Core-Active patch" },
-    { src: asset("/images/pdp/slide-4.png"), alt: "A premium anti-aging solution born from medical device technology" },
-    { src: asset("/images/pdp/slide-5.png"), alt: "How microcurrent works through the skin layers" },
-    { src: asset("/images/pdp/slide-6.png"), alt: "Microcurrent delivered through a patch — RUBA Aison compared with RF/EMS devices" },
+    { src: asset("/images/pdp/slide-1.png"), alt: "RUBA 360° Care — conductive polymer patch for seamless skin contact", tone: "dark" as ExploreButtonTone },
+    { src: asset("/images/pdp/slide-2.png"), alt: "Clinical results summary across six care areas", tone: "dark" as ExploreButtonTone },
+    { src: asset("/images/pdp/slide-3.png"), alt: "Main module and Core-Active patch", tone: "dark" as ExploreButtonTone },
+    { src: asset("/images/pdp/slide-4.png"), alt: "A premium anti-aging solution born from medical device technology", tone: "dark" as ExploreButtonTone },
+    { src: asset("/images/pdp/slide-5.png"), alt: "How microcurrent works through the skin layers", tone: "dark" as ExploreButtonTone },
+    { src: asset("/images/pdp/slide-6.png"), alt: "Microcurrent delivered through a patch — RUBA Aison compared with RF/EMS devices", tone: "dark" as ExploreButtonTone },
   ],
   badge: "Explore RUBA",
 };
