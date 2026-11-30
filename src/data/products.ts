@@ -22,6 +22,8 @@ export type Product = {
   unitLabel: string;
   unitDetail?: string;
   price: number;
+  /** "monthly" for subscription plans: price is per delivery and is shown with "/ month". */
+  billing?: "monthly";
   image: string;
   imageAlt: string;
   /**
@@ -119,6 +121,24 @@ export const products: Product[] = [
     ],
   },
 
+  {
+    slug: "subscription-plan",
+    market: "us",
+    category: "subscription",
+    name: "Subscription Plan",
+    totalPatches: 60,
+    unitLabel: "Monthly delivery",
+    unitDetail: "60 refill patches",
+    price: 195,
+    billing: "monthly",
+    image: asset("/images/shop/us-subscription.png"),
+    imageAlt: "Subscription Plan — model opening a RUBA box of refill patches",
+    hoverImage: asset("/images/shop/hover/us-subscription.png"),
+    rating: placeholderRating,
+    summary: "Monthly delivery of 60 refill patches.",
+    flags: ["Figma shows the plan card and price only; delivery cycle options, cancellation and billing policy are not defined yet."],
+  },
+
   // ───────────────────────── Singapore ─────────────────────────
   {
     slug: "travel-kit",
@@ -158,7 +178,7 @@ export const products: Product[] = [
     unitLabel: "1 device",
     unitDetail: "30 refill patches",
     price: 729,
-    image: asset("/images/shop/us-starter.png"),
+    image: asset("/images/shop/sg-starter.png"),
     imageAlt: "Starter Kit — model wearing RUBA patches on both cheeks",
     hoverImage: asset("/images/shop/hover/us-starter.png"),
     rating: placeholderRating,
@@ -172,7 +192,7 @@ export const products: Product[] = [
     unitLabel: "1 device",
     unitDetail: "20 refill patches",
     price: 769,
-    image: asset("/images/shop/us-gift.png"),
+    image: asset("/images/shop/sg-gift.png"),
     imageAlt: "Gift Kit — RUBA shopping bag and gift box with ribbon",
     hoverImage: asset("/images/shop/hover/us-gift.png"),
     rating: placeholderRating,
@@ -185,10 +205,28 @@ export const products: Product[] = [
     totalPatches: 50,
     unitLabel: "50 replacement patches",
     price: 149,
-    image: asset("/images/shop/us-refill.png"),
+    image: asset("/images/shop/sg-refill.png"),
     imageAlt: "Refill Kit — RUBA patch sachets on a tray",
     hoverImage: asset("/images/shop/hover/us-refill.png"),
     rating: placeholderRating,
+  },
+
+  {
+    slug: "subscription-plan",
+    market: "sg",
+    category: "subscription",
+    name: "Subscription Plan",
+    totalPatches: 60,
+    unitLabel: "Monthly delivery",
+    unitDetail: "60 refill patches",
+    price: 259,
+    billing: "monthly",
+    image: asset("/images/shop/sg-subscription.png"),
+    imageAlt: "Subscription Plan — model opening a RUBA box of refill patches",
+    hoverImage: asset("/images/shop/hover/us-subscription.png"),
+    rating: placeholderRating,
+    summary: "Monthly delivery of 60 refill patches.",
+    flags: ["Figma shows the plan card and price only; delivery cycle options, cancellation and billing policy are not defined yet."],
   },
 
   // ───────────────────────── Taiwan (Traditional Chinese, as designed) ─────────────────────────
@@ -261,6 +299,23 @@ export const products: Product[] = [
     imageAlt: "送禮組合 — RUBA 禮盒與購物袋",
     hoverImage: asset("/images/shop/hover/tw-gift.png"),
     rating: placeholderRating,
+  },
+  {
+    slug: "subscription-plan",
+    market: "tw",
+    category: "subscription",
+    name: "定期訂閱方案",
+    totalPatches: 60,
+    unitLabel: "每月配送",
+    unitDetail: "60片替換貼片",
+    price: 6299,
+    billing: "monthly",
+    image: asset("/images/shop/tw-subscription.png"),
+    imageAlt: "定期訂閱方案 — 打開 RUBA 替換貼片禮盒的模特兒",
+    hoverImage: asset("/images/shop/hover/us-subscription.png"),
+    rating: placeholderRating,
+    summary: "每月配送 60 片替換貼片。",
+    flags: ["Figma shows the plan card and price only; delivery cycle options, cancellation and billing policy are not defined yet."],
   },
 ];
 
