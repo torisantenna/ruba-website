@@ -174,6 +174,8 @@ function Membership() {
             <div className="absolute left-[4.410cqw] top-[13.230cqw] h-[29.347cqw] w-[22.692cqw] overflow-hidden rounded-[1.924cqw] bg-[#e9cbbc]">
               <Image src={profile.portrait ?? asset("/images/passport/portrait.png")} alt="" fill sizes="194px" className="object-cover" />
             </div>
+            {/* RUBA PASSPORT postmark — Figma image 4128 (3872:50602), 168 × 155 at (649.7, 125.0); 2× PNG with transparency */}
+            <Image src={asset("/images/passport/stamp.png")} alt="" width={337} height={311} sizes="168px" className="pointer-events-none absolute left-[76.256cqw] top-[14.672cqw] h-auto w-[19.718cqw]" />
             {/* labels (DM Sans 10.93 / tracking 2.62, #897261) and values (Plus Jakarta Medium 16.40 / 1.64, #3a2b23) */}
             {[
               [t.card.name, 31.031, 14.673],
