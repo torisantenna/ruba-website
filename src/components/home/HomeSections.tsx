@@ -305,7 +305,7 @@ export function EverydayLife() {
 
 /* ───────── 4. Find your routine — bg #ab8c7d ───────── */
 export function KitLineup() {
-  const { L, t } = useT();
+  const { L } = useT();
   const { kits } = L(home);
   const { market } = useStore();
   return (

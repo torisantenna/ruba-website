@@ -530,7 +530,6 @@ function RegisterModal({
 }) {
   const { market } = useStore();
   const t = commerceCopy(market).passport;
-  const { t: tr } = useT();
   const [serial, setSerial] = useState("");
   const [orderNo, setOrderNo] = useState("");
   const [date, setDate] = useState(() => new Date().toISOString().slice(0, 10));

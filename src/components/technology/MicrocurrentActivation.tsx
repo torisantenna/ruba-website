@@ -33,7 +33,7 @@ const FEATHER = {
 
 export function MicrocurrentActivation() {
   const { L, t: tr } = useT();
-  const toggle = L(M.toggle);
+  const toggleCopy = L(M.toggle);
   const [active, setActive] = useState(false);
   const [videoFailed, setVideoFailed] = useState(false);
   const videoRef = useRef<HTMLVideoElement>(null);
@@ -137,18 +137,18 @@ export function MicrocurrentActivation() {
               active ? "left-[15px] text-white" : "left-[61px] text-[#786857]"
             }`}
           >
-            {active ? toggle.on : toggle.off}
+            {active ? toggleCopy.on : toggleCopy.off}
           </span>
         </button>
 
         {/* Figma 3872:46293 — right 108, 50 from the bottom */}
         <div className="pointer-events-none relative z-10 flex flex-col items-end gap-1 text-right leading-[1.55] text-white md:gap-[14.903px] xl:absolute xl:bottom-[5.848%] xl:right-[7.5%]">
           <p style={{ fontFamily: 'Inter, "DM Sans Variable", ui-sans-serif, system-ui, sans-serif' }} className="text-[18px] font-medium md:text-[22.354px]">
-            {toggle.title}
+            {toggleCopy.title}
           </p>
           <p className="text-[14px] text-white/80 md:w-[238px] md:text-[18.629px]">
-            {toggle.hint[0]} <br className="hidden md:block" />
-            {toggle.hint[1]}
+            {toggleCopy.hint[0]} <br className="hidden md:block" />
+            {toggleCopy.hint[1]}
           </p>
         </div>
       </div>
