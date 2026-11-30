@@ -472,17 +472,18 @@ function Devices() {
             );
           })}
         </ul>
-        <div className="mt-5 grid gap-4 md:grid-cols-2">
+        {/* Figma: cards 402.9 wide, 24.2 apart (x 498 → 925.1); equal columns that may shrink below their content */}
+        <div className="mt-5 grid grid-cols-1 gap-6 md:grid-cols-[repeat(2,minmax(0,1fr))]">
           {/* Figma 3872:50811 — 402.9 × 130, r16, 111.7° #916559 33.9% → #674439; image slot 152.65 × 130 r16; text at x 176.6 / y 17 */}
           <button
             type="button"
             onClick={() => setOpen(true)}
-            className="flex min-h-[130px] overflow-hidden rounded-[16px] bg-[linear-gradient(111.74deg,#916559_33.879%,#674439_100.02%)] text-left md:aspect-[402.9/130]"
+            className="flex min-h-[130px] overflow-hidden rounded-[16px] bg-[linear-gradient(111.74deg,#916559_33.879%,#674439_100.02%)] min-w-0 text-left"
           >
             <span className="relative w-[37.89%] shrink-0 overflow-hidden rounded-[16px]">
               <Image src={asset("/images/passport/register-cradle.png")} alt="" fill sizes="153px" className="object-cover" />
             </span>
-            <span className="flex flex-col gap-[8px] py-[17px] pl-[24px] pr-4">
+            <span className="flex min-w-0 flex-col gap-[8px] py-[17px] pl-[24px] pr-4">
               <span className="flex flex-col gap-[4px] text-[#f9f3ed]">
                 <span className="text-[20px] font-medium leading-normal">{t.registerTitle}</span>
                 <span className="max-w-[150px] text-[12px] leading-normal">{t.registerText}</span>
@@ -493,11 +494,11 @@ function Devices() {
             </span>
           </button>
           {/* Figma 3872:50800 — #fff4ed, r16; text #281a13 at x 176.6 / y 17, gap 12; CTA #573828 r8, px20 py5, 10px */}
-          <Link href="/support/how-to-use" className="flex min-h-[130px] overflow-hidden rounded-[16px] bg-[#fff4ed] text-left md:aspect-[402.9/130]">
+          <Link href="/support/how-to-use" className="flex min-h-[130px] overflow-hidden rounded-[16px] bg-[#fff4ed] min-w-0 text-left">
             <span className="relative w-[37.89%] shrink-0 overflow-hidden rounded-[16px]">
               <Image src={asset("/images/passport/device-guide.png")} alt="" fill sizes="153px" className="object-cover" />
             </span>
-            <span className="flex flex-col items-start gap-[12px] py-[17px] pl-[24px] pr-4">
+            <span className="flex min-w-0 flex-col items-start gap-[12px] py-[17px] pl-[24px] pr-4">
               <span className="flex flex-col gap-[4px] text-[#281a13]">
                 <span className="text-[20px] font-medium leading-normal">{t.guideTitle}</span>
                 <span className="max-w-[150px] text-[12px] leading-normal">{t.guideText}</span>
