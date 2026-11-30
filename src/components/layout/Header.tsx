@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useEffect, useId, useRef, useState, type RefObject } from "react";
+import { useCallback, useEffect, useId, useLayoutEffect, useRef, useState } from "react";
 import { mainNav, type NavItem } from "@/config/site";
 import { marketOrder, markets, type MarketCode } from "@/config/markets";
 import { toast } from "@/components/ui/Toaster";
@@ -15,43 +15,10 @@ import { BagIcon, ChevronDown, CloseIcon, LogoRuba, MenuIcon, SearchIcon, UserIc
  * 1220 × 62, radius 31/50, bg rgba(249,246,242,.8), shadow 0 4 12 rgba(0,0,0,.15),
  * Pretendard SemiBold 16 #342a23, active indicator 2px #bab2a6 under the active item.
  * Submenus expand the pill downward (variants in 3650:25077).
+ *
+ * One shared sliding indicator: it sits under the hovered/focused item, or the item whose submenu
+ * is open, and otherwise under the current page's item — never two bars at once.
  */
-/** True on devices with a real hover pointer — touch taps must not move the indicator. */
-const canHover = () => typeof window !== "undefined" && window.matchMedia("(hover: hover) and (pointer: fine)").matches;
-
-/**
- * Position of the shared nav indicator: centre of the target <li> inside the menu <ul>.
- * Slides (220ms ease-in-out) only between two visible positions; when it appears from hidden it
- * is placed without sliding, so it never sweeps in from the left edge. Re-measured on resize /
- * font load / label changes via ResizeObserver.
- */
-function useSlidingIndicator(menuRef: RefObject<HTMLUListElement | null>, targetIdx: number | null) {
-  const [state, setState] = useState({ x: 0, visible: false, animate: false });
-  const wasVisible = useRef(false);
-
-  useEffect(() => {
-    const ul = menuRef.current;
-    if (!ul) return;
-    const measure = (animate: boolean) => {
-      const li = targetIdx === null ? null : (ul.children[targetIdx] as HTMLElement | undefined);
-      if (!li || li.tagName !== "LI") {
-        wasVisible.current = false;
-        setState((s) => ({ ...s, visible: false, animate: false }));
-        return;
-      }
-      const x = li.offsetLeft + li.offsetWidth / 2;
-      setState({ x, visible: true, animate: animate && wasVisible.current });
-      wasVisible.current = true;
-    };
-    measure(true);
-    const ro = new ResizeObserver(() => measure(false));
-    ro.observe(ul);
-    return () => ro.disconnect();
-  }, [menuRef, targetIdx]);
-
-  return state;
-}
-
 function isActive(pathname: string, item: NavItem) {
   if (item.href === "/shop") return pathname.startsWith("/shop");
   if (item.label === "About RUBA") return pathname.startsWith("/about") || pathname.startsWith("/news");
@@ -66,23 +33,18 @@ export function Header() {
     if (!setMarket(c)) toast(market.code === "tw" ? "付款處理中，暫時無法變更國家。" : "Country is locked while your payment is processing.");
   };
   const [openMenu, setOpenMenu] = useState<string | null>(null);
+  const [hovered, setHovered] = useState<string | null>(null); // desktop menu item under the mouse / focus
   const [mobileOpen, setMobileOpen] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
   const [marketOpen, setMarketOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
   const closeTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
-  const menuRef = useRef<HTMLUListElement>(null);
-  const [hoverIdx, setHoverIdx] = useState<number | null>(null);
-  const activeIdx = mainNav.findIndex((item) => isActive(pathname, item));
-  const openIdx = openMenu ? mainNav.findIndex((n) => n.label === openMenu) : -1;
-  // Hovered/focused item first; while its submenu is open the bar stays with it; otherwise the active page.
-  const targetIdx = hoverIdx ?? (openIdx >= 0 ? openIdx : activeIdx >= 0 ? activeIdx : null);
-  const indicator = useSlidingIndicator(menuRef, targetIdx);
 
   useEffect(() => {
     setMobileOpen(false);
     setOpenMenu(null);
     setSearchOpen(false);
+    setHovered(null);
   }, [pathname]);
 
   useEffect(() => {
@@ -123,6 +85,34 @@ export function Header() {
 
   const submenu = mainNav.find((n) => n.label === openMenu)?.children;
 
+  /* ---------- shared sliding indicator ---------- */
+  const menuRef = useRef<HTMLUListElement>(null);
+  const itemRefs = useRef<Record<string, HTMLLIElement | null>>({});
+  const [bar, setBar] = useState<{ x: number | null; last: number; animate: boolean }>({ x: null, last: 0, animate: false });
+  const target = hovered ?? openMenu ?? mainNav.find((item) => isActive(pathname, item))?.label ?? null;
+
+  const place = useCallback(() => {
+    const li = target ? itemRefs.current[target] : null;
+    const x = li && li.offsetWidth ? li.offsetLeft + li.offsetWidth / 2 : null;
+    setBar((b) => ({
+      x,
+      last: x ?? b.last,
+      // slide only between two visible positions; otherwise fade in/out in place (no slide from 0)
+      animate: b.x !== null && x !== null,
+    }));
+  }, [target]);
+
+  useLayoutEffect(() => {
+    place();
+  }, [place]);
+
+  useEffect(() => {
+    const ro = new ResizeObserver(() => place());
+    if (menuRef.current) ro.observe(menuRef.current);
+    document.fonts?.ready.then(() => place());
+    return () => ro.disconnect();
+  }, [place]);
+
   return (
     <header className="fixed inset-x-0 top-3 z-50 px-3 md:top-[18px] md:px-8 xl:px-0">
       <a
@@ -145,25 +135,29 @@ export function Header() {
           {/* Desktop menu (≥1280px; below that the icon row needs the space, so the tablet/mobile menu is used) — Figma x positions: Shop 339, About 430, Technology 574, Support 713 within the 1160 inner row */}
           <ul
             ref={menuRef}
-            className="absolute left-[369px] hidden items-center gap-[30px] xl:flex"
-            onMouseLeave={() => setHoverIdx(null)}
+            onMouseLeave={() => setHovered(null)}
             onBlur={(e) => {
-              if (!e.currentTarget.contains(e.relatedTarget as Node | null)) setHoverIdx(null);
+              if (!e.currentTarget.contains(e.relatedTarget as Node | null)) setHovered(null);
             }}
+            className="absolute left-[369px] hidden items-center gap-[30px] xl:flex"
           >
-            {mainNav.map((item, i) => {
+            {mainNav.map((item) => {
               const active = isActive(pathname, item);
               const expanded = openMenu === item.label;
               return (
                 <li
                   key={item.label}
+                  ref={(el) => {
+                    itemRefs.current[item.label] = el;
+                  }}
                   className="relative"
-                  onMouseEnter={() => {
-                    if (canHover()) setHoverIdx(i);
-                    open(item.children ? item.label : null);
+                  onMouseEnter={() => open(item.children ? item.label : null)}
+                  onPointerEnter={(e) => {
+                    // the bar follows a real mouse only — a tap on a touch screen must not leave it stuck
+                    if (e.pointerType === "mouse") setHovered(item.label);
                   }}
                   onFocus={() => {
-                    setHoverIdx(i);
+                    setHovered(item.label);
                     open(item.children ? item.label : null);
                   }}
                 >
@@ -178,19 +172,14 @@ export function Header() {
                 </li>
               );
             })}
-            {/* One shared sliding indicator (2px × 89px, #bab2a6, 12px below the item — unchanged
-                from the per-item bars it replaces). Hover/focus wins over the active page, so at most
-                one bar is ever visible; it returns to the active item when the pointer leaves. */}
-            <span
+            {/* shared indicator — same 89 × 2 #bab2a6 bar, 12px below the items, slides between them */}
+            <li
               aria-hidden
-              className="pointer-events-none absolute -bottom-[12px] left-0 h-[2px] w-[89px] rounded-full bg-indicator motion-reduce:!transition-none"
-              style={{
-                transform: `translateX(${indicator.x - 44.5}px)`,
-                opacity: indicator.visible ? 1 : 0,
-                transition: indicator.animate
-                  ? "transform 220ms ease-in-out, opacity 220ms ease-in-out"
-                  : "opacity 220ms ease-in-out",
-              }}
+              role="presentation"
+              className={`pointer-events-none absolute -bottom-[12px] left-0 h-[2px] w-[89px] rounded-full bg-indicator ${
+                bar.x === null ? "opacity-0" : "opacity-100"
+              } duration-300 ease-[var(--ease-premium)] ${bar.animate ? "transition-[transform,opacity]" : "transition-opacity"}`}
+              style={{ transform: `translateX(${(bar.x ?? bar.last) - 44.5}px)` }}
             />
           </ul>
 
