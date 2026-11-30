@@ -1,6 +1,7 @@
 "use client";
 
 import Image from "@/components/ui/ResponsiveImage";
+import { BrDesktop } from "@/components/ui/BrDesktop";
 import { about as aContent } from "@/content/about";
 import { useT } from "@/i18n";
 
@@ -10,13 +11,13 @@ export function AboutView() {
   return (
     <>
       <section className="relative isolate flex h-[620px] items-end overflow-hidden md:h-auto md:aspect-[1440/730]">
-        <Image src={a.hero.image} alt={t("Model resting on her arm beside the RUBA charging cradle")} fill priority sizes="100vw" className="-z-10 object-cover object-[60%_center]" />
+        <Image src={a.hero.image} alt={t("Model resting on her arm beside the RUBA charging cradle")} fill priority sizes="100vw" className="-z-10 object-cover object-[36%_center] md:object-[60%_center]" />
         <div aria-hidden className="absolute inset-0 -z-10 bg-gradient-to-t from-espresso/55 via-transparent to-transparent" />
         <div className="mx-auto w-full max-w-[1440px] px-6 pb-16 text-cream md:px-10 md:pb-12 lg:px-[125px] lg:pb-[110px]">
           <h1 className="font-display text-[48px] font-semibold leading-none md:text-[48px] lg:text-[64px]">{a.hero.title}</h1>
           <p className="mt-6 text-[19px] leading-[1.4] md:mt-4 md:text-[20px] lg:mt-6 lg:text-[24px]">
             {a.hero.text[0]}
-            <br />
+            <BrDesktop />
             {a.hero.text[1]}
           </p>
           <a href={a.hero.cta.href} className="mt-6 inline-block text-[16px] font-semibold tracking-wide underline-offset-8 hover:underline md:text-[20px]">
@@ -68,9 +69,9 @@ export function AboutView() {
 
       <section id="science" aria-labelledby="science-title" className="scroll-mt-28 pb-(--space-major)">
         <div className="relative">
-          <Image src={a.science.image} alt={t("RUBA modules, patches, cradle and packaging laid out on a brown surface")} width={1440} height={561} sizes="100vw" className="h-[420px] w-full object-cover object-right md:h-auto" />
+          <Image src={a.science.image} alt={t("RUBA modules, patches, cradle and packaging laid out on a brown surface")} width={1440} height={561} sizes="100vw" className="h-[300px] w-full object-cover object-right sm:h-[420px] md:h-auto" />
         </div>
-        <div className="container-site -mt-[80px] relative md:-mt-[200px]">
+        <div className="container-site relative mt-10 md:-mt-[200px]">
           <h2 id="science-title" className="font-display text-[34px] font-semibold text-heading md:text-[52px] md:text-cream">
             {a.science.title}
           </h2>
@@ -81,15 +82,15 @@ export function AboutView() {
               </span>
             ))}
           </p>
-          <ol className="mt-24 grid grid-cols-2 gap-y-10 border-t border-[#d6c4b8] pt-10 text-center md:mt-[140px] md:grid-cols-4">
+          <ol className="mt-14 grid grid-cols-2 gap-x-4 gap-y-10 border-t border-[#d6c4b8] pt-10 text-center md:mt-[140px] md:grid-cols-4 md:gap-x-0">
             {a.science.timeline.map((s, i) => (
               <li key={s.title} className="relative">
-                <span aria-hidden className="absolute -top-[46px] left-1/2 size-3 -translate-x-1/2 rounded-full bg-rose ring-4 ring-ivory" />
+                <span aria-hidden className="mx-auto mb-4 block size-3 rounded-full bg-rose ring-4 ring-ivory md:absolute md:-top-[46px] md:left-1/2 md:mb-0 md:-translate-x-1/2" />
                 <span className="sr-only">{`${t("Step")} ${i + 1}: `}</span>
                 <h3 className="text-[19px] font-semibold text-heading md:text-[21.5px]">{s.title}</h3>
                 <p className="mt-2 text-[15px] leading-[1.4] text-text-2 md:text-[17px]">
                   {s.text[0]}
-                  <br />
+                  <BrDesktop />
                   {s.text[1]}
                 </p>
               </li>

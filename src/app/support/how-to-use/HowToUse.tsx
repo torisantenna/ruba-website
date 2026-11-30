@@ -128,7 +128,7 @@ export function HowToUse() {
       {/* Pill tab bar — Figma 3872:49586. Fixed order and position; only the active styling moves.
           Mobile: three equal columns so every pill is always visible (no horizontal scrolling). */}
       <div className="container-site mt-10 md:mt-[64px]">
-        <div role="tablist" aria-label={tr("How to use RUBA")} className="mx-auto grid max-w-[420px] grid-cols-3 gap-2 md:flex md:w-max md:max-w-none md:justify-center md:gap-[32px]">
+        <div role="tablist" aria-label={tr("How to use RUBA")} className="mx-auto grid max-w-[420px] grid-cols-3 gap-2 md:flex md:w-max md:max-w-none md:justify-center md:gap-4 lg:gap-[32px]">
           {hL.tabs.map((t) => {
             const active = tab === t.key;
             return (
@@ -145,7 +145,7 @@ export function HowToUse() {
                 tabIndex={active ? 0 : -1}
                 onClick={() => select(t.key)}
                 onKeyDown={onKeyDown}
-                className={`min-h-[48px] touch-manipulation rounded-full border px-2 text-[13px] font-medium leading-[1.2] md:h-[51px] md:min-h-0 md:shrink-0 md:whitespace-nowrap transition-[background-color,color,border-color,filter] duration-300 md:px-[50px] md:text-[16px] md:leading-normal ${
+                className={`min-h-[48px] touch-manipulation rounded-full border px-2 text-[13px] font-medium leading-[1.2] md:h-[51px] md:min-h-0 md:shrink-0 md:whitespace-nowrap transition-[background-color,color,border-color,filter] duration-300 md:px-[28px] lg:px-[50px] md:text-[16px] md:leading-normal ${
                   active
                     ? "border-transparent bg-[linear-gradient(165.76deg,#c2a792_0%,#855435_100%)] text-white"
                     : "border-[#a88c77] bg-transparent text-[#a88c77] hover:bg-[#a88c77]/[0.08] hover:text-[#855435]"
@@ -166,7 +166,7 @@ export function HowToUse() {
           </div>
           <ol className="mt-14 space-y-12 md:mt-[90px] md:space-y-[62px]">
             {hL.apply.steps.map((s) => (
-              <li key={s.n} className="grid items-center gap-6 rounded-[24px] bg-cream p-6 md:grid-cols-[1fr_556px] md:gap-10 md:p-[40px] md:pl-[76px]">
+              <li key={s.n} className="grid items-center gap-6 rounded-[24px] bg-cream p-6 lg:grid-cols-[1fr_556px] lg:gap-10 md:p-[40px] md:pl-[76px]">
                 <div>
                   <p className="text-[16px] font-medium text-point md:text-[20px]">{s.n}</p>
                   <h3 className="font-display mt-2 text-[26px] font-semibold text-heading md:text-[32px]">{s.title}</h3>
@@ -184,8 +184,8 @@ export function HowToUse() {
         </div>
 
         <div id="panel-care" role="tabpanel" aria-labelledby="tab-care" tabIndex={0} hidden={shown !== "care"} className={panelClass("care")}>
-          <div className="grid items-center gap-8 md:grid-cols-[292px_1fr_292px]">
-            <Image src={hL.care.side[0]} alt={tr("RUBA storage case open with a cloth")} width={292} height={310} className="hidden h-auto w-full rounded-[16px] md:block" />
+          <div className="grid items-center gap-8 lg:grid-cols-[292px_1fr_292px]">
+            <Image src={hL.care.side[0]} alt={tr("RUBA storage case open with a cloth")} width={292} height={310} className="hidden h-auto w-full rounded-[16px] lg:block" />
             <div className="text-center">
               <h2 className="font-display text-[32px] font-semibold leading-[1.2] text-heading md:text-[52px]">
                 {hL.care.title[0]}
@@ -194,7 +194,7 @@ export function HowToUse() {
               </h2>
               <p className="mx-auto mt-6 max-w-[480px] text-[17px] leading-[1.5] text-text-2 md:text-[20px]">{hL.care.text}</p>
             </div>
-            <Image src={hL.care.side[1]} alt={tr("Wiping a RUBA module with a cloth")} width={292} height={310} className="hidden h-auto w-full rounded-[16px] md:mt-[86px] md:block" />
+            <Image src={hL.care.side[1]} alt={tr("Wiping a RUBA module with a cloth")} width={292} height={310} className="hidden h-auto w-full rounded-[16px] lg:mt-[86px] lg:block" />
           </div>
           <ul className="mt-16 grid gap-x-[80px] gap-y-14 md:mt-[80px] md:grid-cols-2">
             {hL.care.items.map((c) => (
@@ -222,7 +222,7 @@ export function HowToUse() {
           </div>
           <ol className="mt-16 space-y-8 md:mt-[110px] md:space-y-[107px]">
             {hL.start.steps.map((s) => (
-              <li key={s.title} className="grid items-center gap-6 md:grid-cols-[556px_1fr] md:gap-[56px]">
+              <li key={s.title} className="grid items-center gap-6 lg:grid-cols-[556px_1fr] lg:gap-[56px]">
                 <Image src={s.image} alt="" width={556} height={240} className="h-auto w-full rounded-[16px]" />
                 <div>
                   <h3 className="font-display text-[24px] font-semibold text-heading md:text-[32px]">{s.title}</h3>

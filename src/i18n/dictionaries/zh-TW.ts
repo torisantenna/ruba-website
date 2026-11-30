@@ -190,6 +190,7 @@ export const zhTW: Record<string, string> = {
   "Discover the technology behind RUBA, one layer at a time": "一層一層，認識 RUBA 背後的技術",
   "CLICK TO EXPLORE": "點擊探索",
   "SCROLL TO EXPLORE · CLICK TO SWITCH": "滾動探索 · 點擊切換",
+  "SCROLL TO EXPLORE · TAP TO SWITCH": "滾動探索 · 輕觸切換",
   "Reset": "重設",
   "DEVICE": "主機",
   "PATCH": "貼片",

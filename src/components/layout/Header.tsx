@@ -37,6 +37,7 @@ export function Header() {
   const [openMenu, setOpenMenu] = useState<string | null>(null);
   const [hovered, setHovered] = useState<string | null>(null); // desktop menu item under the mouse / focus
   const [mobileOpen, setMobileOpen] = useState(false);
+  const [accordion, setAccordion] = useState<string | null>(null); // mobile menu: open submenu
   const [searchOpen, setSearchOpen] = useState(false);
   const [marketOpen, setMarketOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
@@ -48,6 +49,16 @@ export function Header() {
     setSearchOpen(false);
     setHovered(null);
   }, [pathname]);
+
+  // Opening the mobile menu expands the section you are in; closing it resets the accordion.
+  useEffect(() => {
+    setAccordion(mobileOpen ? (mainNav.find((n) => n.children && isActive(pathname, n))?.label ?? null) : null);
+    if (mobileOpen) {
+      setSearchOpen(false);
+      setMarketOpen(false);
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [mobileOpen]);
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 24);
@@ -134,7 +145,7 @@ export function Header() {
         }`}
         onMouseLeave={scheduleClose}
       >
-        <nav aria-label={t("Main")} className="relative flex h-[56px] items-center px-4 min-[360px]:px-5 md:h-[62px] md:px-[30px]">
+        <nav aria-label={t("Main")} className="relative flex h-[56px] items-center px-3 min-[360px]:px-5 md:h-[62px] md:px-[30px]">
           <Link href="/" aria-label={t("RUBA home")} className="flex h-[39px] w-[90px] shrink-0 items-center text-nav min-[360px]:w-[105px]">
             <LogoRuba className="h-[22px] w-auto md:h-[26.2px]" />
           </Link>
@@ -190,7 +201,7 @@ export function Header() {
             />
           </ul>
 
-          <div className="ml-auto flex items-center gap-[10px] text-nav min-[360px]:gap-[18px] md:gap-[30px]">
+          <div className="ml-auto flex items-center gap-0 text-nav min-[360px]:gap-[2px] min-[400px]:gap-[8px] md:gap-[30px] xl:gap-[30px]">
             <button
               type="button"
               aria-label={t("Search products")}
@@ -198,19 +209,20 @@ export function Header() {
               onClick={() => {
                 setSearchOpen((v) => !v);
                 setOpenMenu(null);
+                setMobileOpen(false);
               }}
-              className="grid size-9 place-items-center rounded-full transition-opacity hover:opacity-70"
+              className="grid size-11 place-items-center rounded-full transition-opacity hover:opacity-70 md:size-9"
             >
               <SearchIcon />
             </button>
             <Link
               href="/cart"
               aria-label={`${t("Cart")}${hydrated && count ? ` (${count})` : ""}`}
-              className="relative grid size-9 place-items-center rounded-full transition-opacity hover:opacity-70"
+              className="relative grid size-11 place-items-center rounded-full transition-opacity hover:opacity-70 md:size-9"
             >
               <BagIcon />
               {hydrated && count > 0 && (
-                <span className="absolute -right-0.5 top-0 grid min-w-[17px] place-items-center rounded-full bg-heading px-1 text-[10px] font-semibold leading-[17px] text-cream">
+                <span className="absolute right-0.5 top-1 grid min-w-[17px] md:-right-0.5 md:top-0 place-items-center rounded-full bg-heading px-1 text-[10px] font-semibold leading-[17px] text-cream">
                   {count}
                 </span>
               )}
@@ -218,10 +230,10 @@ export function Header() {
             <Link
               href={signedIn ? "/account#membership" : "/account"}
               aria-label={signedIn ? `${t("RUBA Passport")} · ${profile?.name ?? ""}` : t("Sign in to RUBA Passport")}
-              className="relative grid size-9 place-items-center rounded-full transition-opacity hover:opacity-70"
+              className="relative grid size-11 place-items-center rounded-full transition-opacity hover:opacity-70 md:size-9"
             >
               <UserIcon />
-              {hydrated && signedIn && <span aria-hidden className="absolute right-1 top-1 size-2 rounded-full bg-[#8c6047] ring-2 ring-[rgb(249_246_242)]" />}
+              {hydrated && signedIn && <span aria-hidden className="absolute right-2 top-2 size-2 md:right-1 md:top-1 rounded-full bg-[#8c6047] ring-2 ring-[rgb(249_246_242)]" />}
             </Link>
             <MarketSwitcher
               value={market.code}
@@ -234,7 +246,7 @@ export function Header() {
             />
             <button
               type="button"
-              className="grid size-9 place-items-center xl:hidden"
+              className="grid size-11 place-items-center md:size-9 xl:hidden"
               aria-label={mobileOpen ? t("Close menu") : t("Open menu")}
               aria-expanded={mobileOpen}
               aria-controls="mobile-menu"
@@ -269,13 +281,84 @@ export function Header() {
         {searchOpen && <SearchPanel onClose={() => setSearchOpen(false)} />}
       </div>
 
-      {/* Mobile menu */}
+      {/* Mobile / tablet menu (<1280px): full-width sheet under the pill, scrolls inside itself so it never
+          leaves the screen; submenus are accordions; every row is a ≥48px touch target. */}
       <div
         id="mobile-menu"
         hidden={!mobileOpen}
-        className="mx-auto mt-2 max-h-[calc(100dvh-90px)] w-full max-w-[1220px] overflow-y-auto rounded-[24px] bg-cream p-6 shadow-nav xl:hidden"
+        className="mx-auto mt-2 max-h-[calc(100dvh-84px)] w-full max-w-[1220px] overflow-y-auto overscroll-contain rounded-[24px] bg-cream px-5 pb-6 pt-4 shadow-nav md:max-h-[calc(100dvh-100px)] md:px-8 xl:hidden"
       >
-        <div className="mb-6 sm:hidden">
+        <ul className="divide-y divide-[#eadbd0]">
+          {mainNav.map((item) => {
+            const expanded = accordion === item.label;
+            const active = isActive(pathname, item);
+            return (
+              <li key={item.label}>
+                <div className="flex items-center">
+                  <Link
+                    href={item.href}
+                    onClick={() => setMobileOpen(false)}
+                    aria-current={active ? "page" : undefined}
+                    className={`font-nav flex min-h-[56px] flex-1 items-center text-[20px] font-semibold text-nav ${active ? "underline decoration-indicator decoration-2 underline-offset-[10px]" : ""}`}
+                  >
+                    {t(item.label)}
+                  </Link>
+                  {item.children && (
+                    <button
+                      type="button"
+                      aria-expanded={expanded}
+                      aria-controls={`m-sub-${item.href.replace(/\W/g, "")}`}
+                      aria-label={`${t(item.label)} — ${expanded ? t("Close menu") : t("Open menu")}`}
+                      onClick={() => setAccordion(expanded ? null : item.label)}
+                      className="-mr-2 grid size-12 shrink-0 place-items-center rounded-full text-nav"
+                    >
+                      <ChevronDown className={`size-5 transition-transform duration-300 ${expanded ? "rotate-180" : ""}`} />
+                    </button>
+                  )}
+                </div>
+                {item.children && (
+                  <div
+                    id={`m-sub-${item.href.replace(/\W/g, "")}`}
+                    className={`grid transition-[grid-template-rows] duration-300 ease-[var(--ease-premium)] motion-reduce:transition-none ${
+                      expanded ? "grid-rows-[1fr]" : "grid-rows-[0fr]"
+                    }`}
+                  >
+                    <ul className="overflow-hidden" inert={!expanded}>
+                      {item.children.map((c) => (
+                        <li key={c.href + c.label}>
+                          <Link
+                            href={c.href}
+                            onClick={() => setMobileOpen(false)}
+                            className="font-nav flex min-h-[44px] items-center pl-4 text-[16px] text-muted transition-colors hover:text-nav"
+                          >
+                            {t(c.label)}
+                          </Link>
+                        </li>
+                      ))}
+                      <li aria-hidden className="h-3" />
+                    </ul>
+                  </div>
+                )}
+              </li>
+            );
+          })}
+        </ul>
+
+        <div className="mt-4 grid grid-cols-2 gap-2 border-t border-[#eadbd0] pt-5">
+          <Link href={signedIn ? "/account#membership" : "/account"} onClick={() => setMobileOpen(false)} className="flex min-h-[48px] items-center justify-center gap-2 rounded-full border border-[#d6c4b8] px-3 text-[14px] font-medium text-nav">
+            <UserIcon className="size-5 shrink-0" />
+            <span className="truncate">{signedIn ? t("RUBA Passport") : t("Sign in")}</span>
+          </Link>
+          <Link href="/cart" onClick={() => setMobileOpen(false)} className="flex min-h-[48px] items-center justify-center gap-2 rounded-full border border-[#d6c4b8] px-3 text-[14px] font-medium text-nav">
+            <BagIcon className="size-5 shrink-0" />
+            <span className="truncate">
+              {t("Cart")}
+              {hydrated && count ? ` (${count})` : ""}
+            </span>
+          </Link>
+        </div>
+
+        <div className="mt-6">
           <p className="text-[13px] text-muted">{t("Country / Language / Currency")}</p>
           <div className="mt-2 grid grid-cols-3 gap-2" role="group" aria-label="Shipping country">
             {marketOrder.map((code) => (
@@ -283,8 +366,9 @@ export function Header() {
                 key={code}
                 type="button"
                 aria-pressed={market.code === code}
+                disabled={!markets[code].enabled}
                 onClick={() => changeMarket(code)}
-                className={`rounded-[12px] border px-2 py-2 text-center text-[13px] leading-tight ${
+                className={`min-h-[52px] rounded-[12px] border px-1 py-2 text-center text-[13px] leading-tight disabled:cursor-not-allowed disabled:opacity-50 ${
                   market.code === code ? "border-heading bg-heading text-cream" : "border-[#d6c4b8] text-nav"
                 }`}
               >
@@ -294,26 +378,6 @@ export function Header() {
             ))}
           </div>
         </div>
-        <ul className="space-y-5">
-          {mainNav.map((item) => (
-            <li key={item.label}>
-              <Link href={item.href} className="font-nav text-[20px] font-semibold text-nav">
-                {t(item.label)}
-              </Link>
-              {item.children && (
-                <ul className="mt-2 grid grid-cols-2 gap-x-4 gap-y-1">
-                  {item.children.map((c) => (
-                    <li key={c.href + c.label}>
-                      <Link href={c.href} className="font-nav block py-1.5 text-[15px] text-muted">
-                        {t(c.label)}
-                      </Link>
-                    </li>
-                  ))}
-                </ul>
-              )}
-            </li>
-          ))}
-        </ul>
       </div>
     </header>
   );

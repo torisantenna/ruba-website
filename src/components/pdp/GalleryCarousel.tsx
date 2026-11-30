@@ -153,7 +153,7 @@ export function GalleryCarousel({ onExplore, paused }: { onExplore: () => void; 
           type="button"
           onClick={c.togglePlay}
           aria-label={c.playing ? t("Pause slideshow") : t("Play slideshow")}
-          className="absolute left-3 top-3 z-10 grid size-8 place-items-center rounded-full bg-white/70 text-heading backdrop-blur-sm transition-colors hover:bg-white focus-visible:outline-2 focus-visible:outline-heading"
+          className="absolute left-3 top-3 z-10 grid size-8 place-items-center rounded-full after:absolute after:-inset-1.5 after:content-[''] lg:after:hidden rounded-full bg-white/70 text-heading backdrop-blur-sm transition-colors hover:bg-white focus-visible:outline-2 focus-visible:outline-heading"
         >
           {c.playing ? (
             <svg viewBox="0 0 12 12" className="size-3" aria-hidden><path d="M3 2h2v8H3zM7 2h2v8H7z" fill="currentColor" /></svg>

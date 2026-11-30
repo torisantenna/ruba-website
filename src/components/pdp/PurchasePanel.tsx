@@ -53,13 +53,13 @@ export function PurchasePanel({ product }: { product: Product }) {
         <span id="qty-label" className="text-[18px] font-semibold text-[#493329] md:text-[20px]">
           {t("Kit quantity")}
         </span>
-        <div role="group" aria-labelledby="qty-label" className="flex h-[38px] w-[120px] items-center overflow-hidden rounded-[6px] bg-[#fffdf9] text-[#493329]">
+        <div role="group" aria-labelledby="qty-label" className="flex h-11 w-[140px] items-center overflow-hidden lg:h-[38px] lg:w-[120px] rounded-[6px] bg-[#fffdf9] text-[#493329]">
           <button
             type="button"
             aria-label={t("Decrease quantity")}
             disabled={qty <= 1}
             onClick={() => setQty((q) => Math.max(1, q - 1))}
-            className="h-full w-[38px] text-[17px] font-medium disabled:opacity-40"
+            className="h-full w-11 text-[17px] font-medium disabled:opacity-40 lg:w-[38px]"
           >
             −
           </button>
