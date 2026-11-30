@@ -6,6 +6,7 @@ import { technology as t } from "@/content/technology";
 import { StructureExplorer } from "@/components/technology/StructureExplorer";
 import { MicrocurrentActivation } from "@/components/technology/MicrocurrentActivation";
 import { SkinVideo } from "@/components/technology/SkinVideo";
+import { SectionNav } from "@/components/technology/SectionNav";
 import { MICROCURRENT_ICONS } from "@/components/technology/MicrocurrentIcons";
 import { Accordion, AnswerPending } from "@/components/ui/Accordion";
 
@@ -33,13 +34,7 @@ export function TechnologyPage() {
           are shot on white). flow-root keeps the nav margin inside; the band reaches 74px past the
           explorer (as in Figma) via a negative margin, so no section moves. */}
       <div className="flow-root bg-white pb-[74px] -mb-[74px]">
-        <nav aria-label="On this page" className="container-site mt-10 flex flex-wrap justify-center gap-x-10 gap-y-2 text-[16px] text-point">
-          {t.anchors.map((a) => (
-            <a key={a.href} href={a.href} className="hover:text-heading">
-              {a.label}
-            </a>
-          ))}
-        </nav>
+        <SectionNav anchors={t.anchors} />
 
         {/* Product structure explorer */}
         <section id="structure" aria-labelledby="structure-title" className="container-site scroll-mt-28 pt-16 text-center md:pt-[60px]">
