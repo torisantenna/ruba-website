@@ -1,6 +1,6 @@
 "use client";
 
-import Image from "next/image";
+import Image from "@/components/ui/ResponsiveImage";
 import { useEffect, useRef, useState } from "react";
 import { technology as t } from "@/content/technology";
 import { useSeamlessLoop } from "./useSeamlessLoop";
@@ -24,6 +24,12 @@ export function MicrocurrentActivation() {
   const [videoFailed, setVideoFailed] = useState(false);
   const videoRef = useRef<HTMLVideoElement>(null);
   const useVideo = Boolean(M.video.src) && !videoFailed;
+
+  // a load error can fire before hydration attaches onError — check the element once mounted
+  useEffect(() => {
+    const v = videoRef.current;
+    if (v && (v.error || v.networkState === HTMLMediaElement.NETWORK_NO_SOURCE)) setVideoFailed(true);
+  }, []);
 
   useSeamlessLoop(videoRef, M.video.loopFrom, useVideo && active);
 
