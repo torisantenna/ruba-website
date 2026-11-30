@@ -122,7 +122,7 @@ export function Editorial({ onExplore }: { onExplore: (k?: OutcomeKey) => void }
           </figcaption>
         </figure>
         <div className="mt-[29px] grid grid-cols-1 overflow-hidden rounded-[8px] sm:grid-cols-[249px_1fr]">
-          <Image src={e.technology.artist.image} alt={t("Semi, makeup artist, wearing RUBA")} width={249} height={425} className="h-full w-full object-cover" />
+          <Image src={e.technology.artist.image} alt={t("Semi, makeup artist, wearing RUBA")} width={249} height={425} sizes="(min-width: 640px) 249px, 100vw" className="h-full w-full object-cover" />
           <div className="bg-[#7d6052] p-8 text-left text-cream sm:px-[39px] sm:pt-[46px]">
             <span className="inline-block rounded-full border border-cream/70 px-5 py-2 text-[15px]">{e.technology.artist.pill}</span>
             <p className="mt-4 text-[20px] font-semibold leading-[1.3] md:text-[22px]">{e.technology.artist.quote}</p>
@@ -274,7 +274,7 @@ export function Editorial({ onExplore }: { onExplore: (k?: OutcomeKey) => void }
           ))}
         </div>
         <div className="mx-[27px] mt-[70px] grid grid-cols-[244px_1fr] items-center overflow-hidden rounded-[16px] bg-[linear-gradient(132deg,#d6bbad_0%,#f2dfd4_34%,#fef4eb_80%)] text-left max-sm:grid-cols-1">
-          <Image src={e.device.band.image} alt={t("Ultra-light RUBA modules floating beside a feather")} width={245} height={247} className="h-auto w-full" />
+          <Image src={e.device.band.image} alt={t("Ultra-light RUBA modules floating beside a feather")} width={245} height={247} sizes="(min-width: 640px) 244px, 100vw" className="h-auto w-full" />
           <div className="p-6">
             <p className="text-[24px] font-semibold leading-[1.3] text-text md:text-[27px]">
               {e.device.band.lead[0]}
@@ -379,7 +379,7 @@ export function Editorial({ onExplore }: { onExplore: (k?: OutcomeKey) => void }
         </H2>
         <p className="mx-auto mt-[36px] max-w-[451px] text-[17px] leading-[1.4] text-text-2 md:text-[19px]">{e.safety.lead}</p>
         <div className="mt-[26px] grid grid-cols-[293px_1fr] items-center gap-[40px] max-sm:grid-cols-1">
-          <Image src={e.safety.certificate} alt={t("Registration certificate issued by the Korean National Radio Research Agency")} width={341} height={481} className="h-auto w-full" />
+          <Image src={e.safety.certificate} alt={t("Registration certificate issued by the Korean National Radio Research Agency")} width={341} height={481} sizes="(min-width: 640px) 293px, 100vw" className="h-auto w-full" />
           <div>
             <Image src={e.safety.flag} alt="" width={138} height={137} className="mx-auto" />
             <p className="mt-[14px] text-[21px] font-bold tracking-wider text-text">{e.safety.country}</p>

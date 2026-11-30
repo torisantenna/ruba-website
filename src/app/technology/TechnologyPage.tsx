@@ -135,7 +135,7 @@ export function TechnologyPage() {
               {t.cta.button.label}
             </Link>
           </div>
-          <Image src={t.cta.image} alt={tr("RUBA device mounted on its patch")} width={420} height={317} className="h-auto w-full mix-blend-multiply" />
+          <Image src={t.cta.image} alt={tr("RUBA device mounted on its patch")} width={420} height={317} sizes="(min-width: 768px) 420px, 100vw" className="h-auto w-full mix-blend-multiply" />
         </div>
       </section>
     </>
