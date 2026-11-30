@@ -6,6 +6,7 @@ import { ChevronLeft, ChevronRight, SearchIcon, CloseIcon } from "@/components/i
 import { PAGE_SIZE, articles, newsCopy, sortArticles, type Article, type NewsCategory } from "@/content/news";
 import { formatDate } from "@/content/commerce";
 import { useStore } from "@/lib/store";
+import { asset } from "@/lib/basePath";
 
 /**
  * RUBA News — Figma "News" (3590:39431, page 최종 / 3872:47355, Page 33).
@@ -17,11 +18,11 @@ import { useStore } from "@/lib/store";
  * External articles open in a new tab (noopener noreferrer), so this tab's market, filters
  * and page stay as they were.
  *
- * Hero image: Figma layer 3590:39432 (source 1681 × 936). It could not be exported from this
- * environment (figma.com blocked), so HERO_IMAGE is unset and the banner uses the brand
- * gradient until /public/images/news/hero.png is added — then set HERO_IMAGE.
+ * Hero image: the Figma hero crop (1440 × 584, layer 3590:39432 / 3872:47356), exported in PR #24.
+ * The banner keeps the Figma frame ratio (1440:584) so the image is never cropped further on wide
+ * screens; below ~940px a minimum height keeps room for the title (cover crops the sides only).
  */
-const HERO_IMAGE: string | null = null;
+const HERO_IMAGE: string | null = asset("/images/news/hero.png");
 
 type Cat = "all" | NewsCategory;
 const CATS: Cat[] = ["all", "brand", "insight", "science"];
@@ -116,8 +117,8 @@ export function NewsList() {
   return (
     <div lang={market.contentLocale}>
       {/* Hero — Figma 1440 × 584, title block at x 110 */}
-      <section className="relative isolate flex h-[380px] items-end overflow-hidden bg-[linear-gradient(135deg,#6f5446_0%,#4f3a30_55%,#3a2b23_100%)] md:h-[520px] xl:h-[584px]">
-        {HERO_IMAGE && <Image src={HERO_IMAGE} alt={t.heroAlt} fill priority sizes="100vw" className="-z-10 object-cover" />}
+      <section className="relative isolate flex aspect-[1440/584] min-h-[380px] w-full items-end overflow-hidden bg-[#4f3a30]">
+        {HERO_IMAGE && <Image src={HERO_IMAGE} alt={t.heroAlt} fill priority sizes="100vw" className="-z-10 object-cover object-center" />}
         <div aria-hidden className="absolute inset-0 -z-10 bg-gradient-to-t from-[rgb(40_28_22/0.55)] via-[rgb(40_28_22/0.15)] to-transparent" />
         <div className="container-site pb-12 text-cream md:pb-[86px] xl:pb-[102px]">
           <h1 className="font-display text-[44px] font-semibold leading-[1.1] md:text-[64px] md:leading-[80px]">{t.title}</h1>
