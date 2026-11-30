@@ -381,9 +381,11 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       .filter((l) => l.market === marketCode)
       .map((l) => ({ ...l, product: findProduct(l.market, l.slug) }))
       .filter((l): l is CartLine & { product: Product } => Boolean(l.product));
-    const orders = user ? [...user.orders, ...(ref ? baseOrders : [])] : [];
-    const devices = user ? [...user.devices, ...(ref ? baseDevices : [])] : [];
-    const benefitUses = user ? [...user.benefitUses, ...(ref ? baseBenefitUses : [])] : [];
+    // Demo Mode: every signed-in member gets the shared Figma demo template (devices, orders, benefit
+    // uses) plus only their own additions; nothing a user adds is visible to another account.
+    const orders = user ? [...user.orders, ...baseOrders] : [];
+    const devices = user ? [...user.devices, ...baseDevices] : [];
+    const benefitUses = user ? [...user.benefitUses, ...baseBenefitUses] : [];
     const profile: Profile | null = user
       ? { ...user.profile, reference: ref, ...(ref ? { portrait: tino.portrait, phone: tino.phone, address: tino.address } : {}) }
       : null;
