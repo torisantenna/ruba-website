@@ -181,3 +181,47 @@ select:not([multiple]):not([size]) {
 select:not([multiple]):not([size])::-ms-expand {
   display: none;
 }
+
+/*
+ * ─── Mobile & tablet refinements (≤1023px / ≤767px). Desktop (≥1024px) is untouched. ───
+ * Layout itself is handled per component with Tailwind breakpoints (base = mobile 320–767,
+ * md = tablet 768–1023, lg = desktop 1024–1439, ≥1440 large desktop); these rules cover the
+ * cross-cutting typography and touch behaviour.
+ */
+html {
+  /* no grey flash on tap (iOS Safari / Android Chrome); focus-visible styles remain */
+  -webkit-tap-highlight-color: transparent;
+}
+/* Traditional Chinese: strict CJK line breaking (no 。、」 at line start), never split Latin words mid-way */
+:lang(zh-TW), :lang(zh-Hant) {
+  line-break: strict;
+  word-break: normal;
+}
+@media (width < 64rem) {
+  /* long e-mail addresses, order numbers and URLs wrap instead of pushing the layout sideways */
+  #main, footer {
+    overflow-wrap: break-word;
+  }
+}
+@media (width < 48rem) {
+  /* even headline rags and no single-word last lines on narrow screens */
+  #main :is(h1, h2, h3) {
+    text-wrap: balance;
+  }
+  #main :is(p, li, blockquote, figcaption) {
+    text-wrap: pretty;
+  }
+  /* iOS Safari zooms the page when a focused field is under 16px — keep form text at 16px on phones */
+  input:not([type="checkbox"], [type="radio"], [type="range"]),
+  select,
+  textarea {
+    font-size: 16px;
+  }
+  /* pill buttons: never wider than the screen; long labels wrap instead of overflowing */
+  .pill {
+    max-width: 100%;
+    white-space: normal;
+    text-align: center;
+    min-height: 44px;
+  }
+}

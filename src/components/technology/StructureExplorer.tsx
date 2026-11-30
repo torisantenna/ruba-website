@@ -379,7 +379,8 @@ export function StructureExplorer() {
           <span className="sr-only">{tr(current.key === "default" ? "RUBA fully assembled view" : `RUBA ${current.key} view`)}</span>
         </div>
         <figcaption style={{ fontFamily: INTER }} className="mt-[14px] text-[14px] tracking-wide text-[#b0a497] md:text-[16px] md:tracking-normal">
-          {SL.hint}
+          <span className="[@media(hover:none)]:hidden">{SL.hint}</span>
+          <span className="hidden [@media(hover:none)]:inline">{SL.hintTouch}</span>
         </figcaption>
       </figure>
 

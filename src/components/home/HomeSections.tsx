@@ -1,6 +1,7 @@
 "use client";
 
 import Image from "@/components/ui/ResponsiveImage";
+import { BrDesktop } from "@/components/ui/BrDesktop";
 import Link from "next/link";
 import { useState, type CSSProperties } from "react";
 import { home } from "@/content/home";
@@ -191,10 +192,10 @@ export function EverydayLife() {
 
   return (
     <section aria-labelledby="everyday-title" className="bg-ivory">
-      <div className="container-site grid gap-10 py-(--space-related) lg:grid-cols-[1fr_697px] lg:gap-0">
-        <div className="flex flex-col justify-between lg:pb-[46px]">
-          <div className="flex items-center text-[16px]">
-            <span className="mr-6 text-point">{everyday.eyebrow}</span>
+      <div className="container-site grid grid-cols-[minmax(0,1fr)] gap-10 py-(--space-related) xl:grid-cols-[1fr_697px] xl:gap-0">
+        <div className="flex flex-col justify-between xl:pb-[46px]">
+          <div className="flex items-center text-[15px] [--ew-line:44px] min-[360px]:[--ew-line:64px] sm:text-[16px] sm:[--ew-line:119px]">
+            <span className="mr-4 min-w-0 text-point sm:mr-6">{everyday.eyebrow}</span>
             <div role="group" aria-label={t("Everyday moments slides")} className="contents">
               {everyday.counter.map((n, i) => {
                 const active = i === c.index;
@@ -206,7 +207,7 @@ export function EverydayLife() {
                     onClick={() => c.go(i)}
                     aria-label={`Go to everyday moments slide ${i + 1}`}
                     aria-current={active ? "true" : undefined}
-                    style={{ width: active ? LINE_W : NUM_W, marginLeft: gap } as CSSProperties}
+                    style={{ width: active ? `var(--ew-line, ${LINE_W}px)` : NUM_W, marginLeft: gap } as CSSProperties}
                     className={`relative h-6 ${active ? "min-w-0 shrink" : "shrink-0"} text-point/60 transition-[width,margin] duration-[400ms] ease-in-out hover:text-point motion-reduce:transition-none`}
                   >
                     <span
@@ -275,7 +276,7 @@ export function EverydayLife() {
                           <h3 className="text-[36px] font-semibold leading-normal md:text-[42px]">{card.title}</h3>
                           <p className="mt-2 text-[16px] leading-[1.3]">
                             {card.text[0]}
-                            <br />
+                            <BrDesktop />
                             {card.text[1]}
                           </p>
                         </div>
@@ -345,8 +346,8 @@ export function KitLineup() {
                       className="object-cover opacity-0 transition-opacity duration-[350ms] ease-in-out group-hover:opacity-100"
                     />
                   </div>
-                  <div className="flex items-baseline justify-between gap-2 px-[17px] pb-[19px] pt-[19px] text-ink-soft">
-                    <span className="text-[18px] leading-[1.3] md:text-[24px]">{k.name}</span>
+                  <div className="flex flex-wrap items-baseline justify-between gap-x-2 gap-y-1 px-3 pb-4 pt-4 text-ink-soft min-[400px]:px-[17px] min-[400px]:pb-[19px] min-[400px]:pt-[19px]">
+                    <span className="min-w-0 text-[17px] leading-[1.3] min-[400px]:text-[18px] md:text-[24px]">{k.name}</span>
                     {p && market.code === "us" && (
                       <span className="text-[16px] font-medium leading-[1.3] md:text-[20px]">{formatPrice(p.price, market)}</span>
                     )}
@@ -452,13 +453,13 @@ export function RealStories() {
             {stories.cta.label}
           </Link>
         </div>
-        <ul className="grid gap-8 md:grid-cols-2 lg:gap-[24px]">
+        <ul className="grid grid-cols-[minmax(0,1fr)] gap-8 md:grid-cols-2 lg:gap-[24px]">
           {stories.reviews.map((r, i) => (
             <li key={i} className="flex gap-4 sm:gap-6">
-              <div className="relative aspect-[208/281] w-[44%] shrink-0 overflow-hidden rounded-[16px] bg-sand sm:h-[281px] sm:w-[208px]">
+              <div className="relative aspect-[208/281] w-[44%] shrink-0 overflow-hidden rounded-[16px] bg-sand xl:h-[281px] xl:w-[208px]">
                 <Image src={r.src} alt={t("Customer wearing RUBA patches")} fill sizes="208px" className="object-cover" />
               </div>
-              <figure className="flex min-w-0 flex-1 flex-col sm:w-[153px] sm:flex-none justify-center pt-[13px]">
+              <figure className="flex min-w-0 flex-1 flex-col justify-center pt-[13px] xl:w-[153px] xl:flex-none">
                 <QuoteIcon className="text-button-dark" />
                 <blockquote className="mt-2 text-[17px] sm:text-[20px] font-medium leading-[1.3] text-ink-soft">“{r.quote}”</blockquote>
                 <div className="mt-4 flex gap-[3px]" role="img" aria-label={`${r.rating} out of 5 stars`}>

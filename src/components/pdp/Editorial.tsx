@@ -1,6 +1,7 @@
 "use client";
 
 import Image from "@/components/ui/ResponsiveImage";
+import { BrDesktop } from "@/components/ui/BrDesktop";
 import type { CSSProperties, ReactNode } from "react";
 import { editorial as eContent, outcomes as outcomesContent, study as studyContent, type OutcomeKey } from "@/content/pdp";
 import { useT } from "@/i18n";
@@ -63,7 +64,7 @@ export function Editorial({ onExplore }: { onExplore: (k?: OutcomeKey) => void }
         <Image src={e.intro.image} alt={t("RUBA main module with two patch wings")} width={625} height={370} className="mt-[41px] h-auto w-full" />
         <p className="mt-[22px] text-[21px] font-medium leading-[32px] text-text-2 md:text-[26px]">
           {e.intro.sub[0]}
-          <br />
+          <BrDesktop />
           {e.intro.sub[1]}
         </p>
         <H2 className="mt-4 md:text-[50px]">
@@ -109,7 +110,7 @@ export function Editorial({ onExplore }: { onExplore: (k?: OutcomeKey) => void }
       <Section id="technology" style={bg.technology} className="px-5 pb-[140px] pt-[39px]">
         <p className="text-[19px] leading-[29.5px] text-text-2 md:text-[23px]">
           {e.technology.lead[0]}
-          <br />
+          <BrDesktop />
           {e.technology.lead[1]}
         </p>
         <H2 className="mt-3">{e.technology.title}</H2>
@@ -138,7 +139,7 @@ export function Editorial({ onExplore }: { onExplore: (k?: OutcomeKey) => void }
       <Section style={bg.conditioning} className="px-5 pb-[66px] pt-[33px]">
         <p className="text-[21px] leading-[1.4] text-text-2 md:text-[26px]">
           {e.conditioning.lead[0]}
-          <br />
+          <BrDesktop />
           {e.conditioning.lead[1]}
         </p>
         <H2 className="mt-[42px] md:text-[52px]">
@@ -301,7 +302,7 @@ export function Editorial({ onExplore }: { onExplore: (k?: OutcomeKey) => void }
         </H2>
         <p className="mt-[50px] text-[19px] leading-[1.4] text-text-2 md:text-[23px]">
           {e.why.lead[0]}
-          <br />
+          <BrDesktop />
           <strong className="text-text">{e.why.lead[1]}</strong>
           {e.why.lead[2]}
         </p>
