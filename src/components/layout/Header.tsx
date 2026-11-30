@@ -33,6 +33,7 @@ export function Header() {
     if (!setMarket(c)) toast(market.code === "tw" ? "付款處理中，暫時無法變更國家。" : "Country is locked while your payment is processing.");
   };
   const [openMenu, setOpenMenu] = useState<string | null>(null);
+  const [hovered, setHovered] = useState<string | null>(null); // desktop menu item under the mouse / focus
   const [mobileOpen, setMobileOpen] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
   const [marketOpen, setMarketOpen] = useState(false);
@@ -43,6 +44,7 @@ export function Header() {
     setMobileOpen(false);
     setOpenMenu(null);
     setSearchOpen(false);
+    setHovered(null);
   }, [pathname]);
 
   useEffect(() => {
@@ -84,7 +86,6 @@ export function Header() {
   const submenu = mainNav.find((n) => n.label === openMenu)?.children;
 
   /* ---------- shared sliding indicator ---------- */
-  const [hovered, setHovered] = useState<string | null>(null);
   const menuRef = useRef<HTMLUListElement>(null);
   const itemRefs = useRef<Record<string, HTMLLIElement | null>>({});
   const [bar, setBar] = useState<{ x: number | null; last: number; animate: boolean }>({ x: null, last: 0, animate: false });
@@ -150,9 +151,10 @@ export function Header() {
                     itemRefs.current[item.label] = el;
                   }}
                   className="relative"
-                  onMouseEnter={() => {
-                    setHovered(item.label);
-                    open(item.children ? item.label : null);
+                  onMouseEnter={() => open(item.children ? item.label : null)}
+                  onPointerEnter={(e) => {
+                    // the bar follows a real mouse only — a tap on a touch screen must not leave it stuck
+                    if (e.pointerType === "mouse") setHovered(item.label);
                   }}
                   onFocus={() => {
                     setHovered(item.label);
