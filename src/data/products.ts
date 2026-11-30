@@ -24,6 +24,12 @@ export type Product = {
   price: number;
   image: string;
   imageAlt: string;
+  /**
+   * Kit composition shown on card hover (Shop). Figma "Kit contents" frames:
+   *   US 3872:45458   SG 3872:45579   TW 3872:45700
+   * Omit when no composition image exists — the card then keeps its default image.
+   */
+  hoverImage?: string;
   /** Rating as shown in Figma — placeholder until real reviews are connected. */
   rating: { score: number; count: number; isPlaceholder: true };
   /** Short line used on the product page summary. */
@@ -46,6 +52,7 @@ export const products: Product[] = [
     price: 499,
     image: asset("/images/shop/us-custom.png"),
     imageAlt: "Custom Kit — model applying RUBA patches with a RUBA patch sachet",
+    hoverImage: asset("/images/shop/hover/us-custom.png"),
     rating: placeholderRating,
     summary: "Start your routine with the RUBA device and 20 patches.",
     flags: [
@@ -63,6 +70,7 @@ export const products: Product[] = [
     price: 639,
     image: asset("/images/shop/us-routine.png"),
     imageAlt: "Routine Kit — model wearing RUBA with three patch sachets",
+    hoverImage: asset("/images/shop/hover/us-routine.png"),
     rating: placeholderRating,
   },
   {
@@ -76,6 +84,7 @@ export const products: Product[] = [
     price: 599,
     image: asset("/images/shop/us-gift.png"),
     imageAlt: "Gift Kit — RUBA shopping bag and gift box with ribbon",
+    hoverImage: asset("/images/shop/hover/us-gift.png"),
     rating: placeholderRating,
   },
   {
@@ -89,6 +98,7 @@ export const products: Product[] = [
     price: 599,
     image: asset("/images/shop/us-starter.png"),
     imageAlt: "Starter Kit — model wearing RUBA patches on both cheeks",
+    hoverImage: asset("/images/shop/hover/us-starter.png"),
     rating: placeholderRating,
   },
   {
@@ -101,6 +111,7 @@ export const products: Product[] = [
     price: 229,
     image: asset("/images/shop/us-refill.png"),
     imageAlt: "Refill Kit — RUBA patch sachets on a tray",
+    hoverImage: asset("/images/shop/hover/us-refill.png"),
     rating: placeholderRating,
     flags: [
       "Brief lists the Refill Kit as 50 patches; US Figma shows 60.",
@@ -120,6 +131,7 @@ export const products: Product[] = [
     price: 749,
     image: asset("/images/shop/sg-travel.png"),
     imageAlt: "Travel Kit — RUBA pouch and patches on an airplane tray table",
+    hoverImage: asset("/images/shop/hover/sg-travel.png"),
     rating: placeholderRating,
     flags: ["Brief lists the Travel Kit with 5 patches; SG Figma shows 15 (10 + 5 bonus)."],
   },
@@ -134,6 +146,7 @@ export const products: Product[] = [
     price: 819,
     image: asset("/images/shop/sg-premium.png"),
     imageAlt: "Premium Kit — model wearing a RUBA patch",
+    hoverImage: asset("/images/shop/hover/sg-premium.png"),
     rating: placeholderRating,
   },
   {
@@ -147,6 +160,7 @@ export const products: Product[] = [
     price: 729,
     image: asset("/images/shop/us-starter.png"),
     imageAlt: "Starter Kit — model wearing RUBA patches on both cheeks",
+    hoverImage: asset("/images/shop/hover/us-starter.png"),
     rating: placeholderRating,
   },
   {
@@ -160,6 +174,7 @@ export const products: Product[] = [
     price: 769,
     image: asset("/images/shop/us-gift.png"),
     imageAlt: "Gift Kit — RUBA shopping bag and gift box with ribbon",
+    hoverImage: asset("/images/shop/hover/us-gift.png"),
     rating: placeholderRating,
   },
   {
@@ -172,6 +187,7 @@ export const products: Product[] = [
     price: 149,
     image: asset("/images/shop/us-refill.png"),
     imageAlt: "Refill Kit — RUBA patch sachets on a tray",
+    hoverImage: asset("/images/shop/hover/us-refill.png"),
     rating: placeholderRating,
   },
 
@@ -187,6 +203,7 @@ export const products: Product[] = [
     price: 17900,
     image: asset("/images/shop/tw-value.png"),
     imageAlt: "超值組合 — 手持 RUBA 美容儀的模特兒",
+    hoverImage: asset("/images/shop/hover/tw-value.png"),
     rating: placeholderRating,
   },
   {
@@ -200,6 +217,7 @@ export const products: Product[] = [
     price: 19900,
     image: asset("/images/shop/tw-family.png"),
     imageAlt: "家庭共享組合 — 兩位模特兒與 RUBA 美容儀",
+    hoverImage: asset("/images/shop/hover/tw-family.png"),
     rating: placeholderRating,
   },
   {
@@ -213,6 +231,7 @@ export const products: Product[] = [
     price: 36900,
     image: asset("/images/shop/tw-duo.png"),
     imageAlt: "雙人組合 — 兩位配戴 RUBA 的模特兒",
+    hoverImage: asset("/images/shop/hover/tw-duo.png"),
     rating: placeholderRating,
   },
   {
@@ -226,6 +245,7 @@ export const products: Product[] = [
     price: 18500,
     image: asset("/images/shop/tw-starter.png"),
     imageAlt: "入門組合 — 配戴 RUBA 貼片的模特兒",
+    hoverImage: asset("/images/shop/hover/tw-starter.png"),
     rating: placeholderRating,
   },
   {
@@ -239,6 +259,7 @@ export const products: Product[] = [
     price: 19900,
     image: asset("/images/shop/tw-gift.png"),
     imageAlt: "送禮組合 — RUBA 禮盒與購物袋",
+    hoverImage: asset("/images/shop/hover/tw-gift.png"),
     rating: placeholderRating,
   },
 ];
