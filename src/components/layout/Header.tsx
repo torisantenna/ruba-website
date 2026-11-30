@@ -142,10 +142,10 @@ export function Header() {
             <LogoRuba className="h-[22px] w-auto md:h-[26.2px]" />
           </Link>
 
-          {/* Desktop menu — Figma x positions: Shop 339, About 430, Technology 574, Support 713 within the 1160 inner row */}
+          {/* Desktop menu (≥1280px; below that the icon row needs the space, so the tablet/mobile menu is used) — Figma x positions: Shop 339, About 430, Technology 574, Support 713 within the 1160 inner row */}
           <ul
             ref={menuRef}
-            className="absolute left-1/2 hidden -translate-x-1/2 items-center gap-[30px] lg:flex xl:left-[369px] xl:translate-x-0"
+            className="absolute left-[369px] hidden items-center gap-[30px] xl:flex"
             onMouseLeave={() => setHoverIdx(null)}
             onBlur={(e) => {
               if (!e.currentTarget.contains(e.relatedTarget as Node | null)) setHoverIdx(null);
@@ -238,7 +238,7 @@ export function Header() {
             />
             <button
               type="button"
-              className="grid size-9 place-items-center lg:hidden"
+              className="grid size-9 place-items-center xl:hidden"
               aria-label={mobileOpen ? "Close menu" : "Open menu"}
               aria-expanded={mobileOpen}
               aria-controls="mobile-menu"
@@ -251,7 +251,7 @@ export function Header() {
 
         {/* Desktop submenu row — expands the pill (Figma variants 2904:5434 etc.) */}
         <div
-          className={`hidden overflow-hidden transition-[max-height,opacity] duration-300 ease-[var(--ease-premium)] lg:block ${
+          className={`hidden overflow-hidden transition-[max-height,opacity] duration-300 ease-[var(--ease-premium)] xl:block ${
             submenu ? "max-h-20 opacity-100" : "max-h-0 opacity-0"
           }`}
           onMouseEnter={() => open(openMenu)}
@@ -277,7 +277,7 @@ export function Header() {
       <div
         id="mobile-menu"
         hidden={!mobileOpen}
-        className="mx-auto mt-2 max-h-[calc(100dvh-90px)] w-full max-w-[1220px] overflow-y-auto rounded-[24px] bg-cream p-6 shadow-nav lg:hidden"
+        className="mx-auto mt-2 max-h-[calc(100dvh-90px)] w-full max-w-[1220px] overflow-y-auto rounded-[24px] bg-cream p-6 shadow-nav xl:hidden"
       >
         <div className="mb-6 sm:hidden">
           <p className="text-[13px] text-muted">Country / Language / Currency</p>
