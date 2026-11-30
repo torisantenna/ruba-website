@@ -156,62 +156,82 @@ function Membership() {
 
   return (
     <div className="space-y-12">
-      {/* Digital passport card */}
+      {/* Digital passport card — Figma 3872:50522 (card 833.5 × 483, r 32.8, shadow 8 8 4 #dac4b8).
+          The background art (waves, globe, postmark) is card-bg.png (852 × 502, shadow baked in); every
+          element is placed at its Figma coordinate in container-query units of that 852-wide frame,
+          so the card scales as one piece at every width. */}
       <div>
-        <div className="relative mx-auto aspect-[852/502] w-full max-w-[760px] overflow-hidden rounded-[20px] shadow-[0_14px_40px_rgb(87_56_40/0.22)] transition-transform duration-500 ease-[var(--ease-premium)] hover:-translate-y-1">
-          <Image src={asset("/images/passport/card-bg.png")} alt="" fill sizes="(min-width:1024px) 760px, 100vw" className="object-cover" />
-          <div className="absolute inset-0 grid grid-rows-[auto_1fr_auto] px-[5.5%] pb-[4%] pt-[4.5%] text-[#6b4a3a]">
-            <div className="flex items-center gap-[3%]">
-              <span className="font-display text-[clamp(16px,3.4vw,28px)] font-medium tracking-[0.18em]">RUBA</span>
-              <span className="h-[70%] w-px bg-[#b39283]" aria-hidden />
-              <span className="leading-tight">
-                <span className="block text-[clamp(8px,1.5vw,13px)] font-semibold tracking-[0.08em]">{t.card.brand}</span>
-                <span className="block text-[clamp(6px,1vw,9px)] tracking-[0.2em]">{t.card.sub}</span>
-              </span>
-              <span className="ml-auto hidden text-[clamp(6px,0.9vw,9px)] tracking-[0.2em] sm:block">{t.card.journey}</span>
+        <div className="relative mx-auto aspect-[852/502] w-full max-w-[852px] [container-type:inline-size] transition-transform duration-500 ease-[var(--ease-premium)] hover:-translate-y-1">
+          <Image src={asset("/images/passport/card-bg.png")} alt="" fill sizes="(min-width:1024px) 852px, 100vw" className="object-cover" />
+          <div className="absolute inset-0 text-[#3a2b23]">
+            {/* RUBA logo 3872:50573 */}
+            <svg aria-label="RUBA" role="img" viewBox="0 0 122 34" className="absolute left-[7.377cqw] top-[4.650cqw] h-auto w-[14.269cqw]" fill="#897261">
+              <path d="M63.7664 0.0505484C67.8294 0.0718883 71.8966 0.021961 75.9577 0.0650558C78.8306 0.0955325 81.9931 0.970258 84.015 3.1166C86.3877 5.63553 87.0487 9.79028 85.3876 12.8589C84.8238 13.9083 84.2322 14.5873 83.3614 15.4003C84.1542 15.8652 84.6475 16.2215 85.3375 16.8326C88.8775 19.9686 88.9939 26.3863 85.8178 29.8165C81.8662 34.0841 75.4168 32.9647 70.1483 33.1151C70.0895 31.7413 70.0926 30.3655 70.1564 28.992C73.515 28.8772 78.2241 29.5848 81.2529 28.0058C82.3291 27.3836 83.1943 26.3971 83.484 25.1609C84.4141 21.1922 82.3935 19.0359 78.8646 18.0684C77.2023 17.7964 76.1236 17.8506 74.4384 17.856L70.1502 17.874C70.0833 16.4504 70.0988 15.2709 70.1502 13.8449L73.6741 13.8491C75.9936 13.8489 78.7811 13.9341 80.6371 12.2948C82.3619 10.7715 82.4504 7.53364 80.8525 5.8835C78.9011 3.87211 76.0623 4.15914 73.5286 4.13678C71.7586 4.12111 69.91 4.21601 68.1636 4.14124C68.1852 6.24463 68.1215 8.46925 68.1246 10.5977L68.1487 33.0945C66.7203 33.1338 65.2264 33.0969 63.7868 33.1053C63.7355 31.5501 63.767 29.8279 63.7683 28.2602L63.7565 20.8788C63.7435 13.9998 63.6909 6.91487 63.7664 0.0505484Z" />
+              <path d="M0.0436459 0.0486184L6.76016 0.0479678C10.7513 0.0445423 14.8517 -0.196509 18.3424 2.07546C20.5539 3.51483 21.9965 5.71556 22.5581 8.28025C23.1414 10.8951 22.6511 13.6348 21.1972 15.8844C19.4106 18.6654 16.8456 19.6568 13.8038 20.3168C14.9035 21.9759 16.2925 23.8359 17.4526 25.4634C19.2302 27.9574 21.0323 30.6712 22.8907 33.0815C21.6059 33.1762 18.851 33.1359 17.5188 33.0876L5.97028 16.8015L5.99293 16.6814C6.23008 16.6514 6.61354 16.6931 6.87038 16.7014C8.25921 16.7461 9.65646 16.6459 11.0401 16.593C14.7144 16.4522 18.2763 14.8267 18.4444 10.6724C18.6426 5.77676 14.6068 4.14216 10.4211 4.1294C8.5028 4.11206 6.41067 4.19296 4.48181 4.13597C4.46337 5.00133 4.45105 5.87822 4.45575 6.74346C4.50353 15.5234 4.37239 24.3189 4.4711 33.0973C2.98009 33.1436 1.50198 33.0848 0.0159695 33.1169L0.00776935 11.2737L0.00658114 4.45932C0.00575183 3.03643 -0.0221659 1.45722 0.0436459 0.0486184Z" />
+              <path d="M31.2543 0.0401528C32.6856 0.0481127 34.1169 0.0477471 35.5482 0.0390625C35.6485 1.9375 35.5943 4.19356 35.5917 6.11458L35.581 16.1813C35.579 19.5859 35.1095 25.0362 37.6842 27.646C40.9188 30.9247 47.4892 29.9454 48.9758 25.2604C50.0075 22.0092 49.5681 18.5845 49.6645 15.2253C49.7301 10.1622 49.5799 5.09492 49.6798 0.0439808C51.0925 0.075269 52.6077 0.0554778 54.0244 0.0524364C53.9533 1.05817 54.0145 2.84754 54.0164 3.91184L54.0126 15.4095C54.0124 17.0059 54.0059 18.7115 54.0278 20.2914C54.1294 27.583 50.3111 33.6986 42.4196 33.5809C36.7528 33.4963 32.9693 30.2902 31.6853 24.7509C31.1582 22.4771 31.2311 20.5663 31.2345 18.2622L31.2377 13.4261C31.2369 9.00882 31.1771 4.44698 31.2543 0.0401528Z" />
+              <path d="M105.507 0.0590247C106.69 -0.0258393 108.762 -0.0182697 109.925 0.0757807C110.359 1.04865 110.847 2.73001 111.229 3.79421L114.523 13.1621C116.82 19.792 119.319 26.4509 121.568 33.0905C120.069 33.1364 118.373 33.0984 116.86 33.0979C116.517 32.1753 116.237 31.2004 115.909 30.2628L111.915 18.5263L109.62 11.7388C109.235 10.6109 108.594 8.90969 108.302 7.80478C108.14 7.30495 107.969 6.71257 107.724 6.25815C107.471 6.69573 106.708 9.03537 106.508 9.62261L104.398 15.7726C102.444 21.5263 100.291 27.3252 98.3862 33.0787C96.9498 33.1529 95.2231 33.1116 93.7656 33.1031C95.4861 28.4087 97.1633 23.6986 98.7965 18.9732L101.851 10.4151L104.301 3.44496C104.557 2.71153 105.201 0.646185 105.507 0.0590247Z" />
+            </svg>
+            {/* vertical divider 3872:50579 */}
+            <span aria-hidden className="absolute left-[27.022cqw] top-[3.849cqw] h-[5.212cqw] w-[0.08cqw] bg-[#a88c77]" />
+            <p className="font-display absolute left-[30.630cqw] top-[4.008cqw] whitespace-nowrap text-[1.924cqw] font-medium leading-normal tracking-[0.192cqw]">{t.card.brand}</p>
+            <p className="absolute left-[30.711cqw] top-[7.216cqw] whitespace-nowrap text-[1.283cqw] leading-normal tracking-[0.539cqw] text-[#897261]">{t.card.sub}</p>
+            <p className="absolute left-[70.161cqw] top-[4.730cqw] whitespace-nowrap text-[1.283cqw] leading-normal tracking-[0.411cqw] text-[#897261]">{t.card.journey}</p>
+            {/* model photo 3872:50578 — the same Figma portrait for every member */}
+            <div className="absolute left-[4.410cqw] top-[13.230cqw] h-[29.347cqw] w-[22.692cqw] overflow-hidden rounded-[1.924cqw] bg-[#e9cbbc]">
+              <Image src={profile.portrait ?? asset("/images/passport/portrait.png")} alt="" fill sizes="194px" className="object-cover" />
             </div>
-            <div className="mt-[3.5%] flex gap-[4%]">
-              <div className="relative aspect-[193/250] w-[23%] shrink-0 overflow-hidden rounded-[10px]">
-                {/* Figma card model photo — the same for every member (never initials or another image) */}
-                <Image src={profile.portrait ?? asset("/images/passport/portrait.png")} alt="" fill sizes="180px" className="object-cover" />
-              </div>
-              <dl className="grid flex-1 grid-cols-2 content-start gap-x-[6%] gap-y-[7%] text-[clamp(8px,1.6vw,15px)] font-medium">
-                {/* MEMBER NAME = the signed-in email, exactly as entered; wraps (max 2 lines) inside its own column */}
-                <div className="min-w-0">
-                  <dt className="text-[clamp(5px,0.85vw,8px)] tracking-[0.18em] text-[#a2806f]">{t.card.name}</dt>
-                  <dd title={profile.email} className="mt-1 line-clamp-2 break-all text-[0.86em] leading-[1.25] tracking-[0.02em]">
-                    {profile.email}
-                  </dd>
-                </div>
-                <Field k={t.card.id} v={profile.memberId} />
-                <div>
-                  <dt className="text-[clamp(5px,0.85vw,8px)] tracking-[0.18em] text-[#a2806f]">{t.card.tier}</dt>
-                  <dd className="mt-1">
-                    <span className="inline-flex items-center gap-1 rounded-full bg-[#b99785] px-[0.8em] py-[0.15em] text-[0.75em] tracking-[0.08em] text-white">
-                      {tr("PLUS MEMBER")} <Icon.crown className="size-[1em]" />
-                    </span>
-                  </dd>
-                </div>
-                <Field k={t.card.region} v={markets[profile.region].label.toUpperCase()} />
-                <Field k={t.card.since} v={fmt(profile.memberSince)} />
-                <Field k={t.card.valid} v={fmt(profile.validThru)} />
-              </dl>
-            </div>
-            <div className="flex items-end gap-[3%] font-mono text-[clamp(6px,1.25vw,12px)] tracking-[0.12em] text-[#8d6a59]">
-              <p className="min-w-0 flex-1 truncate leading-[1.5]" aria-hidden>
-                {mrz}
-                <br />
-                {mrz2}
+            {/* labels (DM Sans 10.93 / tracking 2.62, #897261) and values (Plus Jakarta Medium 16.40 / 1.64, #3a2b23) */}
+            {[
+              [t.card.name, 31.031, 14.673],
+              [t.card.tier, 31.031, 23.815],
+              [t.card.since, 31.031, 33.596],
+              [t.card.id, 57.251, 14.673],
+              [t.card.region, 57.251, 23.815],
+              [t.card.valid, 57.251, 33.596],
+            ].map(([label, x, y]) => (
+              <p key={label as string} style={{ left: `${x}cqw`, top: `${y}cqw` }} className="absolute whitespace-nowrap text-[1.283cqw] leading-normal tracking-[0.308cqw] text-[#897261]">
+                {label}
               </p>
-              <span
-                aria-hidden
-                className="hidden h-[2.2em] w-[18%] shrink-0 sm:block"
-                style={{ background: "repeating-linear-gradient(90deg,#6b4a3a 0 1px,transparent 1px 3px,#6b4a3a 3px 5px,transparent 5px 6px)" }}
-              />
-            </div>
+            ))}
+            {/* MEMBER NAME = the signed-in email, verbatim; up to two lines within its column, above the first rule */}
+            <p
+              title={profile.email}
+              className="font-display absolute left-[31.031cqw] top-[17.400cqw] line-clamp-2 w-[24.6cqw] break-all text-[1.526cqw] font-medium leading-[1.25] tracking-[0.06cqw]"
+            >
+              {profile.email}
+            </p>
+            <p className="font-display absolute left-[57.251cqw] top-[17.400cqw] whitespace-nowrap text-[1.924cqw] font-medium leading-normal tracking-[0.192cqw]">{profile.memberId}</p>
+            <p className="font-display absolute left-[57.251cqw] top-[27.022cqw] whitespace-nowrap text-[1.924cqw] font-medium leading-normal tracking-[0.192cqw]">
+              {markets[profile.region].label.toUpperCase()}
+            </p>
+            <p className="font-display absolute left-[31.031cqw] top-[36.323cqw] whitespace-nowrap text-[1.924cqw] font-medium leading-normal tracking-[0.192cqw]">{fmt(profile.memberSince)}</p>
+            <p className="font-display absolute left-[57.251cqw] top-[36.323cqw] whitespace-nowrap text-[1.924cqw] font-medium leading-normal tracking-[0.192cqw]">{fmt(profile.validThru)}</p>
+            {/* tier badge 3872:50593 */}
+            <span className="absolute left-[31.031cqw] top-[26.540cqw] flex h-[3.288cqw] items-center gap-[0.802cqw] rounded-full bg-[#b69d83] px-[2.406cqw]">
+              <span className="font-display whitespace-nowrap text-[1.408cqw] font-medium leading-normal tracking-[0.141cqw] text-[#f5f2ed]">{tr("PLUS MEMBER")}</span>
+              <svg aria-hidden viewBox="0 0 15 15" className="size-[1.761cqw]" fill="none">
+                <path d="M3.125 13.75H11.875M1.25 3.75L4.375 6.875L7.5 1.875L10.625 6.875L13.75 3.75L11.875 11.875H3.125L1.25 3.75Z" strokeWidth="0.9375" strokeLinecap="round" strokeLinejoin="round" stroke="#F5F2ED" />
+              </svg>
+            </span>
+            {/* row rules 3872:50580–82 */}
+            {[21.891, 31.673, 40.893].map((y) => (
+              <span key={y} aria-hidden style={{ top: `${y}cqw` }} className="absolute left-[30.711cqw] h-[0.08cqw] w-[44.342cqw] bg-[#a88c77]/80" />
+            ))}
+            {/* passport code 3872:50525 */}
+            <p aria-hidden className="absolute left-[4.491cqw] top-[48.591cqw] whitespace-nowrap text-[2.085cqw] leading-normal tracking-[0.401cqw] text-[#897261]">
+              {mrz}
+              <br />
+              {mrz2}
+            </p>
+            {/* barcode 3872:50526 */}
+            <svg aria-hidden viewBox="0 0 182 32" className="absolute left-[72.005cqw] top-[49.393cqw] h-auto w-[21.249cqw]" fill="#897261">
+              {BARCODE.map(([x, w, h]) => (
+                <rect key={x} x={x} y={0} width={w} height={h} />
+              ))}
+            </svg>
           </div>
         </div>
-        <p className="mx-auto mt-3 max-w-[760px] text-right text-[14px] text-muted">
+        <p className="mx-auto mt-3 max-w-[852px] text-right text-[14px] text-muted">
           {profile.email} ·{" "}
           <button type="button" onClick={() => setSetting(t.editProfile)} className="underline-offset-4 hover:text-heading hover:underline">
             {t.editProfile}
@@ -305,14 +325,8 @@ function Membership() {
   );
 }
 
-function Field({ k, v }: { k: string; v: string }) {
-  return (
-    <div className="min-w-0">
-      <dt className="text-[clamp(5px,0.85vw,8px)] tracking-[0.18em] text-[#a2806f]">{k}</dt>
-      <dd className="mt-1 truncate tracking-[0.06em]">{v}</dd>
-    </div>
-  );
-}
+/** Barcode bars from Figma 3872:50526 — [x, width, height] in its 182 × 32 viewBox. */
+const BARCODE: [number, number, number][] = [[0,1.81493,30.8328],[3.32812,1.08896,31.4257],[6.23047,3.02489,31.4257],[10.1953,1.21,30.8328],[14.6719,2.2989,31.4257],[18.4844,1.4519,31.4257],[21.75,2.9039,30.8328],[25.5898,1.21,31.4257],[30.0664,1.5125,31.4257],[33.0938,1.9964,30.8328],[36.9062,1.0285,31.4257],[38.8672,2.2989,31.4257],[44.4375,4.2348,30.8328],[50.1836,1.4519,31.4257],[53.4492,2.6619,31.4257],[57.0508,1.2099,30.8328],[61.5273,3.0854,31.4257],[66.125,1.8754,31.4257],[69.8164,4.7188,30.8328],[75.4688,1.3309,31.4257],[80.0703,2.5409,31.4257],[84.1211,3.4484,30.8328],[89.3867,1.2705,31.4257],[91.5938,1.8754,31.4257],[96.7383,1.3914,30.8328],[99.6406,2.4804,31.4257],[103.934,3.266,31.4257],[108.141,1.331,30.8328],[112.738,0.908,31.4257],[115.156,2.178,31.4257],[119.152,1.573,30.8328],[121.66,2.42,31.4257],[127.352,1.512,31.4257],[130.371,3.025,30.8328],[135.211,4.537,31.4257],[140.688,1.27,31.4257],[145.227,2.722,30.8328],[149.461,1.815,31.4257],[153.09,1.089,31.4257],[155.117,3.025,30.8328],[161.406,1.21,31.4257],[164.133,2.299,31.4257],[168.246,1.452,30.8328],[170.633,2.904,31.4257],[176.805,1.21,31.4257],[179.527,1.513,30.8328]];
 
 /* ───────────────────────── My Devices ───────────────────────── */
 
