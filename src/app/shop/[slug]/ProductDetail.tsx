@@ -19,11 +19,11 @@ export function ProductDetail({ slug }: { slug: string }) {
   const { market, hydrated } = useStore();
   const { t, f } = useT();
   const product = findProduct(market.code, slug);
-  const [explore, setExplore] = useState<{ open: boolean; key: OutcomeKey }>({ open: false, key: "hydration" });
+  const [explore, setExplore] = useState<{ open: boolean; key: OutcomeKey }>({ open: false, key: "eye" });
 
   // Deep link: /shop/custom-kit#clinical opens on the clinical section; ?explore=1 opens the modal.
   useEffect(() => {
-    if (new URLSearchParams(window.location.search).get("explore")) setExplore({ open: true, key: "hydration" });
+    if (new URLSearchParams(window.location.search).get("explore")) setExplore({ open: true, key: "eye" });
   }, []);
 
   if (hydrated && !product) {
@@ -53,9 +53,9 @@ export function ProductDetail({ slug }: { slug: string }) {
       </nav>
       <div className="grid gap-10 lg:grid-cols-[minmax(0,625px)_minmax(0,538px)] lg:justify-between">
         <div>
-          <GalleryCarousel onExplore={() => setExplore({ open: true, key: "hydration" })} paused={explore.open} />
+          <GalleryCarousel onExplore={() => setExplore({ open: true, key: "eye" })} paused={explore.open} />
           <div id="wearable" className="mt-[72px] scroll-mt-28">
-            <Editorial onExplore={(key = "hydration") => setExplore({ open: true, key })} />
+            <Editorial onExplore={(key = "eye") => setExplore({ open: true, key })} />
           </div>
         </div>
         <aside aria-label={t("Purchase options")} className="lg:sticky lg:top-[110px] lg:self-start">
