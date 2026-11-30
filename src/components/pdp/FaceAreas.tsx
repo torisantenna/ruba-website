@@ -4,92 +4,102 @@ import { useState } from "react";
 import type { OutcomeKey } from "@/content/pdp";
 
 /**
- * Facial care areas drawn over explore-model.png in the image's own 540×367 coordinate space
- * (viewBox = image size, image is object-cover in an aspect-[540/367] box), so paths and labels
- * scale with the image and never drift off the face. Paths follow this model's contours.
+ * Facial assessment overlay on explore-model.png, drawn in the image's own 540×367 coordinate
+ * space (viewBox = image size; the image is object-cover in an aspect-[540/367] box), so areas,
+ * connectors and labels scale together and stay on the face at every width.
  *
- * Only results with a named facial site in the existing clinical popup get an area (eye,
- * nasolabial, under-chin). Hydration, elasticity and texture are whole-skin measures, so they
- * highlight no single area and show a "whole-face" note instead. No numbers are changed.
+ * Only results tied to a named facial site get an area (eye, nasolabial, under-chin). Hydration,
+ * elasticity and texture are whole-skin measures: no area is highlighted, the "Whole-face" badge
+ * shows instead. Values come from the site's existing `outcomes` data — nothing is computed here.
+ *
+ * Style (reference, 2026-12-01): translucent tinted fill 25–35%, 1.25px dotted outline, 1px white
+ * connector, 7px white anchor dot, white label (name Medium, value Bold, smaller %), no backgrounds.
  */
-type Area = { id: string; label: string; tab: OutcomeKey; d: string; dot: [number, number]; side: "l" | "r" };
+type Area = { id: string; label: string; tab: OutcomeKey; color: string; d: string; dot: [number, number]; labelY: number };
 
 const AREAS: Area[] = [
   {
     id: "eye",
     label: "Eye Area",
     tab: "eye",
+    color: "#A7B5E3",
     d: "M228 99C242 91 270 87 299 91C315 95 322 105 318 116C301 126 263 128 241 122C228 117 222 107 228 99Z",
-    dot: [272, 112],
-    side: "r",
+    dot: [280, 110],
+    labelY: 110,
   },
   {
     id: "nasolabial",
     label: "Nasolabial Area",
     tab: "smile",
-    d: "M158 150C150 166 146 186 150 205C153 214 160 216 164 208C162 192 164 172 170 156C168 148 162 145 158 150Z",
-    dot: [157, 182],
-    side: "l",
+    color: "#A9D6C6",
+    d: "M160 147C151 162 146 184 149 204C151 214 160 219 166 210C165 193 166 173 172 157C171 148 165 143 160 147Z",
+    dot: [158, 180],
+    labelY: 180,
   },
   {
     id: "underchin",
     label: "Under-Chin Area",
     tab: "chin",
+    color: "#D5A5A0",
     d: "M188 306C206 314 240 316 262 306C266 318 258 332 240 338C220 343 200 338 190 328C184 320 184 312 188 306Z",
-    dot: [226, 324],
-    side: "r",
+    dot: [228, 324],
+    labelY: 318,
   },
 ];
+
+const W = 540;
+const H = 367;
+/** Left edge of the label column, in image units (right of the face, as in the reference). */
+const LABEL_X = 382;
 
 /** Results measured on the skin as a whole (no specific facial site in the study data). */
 const WHOLE_FACE: OutcomeKey[] = ["hydration", "elasticity", "texture"];
 
-const W = 540;
-const H = 367;
+type Outcome = { key: OutcomeKey; value: number; sign: string };
 
-export function FaceAreas({ active, onSelect, t }: { active: OutcomeKey; onSelect: (k: OutcomeKey) => void; t: (s: string) => string }) {
+export function FaceAreas({
+  active,
+  onSelect,
+  outcomes,
+  t,
+}: {
+  active: OutcomeKey;
+  onSelect: (k: OutcomeKey) => void;
+  outcomes: readonly Outcome[];
+  t: (s: string) => string;
+}) {
   const [hover, setHover] = useState<string | null>(null);
   const selected = AREAS.find((a) => a.tab === active)?.id;
 
   return (
-    <div className="absolute inset-0">
+    <div className="absolute inset-0 [container-type:inline-size]">
       <svg viewBox={`0 0 ${W} ${H}`} preserveAspectRatio="xMidYMid slice" className="absolute inset-0 size-full" aria-hidden>
-        <defs>
-          <linearGradient id="face-sel" x1="0" y1="0" x2="1" y2="1">
-            <stop offset="0" stopColor="#FFD0A5" />
-            <stop offset="1" stopColor="#E9A77C" />
-          </linearGradient>
-          <filter id="face-glow" x="-30%" y="-30%" width="160%" height="160%">
-            <feGaussianBlur stdDeviation="4" />
-          </filter>
-        </defs>
         {AREAS.map((a) => {
-          const sel = a.id === selected;
-          const hov = a.id === hover && !sel;
+          const on = a.id === selected || a.id === hover;
           return (
             <g key={a.id} className="cursor-pointer" onPointerEnter={() => setHover(a.id)} onPointerLeave={() => setHover(null)} onClick={() => onSelect(a.tab)}>
-              {/* selected: peach fill ~35% + soft glow; hover: lighter fill only. 300ms fades. */}
-              <path d={a.d} fill="url(#face-sel)" filter="url(#face-glow)" className={`transition-opacity duration-300 ${sel ? "opacity-25" : "opacity-0"}`} />
-              <path d={a.d} fill="url(#face-sel)" className={`transition-opacity duration-300 ${sel ? "opacity-35" : hov ? "opacity-15" : "opacity-0"}`} />
               <path
                 d={a.d}
-                fill="transparent"
-                stroke="#FFF8EE"
-                strokeOpacity={sel ? 0.9 : hov ? 0.75 : 0.5}
-                strokeWidth={0.75}
+                fill={a.color}
+                fillOpacity={on ? 0.35 : 0.25}
+                stroke={a.color}
+                strokeOpacity={on ? 1 : 0.85}
+                strokeWidth={1.25}
+                strokeDasharray="1.25 2"
+                strokeLinecap="round"
                 vectorEffect="non-scaling-stroke"
-                className="transition-[stroke-opacity] duration-300"
+                className="transition-[fill-opacity,stroke-opacity] duration-300"
               />
+              <line x1={a.dot[0]} y1={a.dot[1]} x2={LABEL_X - 6} y2={a.dot[1]} stroke="#fff" strokeOpacity={on ? 1 : 0.85} strokeWidth={1} vectorEffect="non-scaling-stroke" />
+              <circle cx={a.dot[0]} cy={a.dot[1]} r={3.5} fill="#fff" />
             </g>
           );
         })}
       </svg>
 
       {AREAS.map((a) => {
+        const o = outcomes.find((x) => x.key === a.tab);
         const isSel = a.id === selected;
-        const isHov = a.id === hover && !isSel;
-        const left = (a.dot[0] / W) * 100;
-        const top = (a.dot[1] / H) * 100;
         return (
           <button
             key={a.id}
@@ -99,27 +109,23 @@ export function FaceAreas({ active, onSelect, t }: { active: OutcomeKey; onSelec
             onPointerLeave={() => setHover(null)}
             aria-pressed={isSel}
             aria-controls={`explore-${a.tab}`}
-            style={{ left: `${left}%`, top: `${top}%` }}
-            className={`absolute flex -translate-y-1/2 items-center gap-1.5 whitespace-nowrap text-[11px] font-medium leading-none text-white focus-visible:outline-2 focus-visible:outline-white md:text-[12px] ${
-              a.side === "l" ? "-translate-x-full flex-row-reverse" : ""
-            } -ml-[3px]`}
+            style={{ left: `${(LABEL_X / W) * 100}%`, top: `${(a.labelY / H) * 100}%` }}
+            className={`absolute flex -translate-y-1/2 flex-col items-start text-left leading-none text-white transition-opacity duration-300 focus-visible:outline-2 focus-visible:outline-white ${
+              selected && !isSel ? "opacity-80" : "opacity-100"
+            }`}
           >
-            <span className="size-[6px] shrink-0 rounded-full bg-white shadow-[0_0_4px_rgba(0,0,0,0.25)]" />
-            <span className={`h-px w-2.5 bg-[#FFF8EE]/60 ${a.side === "l" ? "hidden sm:block" : ""}`} />
-            <span
-              className={`${a.side === "l" ? "px-1.5 sm:px-2.5" : "px-2.5"} py-[5px] ${a.side === "l" ? "max-w-[6.5em] whitespace-normal rounded-[12px] text-right leading-[1.15] sm:max-w-none sm:whitespace-nowrap sm:rounded-full" : "rounded-full"} transition-[background-color,box-shadow] duration-300 [text-shadow:0_1px_3px_rgba(60,35,20,0.45)] ${
-                isSel
-                  ? "bg-[linear-gradient(135deg,#a77a5c_0%,#5c3520_100%)] shadow-[0_2px_8px_rgba(60,35,20,0.25)] [text-shadow:none]"
-                  : isHov
-                    ? "bg-white/15"
-                    : ""
-              }`}
-            >
-              {t(a.label)}
-            </span>
+            <span className="whitespace-nowrap text-[max(9px,2.3cqw)] font-medium">{t(a.label)}</span>
+            {o ? (
+              <span className="mt-[0.15em] whitespace-nowrap text-[max(14px,5cqw)] font-bold tracking-[-0.01em]">
+                {o.sign}
+                {o.value}
+                <span className="text-[0.62em]">%</span>
+              </span>
+            ) : null}
           </button>
         );
       })}
+
       {/* Whole-skin results: no facial site is highlighted. */}
       <p
         aria-live="polite"
