@@ -2,7 +2,6 @@
 
 import Image from "@/components/ui/ResponsiveImage";
 import Link from "next/link";
-import { useState } from "react";
 import { formatPrice } from "@/config/markets";
 import type { Product } from "@/data/products";
 import { shopCopy } from "@/content/shop";
@@ -19,10 +18,10 @@ import { toast } from "@/components/ui/Toaster";
 const CARD_SIZES = "(min-width: 1280px) 385px, (min-width: 768px) 33vw, 100vw";
 
 export function ProductCard({ product, priority }: { product: Product; priority?: boolean }) {
-  const { market, add } = useStore();
+  const { market, add, wishlist, toggleWishlist } = useStore();
   const { L, t: tr, f } = useT();
   const t = L(shopCopy(market));
-  const [liked, setLiked] = useState(false);
+  const liked = wishlist.includes(`${market.code}:${product.slug}`);
   const href = `/shop/${product.slug}`;
   const monthly = product.billing === "monthly";
 
@@ -65,7 +64,7 @@ export function ProductCard({ product, priority }: { product: Product; priority?
           type="button"
           aria-pressed={liked}
           aria-label={t.wishlist}
-          onClick={() => setLiked((v) => !v)}
+          onClick={() => toggleWishlist(product.slug)}
           className="absolute bottom-[12px] right-[16px] grid size-10 place-items-center text-white drop-shadow"
         >
           <HeartIcon filled={liked} className="size-[25px]" />

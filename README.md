@@ -12,12 +12,12 @@ A Next.js 15 / React 19 / TypeScript / Tailwind CSS 4 implementation of the appr
 | What | How it works |
 |---|---|
 | Markets | US (default) · Taiwan (繁體中文, NT$) · Singapore (S$). Kept while navigating; **any reload / new tab resets to US**. |
-| Sign in | `/account` — any valid-format test e-mail + any 4+ character test password opens TINO’s Passport (Plus member). Reference account: `marineridge@gmail.com` / `0123456789`. |
+| Sign in | `/account` — **universal demo login**: any valid-format test e-mail + any made-up test password (4+ characters) opens that e-mail's own demo Passport (created on first sign-in; name derived from the e-mail, e.g. `alex.kim@…` → Alex Kim). No sign-up or verification. Google / Apple / LINE are demo buttons (no OAuth): they use the typed e-mail, or a shared `google.demo@ruba.example`-style profile. Reference account with baseline history: `marineridge@gmail.com` → TINO. Passwords are never stored, sent or logged. |
 | Passport | `/account#membership`, `#devices`, `#orders`, `#benefits` (footer links deep-link to each tab). |
 | Promo codes | `RUBA10` (10 % off, everyone) · `PLUS10` (Passport member coupon, single use). Plus members also get 5 % member price + free standard shipping. |
 | Test cards | Any 13–19 digit number succeeds (e.g. `4242 4242 4242 4242`); `4000 0000 0000 0002` simulates a decline. Wallets (PayPal, Apple Pay, LINE Pay, JKOPAY, PayNow, GrabPay) confirm instantly. |
 | Orders | Checkout → `/order-complete?no=…` → `/order-details?no=…` → appears in Passport › My Orders; kits with a device can be registered in My Devices. |
-| Reset | Sign out clears cart, demo orders, registered demo devices, used benefits and checkout drafts. Signing in again restores TINO’s baseline data (`src/data/demo.ts`). Session data lives in `sessionStorage`, so a new tab starts clean. |
+| Per-user data | Each demo user's profile, cart, wishlist, orders, registered devices and used benefits are kept in this browser's `localStorage` under a hashed user id — users never see each other's data, and signing in again with the same e-mail restores them. Who is signed in lives in `sessionStorage` (a refresh keeps you signed in; a new tab starts signed out). Sign-out keeps the account's data for next time; the guest bag moves into the account on sign-in. To reset everything, clear the site data for the page. |
 
 ---
 

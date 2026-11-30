@@ -6,7 +6,6 @@ export const zhTW: Record<string, string> = {
   "Skip to content": "跳至主要內容",
   "Search products": "搜尋商品",
   "Cart": "購物車",
-  "RUBA Passport (signed in as TINO)": "RUBA Passport（已登入：TINO）",
   "Sign in to RUBA Passport": "登入 RUBA Passport",
   "Close menu": "關閉選單",
   "Open menu": "開啟選單",

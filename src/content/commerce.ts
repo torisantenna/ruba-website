@@ -26,7 +26,7 @@ const en = {
     apple: "Continue with Apple",
     line: "Continue with LINE",
     demoNote:
-      "Demo sign-in: any test email in a valid format and any test password opens the sample RUBA Passport (TINO). Please don’t enter a real email password — nothing you type is stored or sent anywhere.",
+      "Demo service: sign in with any test email in a valid format and any made-up test password (4+ characters) — no sign-up or verification needed. Each email gets its own demo Passport, saved only in this browser. Please don’t use your real email password: passwords are never stored or sent, and no real account, payment or personal data is processed.",
     errEmail: "Enter an email address in a valid format (e.g. name@example.com).",
     errPassword: "Enter a test password (any 4+ characters).",
     signingIn: "Signing in…",
@@ -40,7 +40,7 @@ const en = {
     ],
     terms: "By continuing, you agree to RUBA’s Terms of Use and acknowledge our Privacy Policy.",
     guest: "Continue as guest",
-    newHere: "New to RUBA? Your Passport is created after your first sign-in.",
+    newHere: "New to RUBA? Your demo Passport is created the first time you sign in with an email.",
   },
   // Passport
   passport: {
@@ -77,6 +77,10 @@ const en = {
     shippingAddresses: "Shipping Addresses",
     defaultAddr: "Default",
     demoSetting: "Account settings are view-only in the demo.",
+    noAddress: "No saved address yet.",
+    noDevices: "No RUBA device registered yet. Register a device below to see its digital warranty here.",
+    noHistory: "No benefits used yet.",
+    signedOut: "Signed out. Your demo Passport stays in this browser for your next sign-in.",
     // devices
     registered: "My Registered Device",
     productId: "Product ID",
@@ -366,7 +370,7 @@ const zh: Copy = {
     google: "使用 Google 繼續",
     apple: "使用 Apple 繼續",
     line: "使用 LINE 繼續",
-    demoNote: "展示用登入：輸入任何格式正確的測試信箱與測試密碼，即可進入範例 RUBA Passport（TINO）。請勿輸入真實的信箱密碼，所有輸入內容都不會被儲存或傳送。",
+    demoNote: "展示用服務：輸入任何格式正確的測試信箱與自訂的測試密碼（至少 4 個字元）即可登入，無需註冊或驗證。每個信箱都有專屬的展示用 Passport，僅儲存在此瀏覽器中。請勿使用真實的信箱密碼：密碼不會被儲存或傳送，也不會處理任何真實帳戶、付款或個人資料。",
     errEmail: "請輸入格式正確的電子郵件（例如 name@example.com）。",
     errPassword: "請輸入測試密碼（至少 4 個字元）。",
     signingIn: "登入中…",
@@ -374,7 +378,7 @@ const zh: Copy = {
     perks: ["查詢訂單與配送進度", "儲存地址，結帳更快速", "登錄美容儀與電子保固", "居家保養提醒與貼片補充通知", "會員專屬優惠"],
     terms: "繼續即表示您同意 RUBA 使用條款並已閱讀隱私權政策。",
     guest: "以訪客身分繼續",
-    newHere: "第一次使用 RUBA？首次登入後即會建立您的 Passport。",
+    newHere: "第一次使用 RUBA？以信箱首次登入時，即會建立您的展示用 Passport。",
   },
   passport: {
     heroTitle: "你的 RUBA，你的 Passport",
@@ -400,6 +404,10 @@ const zh: Copy = {
     shippingAddresses: "收件地址",
     defaultAddr: "預設",
     demoSetting: "展示模式中帳戶設定僅供瀏覽。",
+    noAddress: "尚未儲存收件地址。",
+    noDevices: "尚未登錄 RUBA 裝置。於下方登錄裝置後，即可在此查看電子保固。",
+    noHistory: "尚未使用任何優惠。",
+    signedOut: "已登出。您的展示用 Passport 會保留在此瀏覽器中，下次登入即可使用。",
     registered: "我登錄的裝置",
     productId: "產品序號",
     purchased: "購買日期",
