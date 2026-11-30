@@ -6,17 +6,17 @@ import { technology as t } from "@/content/technology";
 /**
  * Product Structure explorer — Figma 3872:46233 (default/DEVICE), 46378 (PATCH), 46523 (CONTACT).
  *
- * Wheel-controlled video scrubbing. The three original videos form ONE continuous timeline:
+ * Click-only: DEVICE / PATCH / CONTACT change ONLY when their button is clicked or tapped (and
+ * Reset returns to the assembled first frame). Wheel, trackpad and swipes over the visual are not
+ * intercepted, so the page always scrolls normally and the current selection is kept.
+ *
+ * The three original videos form ONE continuous timeline:
  *
  *   stage 00 (assembled, device@0) ─ patch 0→3.3 ─ PATCH ─ device 0→3.1 ─ DEVICE ─ contact 0→2.9 ─ CONTACT
  *
- * A single position `pos` (seconds along that timeline) drives everything: which video is
- * visible, its `currentTime`, the active button and the copy. Videos are never `play()`ed.
- *  - wheel / trackpad over the visual: delta is mapped straight onto the timeline
- *    (down = forward, up = backward, speed follows the wheel, stops the moment the wheel stops).
- *    At the very start (scrolling up) or end (scrolling down) the event is not captured, so the
- *    page scrolls on naturally. Outside the visual the page scrolls normally.
- *  - buttons / Reset / touch swipes: ease `pos` to that stage's point along the same timeline.
+ * A single position `pos` (seconds along that timeline) drives which video is visible and its
+ * `currentTime`; videos are never `play()`ed. A button eases `pos` to its stage's point along the
+ * timeline (the existing segments and cross-fades); the selected button and copy switch at once.
  *
  * Crossing a segment boundary seeks the incoming video to the matching frame while the outgoing
  * one stays on screen; only once that frame is decoded does the 280 ms cross-fade start, so there
@@ -36,11 +36,9 @@ const STAGES: readonly Stage[] = S.stages;
 const LAST = STAGES.length - 1;
 const VIDEO_KEYS = Object.keys(S.videos) as VideoKey[];
 const BOX = 440; // stage box (Figma PATCH/CONTACT slot), every window is centred in it
-const SWIPE_PX = 40;
 const FADE_MS = 280; // cross-fade between videos
 const SCRUB_RATE = 0.7; // buttons/Reset: ms of animation per ms of footage (≈1.4× real time)
-const SEC_PER_PX = 0.0045; // wheel: timeline seconds per pixel of wheel delta (one mouse notch ≈ 0.45 s)
-const SMOOTH_MS = 40; // wheel: time constant that turns discrete notches into motion (settles in ~0.12 s)
+const SMOOTH_MS = 40; // settle time constant when not tweening
 
 /** Timeline: segment i plays STAGES[i+1].video from 0 to STAGES[i+1].time. */
 const SEGMENTS = STAGES.slice(1).reduce<{ video: VideoKey; start: number; end: number }[]>((acc, s) => {
@@ -48,7 +46,6 @@ const SEGMENTS = STAGES.slice(1).reduce<{ video: VideoKey; start: number; end: n
   acc.push({ video: s.video as VideoKey, start, end: start + s.time });
   return acc;
 }, []);
-const TOTAL = SEGMENTS[SEGMENTS.length - 1].end;
 /** Timeline position of every stage (stage 0 = 0, stage i = end of segment i-1). */
 const POINTS = [0, ...SEGMENTS.map((s) => s.end)];
 
@@ -58,10 +55,6 @@ const locate = (p: number): { video: VideoKey; time: number } => {
   const seg = SEGMENTS.find((s) => p <= s.end) ?? SEGMENTS[SEGMENTS.length - 1];
   return { video: seg.video, time: Math.min(p, seg.end) - seg.start };
 };
-/** The stage whose point is nearest to `p` → active button + copy. */
-const stageAt = (p: number) =>
-  POINTS.reduce((best, pt, i) => (Math.abs(pt - p) < Math.abs(POINTS[best] - p) ? i : best), 0);
-const clamp = (p: number) => Math.max(0, Math.min(TOTAL, p));
 
 /** Figma sets the hint and Reset in Inter (not bundled → system fallback). */
 const INTER = 'Inter, "DM Sans Variable", ui-sans-serif, system-ui, sans-serif';
@@ -82,7 +75,7 @@ export function StructureExplorer() {
   const visibleRef = useRef<VideoKey>(STAGES[0].video as VideoKey);
   const readyRef = useRef(false);
   const posRef = useRef(0); // displayed timeline position
-  const targetRef = useRef(0); // where the wheel wants it
+  const targetRef = useRef(0); // resting position (equals pos once a tween ends)
   const tweenRef = useRef<{ from: number; to: number; start: number; dur: number } | null>(null);
   const rafRef = useRef<number | null>(null);
   const lastFrame = useRef(0);
@@ -137,8 +130,8 @@ export function StructureExplorer() {
     setVisible(k);
   }, []);
 
-  const syncStage = useCallback((p: number) => {
-    const s = stageAt(p);
+  /** Selected button + copy: changed only by a click/tap (or Reset), never by the timeline. */
+  const selectStage = useCallback((s: number) => {
     if (s !== stageRef.current) {
       stageRef.current = s;
       setStage(s);
@@ -178,7 +171,7 @@ export function StructureExplorer() {
     [show],
   );
 
-  /* ---------- one rAF loop for wheel smoothing and button tweens ---------- */
+  /* ---------- one rAF loop for button / Reset tweens ---------- */
   const tick = useCallback(
     (now: number) => {
       const dt = Math.min(64, now - (lastFrame.current || now));
@@ -193,7 +186,6 @@ export function StructureExplorer() {
         const gap = targetRef.current - posRef.current;
         posRef.current = Math.abs(gap) < 0.002 ? targetRef.current : posRef.current + gap * (1 - Math.exp(-dt / SMOOTH_MS));
       }
-      syncStage(posRef.current);
       const settled = render(posRef.current);
       if (tweenRef.current || posRef.current !== targetRef.current || !settled) {
         rafRef.current = requestAnimationFrame(tick);
@@ -202,7 +194,7 @@ export function StructureExplorer() {
         lastFrame.current = 0;
       }
     },
-    [render, syncStage],
+    [render],
   );
 
   const kick = useCallback(() => {
@@ -216,16 +208,15 @@ export function StructureExplorer() {
     [],
   );
 
-  /* ---------- buttons / Reset / swipe: ease along the same timeline to a stage ---------- */
+  /* ---------- buttons / Reset: ease along the same timeline to a stage ---------- */
   const goTo = useCallback(
     (index: number) => {
       const next = Math.max(0, Math.min(LAST, index));
       const to = POINTS[next];
+      selectStage(next); // the clicked button and its copy are active immediately
       if (!readyRef.current) {
         // videos not decoded yet: switch posters only
         posRef.current = targetRef.current = to;
-        stageRef.current = next;
-        setStage(next);
         show(STAGES[next].video as VideoKey);
         return;
       }
@@ -236,7 +227,7 @@ export function StructureExplorer() {
       tweenRef.current = { from, to, start: performance.now(), dur };
       kick();
     },
-    [kick, show],
+    [kick, selectStage, show],
   );
 
   /* ---------- once every video has its first frame: park each on the right frame ---------- */
@@ -251,76 +242,6 @@ export function StructureExplorer() {
       show(cur.video);
     });
   };
-
-  /* ---------- wheel: native listener so preventDefault works (React's is passive) ---------- */
-  useEffect(() => {
-    const el = viewportRef.current;
-    if (!el) return;
-
-    const onWheel = (e: WheelEvent) => {
-      if (e.ctrlKey || !readyRef.current) return; // pinch-zoom, or nothing to scrub yet
-      const unit = e.deltaMode === 1 ? 16 : e.deltaMode === 2 ? window.innerHeight : 1;
-      const dy = e.deltaY * unit;
-      if (!dy || Math.abs(dy) <= Math.abs(e.deltaX * unit)) return; // horizontal intent
-      const base = targetRef.current;
-      // first frame + scrolling up, or last frame + scrolling down → let the page scroll on
-      if ((dy < 0 && base <= 0) || (dy > 0 && base >= TOTAL)) return;
-      e.preventDefault();
-      tweenRef.current = null; // the wheel takes over from any button animation
-      targetRef.current = clamp(base + dy * SEC_PER_PX);
-      kick();
-    };
-
-    el.addEventListener("wheel", onWheel, { passive: false });
-    return () => el.removeEventListener("wheel", onWheel);
-  }, [kick]);
-
-  /* ---------- touch: vertical swipes inside the visual ---------- */
-  useEffect(() => {
-    const el = viewportRef.current;
-    if (!el) return;
-    const tt = { x: 0, y: 0, decided: false, take: false, dir: 0, dy: 0 };
-
-    const onStart = (e: TouchEvent) => {
-      if (e.touches.length !== 1) return;
-      tt.x = e.touches[0].clientX;
-      tt.y = e.touches[0].clientY;
-      tt.decided = false;
-      tt.take = false;
-      tt.dy = 0;
-    };
-    const onMove = (e: TouchEvent) => {
-      if (e.touches.length !== 1) return;
-      const dx = tt.x - e.touches[0].clientX;
-      const dy = tt.y - e.touches[0].clientY;
-      tt.dy = dy;
-      if (!tt.decided) {
-        if (Math.abs(dx) < 8 && Math.abs(dy) < 8) return;
-        tt.decided = true;
-        if (Math.abs(dx) > Math.abs(dy)) return; // horizontal: leave it alone
-        tt.dir = dy > 0 ? 1 : -1; // swipe up → advance
-        const target = stageRef.current + tt.dir;
-        tt.take = !!tweenRef.current || (target >= 0 && target <= LAST);
-      }
-      if (tt.take && e.cancelable) e.preventDefault();
-    };
-    const onEnd = () => {
-      if (tt.take && !tweenRef.current && Math.abs(tt.dy) >= SWIPE_PX) goTo(stageRef.current + tt.dir);
-      tt.take = false;
-      tt.decided = false;
-    };
-
-    el.addEventListener("touchstart", onStart, { passive: true });
-    el.addEventListener("touchmove", onMove, { passive: false });
-    el.addEventListener("touchend", onEnd);
-    el.addEventListener("touchcancel", onEnd);
-    return () => {
-      el.removeEventListener("touchstart", onStart);
-      el.removeEventListener("touchmove", onMove);
-      el.removeEventListener("touchend", onEnd);
-      el.removeEventListener("touchcancel", onEnd);
-    };
-  }, [goTo]);
 
   /* ---------- buttons ---------- */
   const onTab = (key: string) => {
@@ -341,8 +262,8 @@ export function StructureExplorer() {
           data-testid="structure-viewport"
           data-stage={current.key}
           data-ready={ready || undefined}
-          className="relative aspect-square w-full max-w-[440px] overscroll-contain"
-          aria-label="Product structure visual. Scroll or swipe to explore."
+          className="relative aspect-square w-full max-w-[440px]"
+          aria-label="Product structure visual. Use the DEVICE, PATCH and CONTACT buttons to explore."
         >
           {VIDEO_KEYS.map((k) => {
             const cfg = S.videos[k];

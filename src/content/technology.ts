@@ -20,7 +20,7 @@ export const technology = {
   structure: {
     title: "Product Structure",
     subtitle: "Discover the technology behind RUBA, one layer at a time",
-    hint: "SCROLL OR CLICK TO EXPLORE ↕︎",
+    hint: "CLICK TO EXPLORE",
     reset: "Reset",
     /** Buttons, in the Figma order (DEVICE / PATCH / CONTACT of RUBA). */
     tabs: [
