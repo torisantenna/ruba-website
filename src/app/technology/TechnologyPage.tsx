@@ -83,7 +83,7 @@ export function TechnologyPage() {
       </section>
 
       {/* How it works on skin */}
-      <section id="skin" aria-labelledby="skin-title" className="container-site scroll-mt-28 pt-24 md:pt-[110px]">
+      <section id="skin" aria-labelledby="skin-title" className="container-site scroll-mt-28 pt-(--space-band)">
         <div className="relative">
           <div className="relative z-10 max-w-[532px]">
             <h2 id="skin-title" className="font-display text-[36px] font-semibold text-heading md:text-[52px]">
@@ -109,7 +109,7 @@ export function TechnologyPage() {
       </section>
 
       {/* FAQ */}
-      <section aria-labelledby="tfaq" className="container-site grid gap-6 pt-24 md:pt-[113px] lg:grid-cols-[401px_1fr] lg:gap-[48px] lg:px-16">
+      <section aria-labelledby="tfaq" className="container-site grid gap-6 pt-(--space-major) lg:grid-cols-[401px_1fr] lg:gap-[48px] lg:px-16">
         <div>
           <h2 id="tfaq" className="font-display text-[40px] font-semibold text-heading md:text-[52px]">
             {t.faq.title}
@@ -123,7 +123,7 @@ export function TechnologyPage() {
       </section>
 
       {/* CTA */}
-      <section className="container-site pb-24 pt-20 md:pb-[120px] md:pt-[72px]">
+      <section className="container-site pb-(--space-major) pt-(--space-related)">
         <div className="grid items-center overflow-hidden rounded-[24px] bg-cream md:grid-cols-[1fr_420px]">
           <div className="p-8 md:p-16">
             <h2 className="font-display text-[30px] font-semibold text-heading md:text-[40px]">{t.cta.title}</h2>

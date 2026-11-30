@@ -115,7 +115,7 @@ export function DeviceIntro() {
   const c = useCarousel(device.slides.length, { autoplay: 5000 });
   return (
     <section aria-roledescription="carousel" aria-label="RUBA device" className="bg-rose" {...c.bind}>
-      <div className="container-site grid items-center gap-10 py-14 md:py-[77px] lg:grid-cols-[626px_1fr] lg:gap-12">
+      <div className="container-site grid items-center gap-10 py-(--space-related) lg:grid-cols-[626px_1fr] lg:gap-12">
         <div className="relative aspect-[626/307] overflow-hidden rounded-[16px]" aria-live="polite">
           {device.slides.map((s, i) => (
             <Image
@@ -187,7 +187,7 @@ export function EverydayLife() {
 
   return (
     <section aria-labelledby="everyday-title" className="bg-ivory">
-      <div className="container-site grid gap-10 py-16 md:py-[72px] lg:grid-cols-[1fr_697px] lg:gap-0">
+      <div className="container-site grid gap-10 py-(--space-related) lg:grid-cols-[1fr_697px] lg:gap-0">
         <div className="flex flex-col justify-between lg:pb-[46px]">
           <div className="flex items-center text-[16px]">
             <span className="mr-6 text-point">{everyday.eyebrow}</span>
@@ -305,7 +305,7 @@ export function KitLineup() {
   const { market } = useStore();
   return (
     <section aria-labelledby="kits-title" className="bg-taupe">
-      <div className="container-site py-16 md:pb-[83px] md:pt-[83px]">
+      <div className="container-site py-(--space-related)">
         <div className="text-cream">
           <h2 id="kits-title" className="font-display text-[36px] font-semibold leading-[1.3] md:text-[52px]">
             {kits.title}
@@ -363,7 +363,7 @@ export function ResultsCarousel() {
   const s = results.slides[c.index];
   return (
     <section aria-labelledby="results-title" className="bg-ivory" {...c.bind}>
-      <div className="container-site pt-16 md:pt-[72px]">
+      <div className="container-site pt-(--space-related)">
         <h2 id="results-title" className="font-display text-[32px] font-semibold leading-[1.3] text-heading md:text-[42px]">
           {results.title}
         </h2>
@@ -431,7 +431,7 @@ export function RealStories() {
   const { stories } = home;
   return (
     <section aria-labelledby="stories-title" className="bg-ivory">
-      <div className="container-site grid grid-cols-[minmax(0,1fr)] gap-10 pt-24 lg:grid-cols-[348px_minmax(0,1fr)] lg:gap-8 lg:pt-[166px]">
+      <div className="container-site grid grid-cols-[minmax(0,1fr)] gap-10 pt-(--space-major) lg:grid-cols-[348px_minmax(0,1fr)] lg:gap-8">
         <div className="flex flex-col justify-center gap-8 text-heading">
           <div>
             <h2 id="stories-title" className="font-display text-[34px] font-semibold leading-[1.3] md:text-[40px]">
@@ -478,7 +478,7 @@ export function HomeFaq() {
   const [open, setOpen] = useState<string | null>(null);
   return (
     <section aria-labelledby="faq-title" className="bg-ivory">
-      <div className="container-site pb-20 pt-20 md:pb-[72px] md:pt-[72px]">
+      <div className="container-site pb-(--space-major) pt-(--space-section)">
         <h2 id="faq-title" className="font-display text-[34px] font-semibold text-heading md:text-[42px]">
           {home.faq.title}
         </h2>

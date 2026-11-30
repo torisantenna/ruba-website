@@ -43,6 +43,28 @@
   --ease-premium: cubic-bezier(0.22, 1, 0.36, 1);
 }
 
+/*
+ * Section spacing system — vertical rhythm on an 8 px grid, one value per breakpoint
+ * (mobile / ≥768 tablet / ≥1024 desktop). Use with Tailwind's var shorthand, e.g. pt-(--space-section).
+ *  --space-band     the colour change already separates (gap right after a full-bleed band; Figma ≈ 50)
+ *  --space-related  closely related content / padding inside coloured bands
+ *  --space-section  next section on the same background
+ *  --space-major    topic change on the same background, and the last section before the footer
+ * Spacing inside a section (heading → content) stays local to each component.
+ */
+:root {
+  --space-band: 40px;
+  --space-related: 48px;
+  --space-section: 64px;
+  --space-major: 80px;
+}
+@media (width >= 48rem) {
+  :root { --space-band: 48px; --space-related: 64px; --space-section: 88px; --space-major: 104px; }
+}
+@media (width >= 64rem) {
+  :root { --space-band: 56px; --space-related: 72px; --space-section: 96px; --space-major: 120px; }
+}
+
 @layer base {
   html {
     -webkit-text-size-adjust: 100%;

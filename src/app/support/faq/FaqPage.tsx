@@ -37,7 +37,7 @@ export function FaqPage() {
           </a>
         </nav>
 
-        <section id="faq" aria-labelledby="faq-h" className="mt-20 scroll-mt-28">
+        <section id="faq" aria-labelledby="faq-h" className="mt-(--space-section) scroll-mt-28">
           <p className="text-[17px] font-medium text-point">FAQ</p>
           <h2 id="faq-h" className="font-display mt-1 text-[32px] font-semibold text-heading md:text-[48px]">
             Frequently Asked Questions
@@ -101,7 +101,7 @@ export function FaqPage() {
           )}
         </section>
 
-        <section id="qna" aria-labelledby="qna-h" className="mt-24 scroll-mt-28">
+        <section id="qna" aria-labelledby="qna-h" className="mt-(--space-major) scroll-mt-28">
           <p className="text-[17px] font-medium text-point">Q&A</p>
           <h2 id="qna-h" className="font-display mt-1 text-[32px] font-semibold text-heading md:text-[48px]">
             Questions & Answers
@@ -120,7 +120,7 @@ export function FaqPage() {
           </div>
         </section>
 
-        <section id="contact" aria-labelledby="help-h" className="mt-24 scroll-mt-28 rounded-[24px] bg-cream p-8 md:p-12">
+        <section id="contact" aria-labelledby="help-h" className="mt-(--space-major) scroll-mt-28 rounded-[24px] bg-cream p-8 md:p-12">
           <h2 id="help-h" className="font-display text-[30px] font-semibold text-heading md:text-[40px]">
             Need More Help?
           </h2>
