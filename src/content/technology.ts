@@ -3,10 +3,8 @@ import { asset } from "@/lib/basePath";
  * Technology page copy — verbatim from Figma "Technology -완료" (3872:46233 / 46378 / 46523;
  * the three frames are the DEVICE / PATCH / CONTACT states of the Product Structure explorer).
  *
- * Several visuals are VIDEO fills in Figma (structure explorer, microcurrent, skin layers).
- * Video files cannot be exported through the Figma API. The structure explorer and the
- * microcurrent toggle are fully wired for video; each `video.src` stays empty until the
- * original MP4 is supplied, and the components fall back to the poster images meanwhile.
+ * Five visuals are VIDEO fills in Figma (3 × Product Structure, Microcurrent, Skin). The original
+ * MP4s live in public/videos/technology/ (web-optimised: see scripts/prepare-technology-videos.mjs).
  */
 export const technology = {
   hero: {
@@ -55,28 +53,48 @@ export const technology = {
       },
     },
     /**
-     * Exploration stages, in video order. Stage 00 is the fully assembled product on the first
-     * video frame and shows the Figma default frame (3872:46233: DEVICE copy, DEVICE button active).
-     * `time` = the video timestamp (seconds) the timeline pauses at for that stage.
+     * The three original Product Structure videos (Figma layers, one per state):
+     *  device  — "RUBA_Device Video03 1" (3872:46239): assembled → exploded → reassembled
+     *  patch   — "제목 없음 - 2026년 11월 29일 23.11.55 1" in the PATCH frame (3872:46514): device lands on the patch
+     *  contact — same layer name in the CONTACT frame (3872:46527): device docks into the charging cradle
+     * Re-encoded at 880 × 880 (2× the 440 px slot), every frame a keyframe so scrubbing is smooth in
+     * both directions, no audio. `poster` = the video's first frame. `window` = the Figma slot (px in a
+     * 440 × 440 stage box) and `media` = where the video sits inside it (Figma crop).
+     */
+    videos: {
+      device: {
+        src: asset("/videos/technology/structure-device.mp4"),
+        poster: asset("/videos/technology/structure-device-poster.jpg"),
+        window: { w: 299, h: 437 },
+        media: { w: 450, h: 450, x: -65, y: 0 },
+      },
+      patch: {
+        src: asset("/videos/technology/structure-patch.mp4"),
+        poster: asset("/videos/technology/structure-patch-poster.jpg"),
+        window: { w: 440, h: 439 },
+        media: { w: 440, h: 440, x: 0, y: 0 },
+      },
+      contact: {
+        src: asset("/videos/technology/structure-contact.mp4"),
+        poster: asset("/videos/technology/structure-contact-poster.jpg"),
+        window: { w: 440, h: 439 },
+        media: { w: 440, h: 440, x: 0, y: 0 },
+      },
+    },
+    /**
+     * Exploration stages, in order: 00 assembled → PATCH → DEVICE → CONTACT.
+     * `time` = where that stage's video pauses, measured from the footage (ffmpeg freezedetect):
+     *  device 0     — first frame, fully assembled (Figma default frame: DEVICE copy, DEVICE button active)
+     *  patch  3.3 s — device seated on the patch (motion settles at 3.267 s)
+     *  device 3.1 s — fully exploded (hold 3.067–4.100 s)
+     *  contact 2.9 s — device docked in the cradle (motion settles at 2.833 s)
      */
     stages: [
-      { key: "default", tab: "device", copy: "device", time: null as number | null, poster: asset("/images/technology/structure-device-poster.png") },
-      { key: "patch", tab: "patch", copy: "patch", time: null as number | null, poster: asset("/images/technology/structure-patch-poster.png") },
-      { key: "device", tab: "device", copy: "device", time: null as number | null, poster: asset("/images/technology/structure-device-poster.png") },
-      { key: "contact", tab: "contact", copy: "contact", time: null as number | null, poster: asset("/images/technology/structure-contact-poster.png") },
+      { key: "default", tab: "device", copy: "device", video: "device", time: 0 },
+      { key: "patch", tab: "patch", copy: "patch", video: "patch", time: 3.3 },
+      { key: "device", tab: "device", copy: "device", video: "device", time: 3.1 },
+      { key: "contact", tab: "contact", copy: "contact", video: "contact", time: 2.9 },
     ],
-    /**
-     * ORIGINAL RUBA product-disassembly video (Figma layer "RUBA_Device Video03 1", 3872:46239).
-     * MISSING: not in the repository and not exportable through the Figma API (video fill).
-     * To enable scroll scrubbing: run `node scripts/prepare-structure-video.mjs <original.mp4>`,
-     * which writes public/videos/ruba-structure.mp4 + poster and prints the four stage
-     * timestamps; then set `src`, `poster` and each stage `time` above.
-     * Until then the section keeps its current poster-image behaviour (same controls).
-     */
-    video: {
-      src: "",
-      poster: "",
-    },
   },
   microcurrent: {
     title: "Microcurrent Technology",
@@ -89,13 +107,15 @@ export const technology = {
     ],
     image: asset("/images/technology/microcurrent-devices.png"),
     /**
-     * ORIGINAL RUBA microcurrent activation video (Figma layer "hf_20261129_141523_7dbe…", 3872:46236).
-     * MISSING: not in the repository and not exportable through the Figma API (video fill).
-     * Add it as public/videos/ruba-microcurrent.mp4 and set
-     * `src: asset("/videos/ruba-microcurrent.mp4")`. Until then the existing image + flow rings are used.
+     * Original microcurrent activation video (Figma "hf_20261129_141523_7dbe…", 3872:46236), 1280 × 720,
+     * shown full-frame in the 991 × 557 slot. Plays from 0 when switched ON; on repeat it returns to
+     * `loopFrom` (a keyframe where the current is already flowing, measured as the closest match to the
+     * last frame) so the loop has no visible jump back to the unlit state.
      */
     video: {
-      src: "",
+      src: asset("/videos/technology/microcurrent.mp4"),
+      poster: asset("/videos/technology/microcurrent-poster.jpg"),
+      loopFrom: 4.708333,
     },
     toggle: { title: "Activate RUBA", hint: ["Click the device to explore", "the flow of microcurrents."], on: "ON", off: "OFF" },
   },
@@ -105,13 +125,15 @@ export const technology = {
     text: "When the RUBA patch is applied to the skin, microcurrents generated by the device are delivered through the patch. Human clinical testing showed improvements in skin hydration, texture, and elasticity after using RUBA.",
     image: asset("/images/technology/skin-layers.png"),
     /**
-     * ORIGINAL skin cross-section microcurrent video (Figma "hf_20261129_143532_01ca6a87…", 3872:46370).
-     * MISSING: not in the repository and not exportable through the Figma API (video fill).
-     * Add it as public/videos/ruba-skin.mp4 and set `src: asset("/videos/ruba-skin.mp4")`.
-     * Until then the existing skin-layers image is shown.
+     * Original skin cross-section video (Figma "hf_20261129_143532_01ca6a87…", 3872:46370), 1280 × 720.
+     * Figma crop: scaled to 1074 px wide, offset 106 px from the top, in the 379 px tall slot; edges fade
+     * to the background (left 0 → 35.5 %, bottom last 17 %), recovered from the Figma render.
+     * Autoplays in view; repeats from `loopFrom` (see microcurrent) for a seamless loop.
      */
     video: {
-      src: "",
+      src: asset("/videos/technology/skin.mp4"),
+      poster: asset("/videos/technology/skin-poster.jpg"),
+      loopFrom: 4.083333,
     },
     steps: [
       { n: "01", title: "Skin Contact", text: "The skin-adhering patch maintains stable contact with the skin.", image: asset("/images/technology/step-contact.png") },
