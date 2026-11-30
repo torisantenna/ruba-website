@@ -19,6 +19,17 @@ import { useSeamlessLoop } from "./useSeamlessLoop";
  */
 const M = t.microcurrent;
 
+/** Soft-edge mask: the outer few % of the frame fade into the identical section colour, so no
+ * edge can show even where a browser's video colour conversion differs by a level or two. */
+const FEATHER = {
+  WebkitMaskImage:
+    "linear-gradient(to right, transparent 0, #000 4%, #000 96%, transparent 100%), linear-gradient(to bottom, transparent 0, #000 6%, #000 94%, transparent 100%)",
+  WebkitMaskComposite: "source-in",
+  maskImage:
+    "linear-gradient(to right, transparent 0, #000 4%, #000 96%, transparent 100%), linear-gradient(to bottom, transparent 0, #000 6%, #000 94%, transparent 100%)",
+  maskComposite: "intersect",
+} as const;
+
 export function MicrocurrentActivation() {
   const [active, setActive] = useState(false);
   const [videoFailed, setVideoFailed] = useState(false);
@@ -48,16 +59,19 @@ export function MicrocurrentActivation() {
   const toggle = () => setActive((a) => !a);
 
   return (
-    <div className="relative mt-10 overflow-hidden rounded-[24px] bg-[#7c6656]">
+    <>
+      {/* Product — Figma 3872:46236, 991 × 557 at (222, 238) of the 1440 × 855 band. No radius, no card:
+          the video's background is the section colour and its edges are feathered, so there is no seam
+          in either state (paused poster/first frame or playing). */}
       <button
         type="button"
         onClick={toggle}
         aria-pressed={active}
         aria-label={active ? "Turn RUBA off" : "Activate RUBA"}
-        className="relative block w-full cursor-pointer"
+        className="relative mt-8 block w-full cursor-pointer xl:absolute xl:left-[15.417%] xl:top-[27.836%] xl:mt-0 xl:w-[68.819%]"
         data-testid="mc-product"
       >
-        <div className="relative mx-auto aspect-[991/557] w-full max-w-[991px]">
+        <div className="relative aspect-[991/557] w-full" style={FEATHER}>
           {useVideo ? (
             <video
               ref={videoRef}
@@ -93,41 +107,48 @@ export function MicrocurrentActivation() {
         )}
       </button>
 
-      {/* Bottom-left switch — Figma component "Group" (100 × 44) */}
-      <button
-        type="button"
-        role="switch"
-        aria-checked={active}
-        aria-label="Activate RUBA"
-        onClick={toggle}
-        data-testid="mc-switch"
-        className={`absolute bottom-5 left-5 h-[44px] w-[100px] rounded-full transition-colors duration-300 md:bottom-[40px] md:left-[40px] ${
-          active ? "bg-rose" : "bg-[#e8e2dc]"
-        }`}
-      >
-        <span
-          aria-hidden
-          className={`absolute top-[6px] size-[32px] rounded-full bg-white shadow-[0_1px_3px_rgb(0_0_0/0.12)] transition-[left] duration-300 ease-[var(--ease-premium)] ${
-            active ? "left-[62px]" : "left-[6px]"
-          }`}
-        />
-        <span
-          aria-hidden
-          className={`absolute top-1/2 -translate-y-1/2 font-nav text-[12px] leading-none transition-colors duration-300 ${
-            active ? "left-[15px] text-white" : "left-[61px] text-[#786857]"
+      {/* Bottom row: stacked below 1280, placed in the band corners above (static wrapper → the
+          switch and label position against the band). */}
+      <div className="mt-6 flex items-end justify-between gap-6 xl:static xl:mt-0 xl:block">
+        {/* Bottom-left switch — Figma component "Group" 3872:46296 (100 × 44), x 110, 50 from the bottom */}
+        <button
+          type="button"
+          role="switch"
+          aria-checked={active}
+          aria-label="Activate RUBA"
+          onClick={toggle}
+          data-testid="mc-switch"
+          className={`relative z-10 h-[44px] w-[100px] shrink-0 rounded-full transition-colors duration-300 xl:absolute xl:bottom-[5.848%] xl:left-[7.639%] ${
+            active ? "bg-rose" : "bg-[#e8e2dc]"
           }`}
         >
-          {active ? M.toggle.on : M.toggle.off}
-        </span>
-      </button>
+          <span
+            aria-hidden
+            className={`absolute top-[6px] size-[32px] rounded-full bg-white shadow-[0_1px_3px_rgb(0_0_0/0.12)] transition-[left] duration-300 ease-[var(--ease-premium)] ${
+              active ? "left-[62px]" : "left-[6px]"
+            }`}
+          />
+          <span
+            aria-hidden
+            className={`absolute top-1/2 -translate-y-1/2 font-nav text-[12px] leading-none transition-colors duration-300 ${
+              active ? "left-[15px] text-white" : "left-[61px] text-[#786857]"
+            }`}
+          >
+            {active ? M.toggle.on : M.toggle.off}
+          </span>
+        </button>
 
-      <div className="pointer-events-none absolute bottom-5 right-5 max-w-[240px] text-right leading-[1.55] text-white md:bottom-[40px] md:right-[40px] md:max-w-[260px]">
-        <p style={{ fontFamily: 'Inter, "DM Sans Variable", ui-sans-serif, system-ui, sans-serif' }} className="text-[18px] font-medium md:text-[22.354px]">{M.toggle.title}</p>
-        <p className="mt-1 text-[14px] text-white/90 md:mt-[14.9px] md:text-[18.629px]">
-          {M.toggle.hint[0]} <br className="hidden md:block" />
-          {M.toggle.hint[1]}
-        </p>
+        {/* Figma 3872:46293 — right 108, 50 from the bottom */}
+        <div className="pointer-events-none relative z-10 flex flex-col items-end gap-1 text-right leading-[1.55] text-white md:gap-[14.903px] xl:absolute xl:bottom-[5.848%] xl:right-[7.5%]">
+          <p style={{ fontFamily: 'Inter, "DM Sans Variable", ui-sans-serif, system-ui, sans-serif' }} className="text-[18px] font-medium md:text-[22.354px]">
+            {M.toggle.title}
+          </p>
+          <p className="text-[14px] text-white/80 md:w-[238px] md:text-[18.629px]">
+            {M.toggle.hint[0]} <br className="hidden md:block" />
+            {M.toggle.hint[1]}
+          </p>
+        </div>
       </div>
-    </div>
+    </>
   );
 }
