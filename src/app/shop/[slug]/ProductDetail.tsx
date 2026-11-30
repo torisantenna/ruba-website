@@ -1,6 +1,6 @@
 "use client";
 
-import Image from "next/image";
+import Image from "@/components/ui/ResponsiveImage";
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { findProduct, products } from "@/data/products";

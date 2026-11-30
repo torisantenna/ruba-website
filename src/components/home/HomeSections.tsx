@@ -1,43 +1,68 @@
 "use client";
 
-import Image from "next/image";
+import Image from "@/components/ui/ResponsiveImage";
 import Link from "next/link";
-import { useState } from "react";
+import { useState, type CSSProperties } from "react";
 import { home } from "@/content/home";
 import { faqAnswerPending, faqs, homeFaqMap } from "@/content/faq";
 import { findProduct } from "@/data/products";
 import { formatPrice } from "@/config/markets";
 import { useStore } from "@/lib/store";
 import { useCarousel } from "@/lib/useCarousel";
-import { Pager } from "@/components/ui/Pager";
+import { Pager, PlayPauseGlyph } from "@/components/ui/Pager";
 import { ChevronDown, PlayIcon, QuoteIcon, StarIcon } from "@/components/icons";
 import { SampleFlag } from "@/components/ui/SampleFlag";
 
 /* ───────── 1. Hero — Figma 3872:43904, 1440 × 730 ───────── */
 export function HomeHero() {
   const { hero } = home;
+  const slides = hero.slides;
+  const c = useCarousel(slides.length, { autoplay: 5000 });
+  // Cross-fade without a blank frame: the incoming slide fades in ABOVE the outgoing one,
+  // which stays fully opaque underneath until the fade completes.
+  const [shown, setShown] = useState({ current: 0, previous: 0 });
+  if (shown.current !== c.index) setShown({ current: c.index, previous: shown.current });
+  const s = slides[c.index];
   return (
-    <section aria-labelledby="hero-title" className="relative isolate h-[620px] overflow-hidden md:h-[730px]">
-      <Image
-        src={hero.image.src}
-        alt={hero.image.alt}
-        fill
-        priority
-        sizes="100vw"
-        className="-z-10 object-cover object-[62%_center] md:object-center"
-      />
+    <section
+      aria-labelledby="hero-title"
+      aria-roledescription="carousel"
+      className="relative isolate h-[620px] overflow-hidden md:h-[730px]"
+      {...c.bind}
+    >
+      {slides.map((sl, i) => {
+        const isCurrent = i === shown.current;
+        const isPrevious = i === shown.previous && !isCurrent;
+        return (
+          <Image
+            key={sl.image}
+            src={sl.image}
+            alt={isCurrent ? sl.alt : ""}
+            aria-hidden={!isCurrent}
+            fill
+            priority={i === 0}
+            loading={i === 0 ? undefined : "eager"}
+            fetchPriority={i === 0 ? undefined : "low"}
+            sizes="100vw"
+            className={`object-cover ${sl.position} md:object-center transition-opacity duration-[800ms] ease-in-out motion-reduce:transition-none ${
+              isCurrent ? "-z-10 opacity-100" : isPrevious ? "-z-20 opacity-100" : "-z-30 opacity-0"
+            }`}
+          />
+        );
+      })}
       {/* gradient is part of the source render; this extra layer only helps small-screen legibility */}
       <div aria-hidden className="absolute inset-0 -z-10 bg-gradient-to-b from-transparent from-50% to-hero-shade/50 md:hidden" />
       <div className="mx-auto flex h-full max-w-[1440px] items-end px-6 pb-14 md:px-[125px] md:pb-[98px]">
-        <div className="text-cream">
+        <div key={c.index} className="hero-text-in text-cream" aria-live={c.running ? "off" : "polite"}>
           <h1 id="hero-title" className="font-display text-[40px] font-semibold leading-[1.1] md:text-[64px] md:leading-normal">
-            {hero.title}
+            {s.title}
           </h1>
-          <p className="mt-2 text-[18px] leading-[1.55] md:text-[24px]">{hero.subtitle}</p>
+          <p className="mt-2 text-[18px] leading-[1.55] md:text-[24px]">{s.subtitle}</p>
         </div>
         <Link
           href={hero.deviceCard.href}
-          className="group ml-auto hidden h-[246px] w-[242px] shrink-0 flex-col items-center justify-center gap-[5px] rounded-[16px] border border-white/25 bg-gradient-to-b from-[rgb(35_29_25/0.1)] to-[rgb(137_114_97/0.1)] backdrop-blur-[6px] transition-transform duration-500 hover:-translate-y-1 lg:flex xl:mr-[-13px]"
+          aria-label={`${hero.deviceCard.label} — shop all RUBA kits`}
+          className="group ml-auto hidden h-[246px] w-[242px] shrink-0 cursor-pointer flex-col items-center justify-center gap-[5px] rounded-[16px] border border-white/25 bg-gradient-to-b from-[rgb(35_29_25/0.1)] to-[rgb(137_114_97/0.1)] backdrop-blur-[6px] transition-[transform,border-color] duration-500 hover:-translate-y-1 hover:border-white/45 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white lg:flex xl:mr-[-13px]"
         >
           <Image
             src={hero.deviceCard.image}
@@ -48,6 +73,37 @@ export function HomeHero() {
           />
           <span className="text-[24px] font-semibold tracking-[1.92px] text-white">{hero.deviceCard.label}</span>
         </Link>
+      </div>
+      <div
+        role="group"
+        aria-label="Hero slides"
+        className="absolute bottom-3 left-1/2 z-10 flex -translate-x-1/2 items-center gap-[2px] md:bottom-8"
+      >
+        {slides.map((sl, i) => (
+          <button
+            key={sl.image}
+            type="button"
+            onClick={() => c.go(i)}
+            aria-label={`Show slide ${i + 1} of ${slides.length}: ${sl.title}`}
+            aria-current={i === c.index ? "true" : undefined}
+            className="grid h-6 place-items-center px-[5px]"
+          >
+            <span
+              className={`block h-[6px] rounded-full bg-white transition-[width,opacity] duration-500 ease-in-out ${
+                i === c.index ? "w-6 opacity-100" : "w-[6px] opacity-50 hover:opacity-80"
+              }`}
+            />
+          </button>
+        ))}
+        <button
+          type="button"
+          onClick={c.togglePlay}
+          aria-label={c.playing ? "Pause hero slideshow" : "Play hero slideshow"}
+          aria-pressed={!c.playing}
+          className="ml-1 grid size-6 place-items-center text-white opacity-60 transition-opacity hover:opacity-100 focus-visible:opacity-100"
+        >
+          <PlayPauseGlyph playing={c.playing} />
+        </button>
       </div>
     </section>
   );
@@ -69,7 +125,7 @@ export function DeviceIntro() {
               fill
               sizes="(min-width: 1024px) 626px, 100vw"
               aria-hidden={i !== c.index}
-              className={`object-cover transition-opacity duration-700 ${i === c.index ? "opacity-100" : "opacity-0"}`}
+              className={`object-cover transition-opacity duration-[600ms] ease-in-out motion-reduce:transition-none ${i === c.index ? "opacity-100" : "opacity-0"}`}
             />
           ))}
         </div>
@@ -103,27 +159,66 @@ export function DeviceIntro() {
         label="device"
         tone="light"
         arrows={false}
+        playing={c.playing}
+        onTogglePlay={c.togglePlay}
       />
     </section>
   );
 }
 
 /* ───────── 3. RUBA in everyday life ───────── */
+/** Upper indicator geometry (Figma): 119px line, 24px gap around the line, 16px between numbers. */
+const LINE_W = 119;
+const NUM_W = 20.4; // rendered width of a two-digit label at 16px (measured from the original layout)
 export function EverydayLife() {
   const { everyday } = home;
-  const c = useCarousel(everyday.slides.length);
+  const count = everyday.slides.length;
+  // ONE source of truth for the active slide: upper indicator, track, dots, arrows, autoplay, swipe.
+  const c = useCarousel(count, { autoplay: 4000 });
+
+  // Track position: identical to the index, except that last → first slides forward onto a
+  // clone of slide 1 and then snaps back without animation (seamless infinite loop).
+  const [track, setTrack] = useState({ index: 0, pos: 0, animate: true });
+  if (track.index !== c.index) {
+    const wrapsForward = track.index === count - 1 && c.index === 0 && count > 1;
+    setTrack({ index: c.index, pos: wrapsForward ? count : c.index, animate: true });
+  }
+  const slides = [...everyday.slides, everyday.slides[0]];
+
   return (
     <section aria-labelledby="everyday-title" className="bg-ivory">
       <div className="container-site grid gap-10 py-16 md:py-[72px] lg:grid-cols-[1fr_697px] lg:gap-0">
         <div className="flex flex-col justify-between lg:pb-[46px]">
-          <div className="flex items-center gap-6 text-[16px]" aria-hidden>
-            <span className="text-point">{everyday.eyebrow}</span>
-            <span className="h-px w-[119px] bg-point/60" />
-            <span className="flex gap-4 text-point/60">
-              {everyday.counter.map((n) => (
-                <span key={n}>{n}</span>
-              ))}
-            </span>
+          <div className="flex items-center text-[16px]">
+            <span className="mr-6 text-point">{everyday.eyebrow}</span>
+            <div role="group" aria-label="Everyday moments slides" className="contents">
+              {everyday.counter.map((n, i) => {
+                const active = i === c.index;
+                const gap = i === 0 ? 0 : active || i - 1 === c.index ? 24 : 16;
+                return (
+                  <button
+                    key={n}
+                    type="button"
+                    onClick={() => c.go(i)}
+                    aria-label={`Go to everyday moments slide ${i + 1}`}
+                    aria-current={active ? "true" : undefined}
+                    style={{ width: active ? LINE_W : NUM_W, marginLeft: gap } as CSSProperties}
+                    className={`relative h-6 ${active ? "min-w-0 shrink" : "shrink-0"} text-point/60 transition-[width,margin] duration-[400ms] ease-in-out hover:text-point motion-reduce:transition-none`}
+                  >
+                    <span
+                      aria-hidden
+                      className={`absolute inset-y-0 left-0 flex items-center transition-opacity duration-[400ms] ease-in-out ${active ? "opacity-0" : "opacity-100"}`}
+                    >
+                      {n}
+                    </span>
+                    <span
+                      aria-hidden
+                      className={`absolute left-0 top-1/2 h-px w-full bg-point/60 transition-opacity duration-[400ms] ease-in-out ${active ? "opacity-100" : "opacity-0"}`}
+                    />
+                  </button>
+                );
+              })}
+            </div>
           </div>
           <div className="text-heading">
             <h2 id="everyday-title" className="font-display text-[40px] font-semibold leading-[1.3] md:text-[52px]">
@@ -135,45 +230,68 @@ export function EverydayLife() {
           </div>
         </div>
         <div aria-roledescription="carousel" aria-label="Everyday moments" {...c.bind}>
-          <div className="grid grid-cols-1 gap-8 sm:grid-cols-2" aria-live="polite">
-            {everyday.slides[c.index].map((card) => (
-              <article
-                key={card.title}
-                className="group relative aspect-[332/412] overflow-hidden rounded-[16px] text-cream"
-              >
-                <Image
-                  src={card.src}
-                  alt=""
-                  fill
-                  sizes="(min-width: 640px) 333px, 100vw"
-                  className="object-cover transition-transform duration-700 group-hover:scale-[1.03]"
-                />
-                {!("baked" in card) && (
-                  <div aria-hidden className="absolute inset-0 bg-gradient-to-b from-transparent from-[46%] to-hero-shade" />
-                )}
-                <span aria-hidden className="absolute right-[20px] top-[11px] font-nav text-[30px] leading-[1.3]">
-                  ↗
-                </span>
-                <PlayIcon aria-hidden className="absolute left-1/2 top-[44.6%] size-[38px] -translate-x-1/2 opacity-90" />
-                <div className="absolute inset-x-[29px] bottom-[29px]">
-                  <h3 className="text-[36px] font-semibold leading-normal md:text-[42px]">{card.title}</h3>
-                  <p className="mt-2 text-[16px] leading-[1.3]">
-                    {card.text[0]}
-                    <br />
-                    {card.text[1]}
-                  </p>
-                </div>
-              </article>
-            ))}
+          <div className="overflow-hidden" aria-live={c.running ? "off" : "polite"}>
+            <div
+              className={`flex ${track.animate ? "transition-transform duration-[600ms] ease-in-out" : ""} motion-reduce:transition-none`}
+              style={{ transform: `translateX(-${track.pos * 100}%)` }}
+              onTransitionEnd={(e) => {
+                if (e.target === e.currentTarget && track.pos === count) setTrack({ index: 0, pos: 0, animate: false });
+              }}
+            >
+              {slides.map((slide, si) => {
+                const hidden = si !== track.pos;
+                return (
+                  <div
+                    key={si}
+                    aria-hidden={hidden}
+                    inert={hidden}
+                    className="grid w-full shrink-0 grid-cols-1 gap-8 sm:grid-cols-2"
+                  >
+                    {slide.map((card) => (
+                      <article
+                        key={card.title}
+                        className="group relative aspect-[332/412] overflow-hidden rounded-[16px] text-cream"
+                      >
+                        <Image
+                          src={card.src}
+                          alt=""
+                          fill
+                          loading="eager"
+                          sizes="(min-width: 640px) 333px, 100vw"
+                          className="object-cover transition-transform duration-700 group-hover:scale-[1.03]"
+                        />
+                        {!("baked" in card) && (
+                          <div aria-hidden className="absolute inset-0 bg-gradient-to-b from-transparent from-[46%] to-hero-shade" />
+                        )}
+                        <span aria-hidden className="absolute right-[20px] top-[11px] font-nav text-[30px] leading-[1.3]">
+                          ↗
+                        </span>
+                        <PlayIcon aria-hidden className="absolute left-1/2 top-[44.6%] size-[38px] -translate-x-1/2 opacity-90" />
+                        <div className="absolute inset-x-[29px] bottom-[29px]">
+                          <h3 className="text-[36px] font-semibold leading-normal md:text-[42px]">{card.title}</h3>
+                          <p className="mt-2 text-[16px] leading-[1.3]">
+                            {card.text[0]}
+                            <br />
+                            {card.text[1]}
+                          </p>
+                        </div>
+                      </article>
+                    ))}
+                  </div>
+                );
+              })}
+            </div>
           </div>
           <Pager
             className="mt-5 justify-center sm:-ml-[3px]"
-            count={everyday.slides.length}
+            count={count}
             index={c.index}
             onPrev={c.prev}
             onNext={c.next}
             onSelect={c.go}
             label="everyday moments"
+            playing={c.playing}
+            onTogglePlay={c.togglePlay}
           />
         </div>
       </div>
@@ -210,7 +328,16 @@ export function KitLineup() {
                       alt={k.alt}
                       fill
                       sizes="(min-width: 1024px) 281px, 50vw"
-                      className="object-cover transition-transform duration-700 group-hover:scale-[1.04]"
+                      className="object-cover transition-opacity duration-[350ms] ease-in-out group-hover:opacity-0"
+                    />
+                    {/* kit composition — revealed on hover only (Tailwind v4 hover = @media (hover: hover), so never sticky on touch) */}
+                    <Image
+                      src={k.hover}
+                      alt=""
+                      aria-hidden
+                      fill
+                      sizes="(min-width: 1024px) 281px, 50vw"
+                      className="object-cover opacity-0 transition-opacity duration-[350ms] ease-in-out group-hover:opacity-100"
                     />
                   </div>
                   <div className="flex items-baseline justify-between gap-2 px-[17px] pb-[19px] pt-[19px] text-ink-soft">
@@ -232,7 +359,7 @@ export function KitLineup() {
 /* ───────── 5. Everyday routine, visible change ───────── */
 export function ResultsCarousel() {
   const { results } = home;
-  const c = useCarousel(results.slides.length);
+  const c = useCarousel(results.slides.length, { autoplay: 6000 });
   const s = results.slides[c.index];
   return (
     <section aria-labelledby="results-title" className="bg-ivory" {...c.bind}>
@@ -246,21 +373,32 @@ export function ResultsCarousel() {
           className="mt-8 grid items-center gap-8 md:mt-[34px] lg:grid-cols-[626px_1fr] lg:gap-[54px]"
           aria-roledescription="carousel"
           aria-label="Clinical before and after"
-          aria-live="polite"
+          aria-live={c.running ? "off" : "polite"}
         >
-          <figure className="relative grid grid-cols-2 overflow-hidden rounded-[16px]">
-            <Image src={s.before} alt={`Before: ${s.alt}`} width={313} height={327} className="h-auto w-full" />
-            <Image src={s.after} alt={`After 4 weeks: ${s.alt}`} width={313} height={327} className="h-auto w-full" />
+          <figure className="relative grid overflow-hidden rounded-[16px]">
+            {/* all slides share one grid cell and cross-fade (700ms); layout size is unchanged */}
+            {results.slides.map((sl, i) => (
+              <div
+                key={sl.before}
+                aria-hidden={i !== c.index}
+                className={`col-start-1 row-start-1 grid grid-cols-2 transition-opacity duration-[700ms] ease-in-out motion-reduce:transition-none ${
+                  i === c.index ? "relative z-[1] opacity-100" : "opacity-0"
+                }`}
+              >
+                <Image src={sl.before} alt={i === c.index ? `Before: ${sl.alt}` : ""} width={313} height={327} sizes="(min-width: 1024px) 313px, 50vw" className="h-auto w-full" />
+                <Image src={sl.after} alt={i === c.index ? `After 4 weeks: ${sl.alt}` : ""} width={313} height={327} sizes="(min-width: 1024px) 313px, 50vw" className="h-auto w-full" />
+              </div>
+            ))}
             <figcaption className="contents">
-              <span className="absolute bottom-4 left-[25%] -translate-x-1/2 rounded-full bg-cream px-5 py-[5px] text-[12px] font-semibold text-heading">
+              <span className="absolute z-[2] bottom-4 left-[25%] -translate-x-1/2 rounded-full bg-cream px-5 py-[5px] text-[12px] font-semibold text-heading">
                 BEFORE
               </span>
-              <span className="absolute bottom-4 left-[75%] -translate-x-1/2 rounded-full bg-ink-soft px-5 py-[5px] text-[12px] font-semibold text-white">
+              <span className="absolute z-[2] bottom-4 left-[75%] -translate-x-1/2 rounded-full bg-ink-soft px-5 py-[5px] text-[12px] font-semibold text-white">
                 AFTER 4 WEEKS
               </span>
             </figcaption>
           </figure>
-          <div className="text-heading">
+          <div key={c.index} className="fade-in-700 text-heading">
             <p className="text-[16px] font-medium">{s.eyebrow}</p>
             <h3 className="font-display mt-2 text-[28px] font-semibold leading-normal md:text-[36px]">{s.title}</h3>
             <p className="mt-4 text-[18px] leading-[1.55] md:text-[24px]">
@@ -280,6 +418,8 @@ export function ResultsCarousel() {
           onNext={c.next}
           onSelect={c.go}
           label="results"
+          playing={c.playing}
+          onTogglePlay={c.togglePlay}
         />
       </div>
     </section>

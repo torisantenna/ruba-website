@@ -1,6 +1,6 @@
 "use client";
 
-import Image from "next/image";
+import Image from "@/components/ui/ResponsiveImage";
 import Link from "next/link";
 import { useState } from "react";
 import { formatPrice, markets, type MarketCode } from "@/config/markets";

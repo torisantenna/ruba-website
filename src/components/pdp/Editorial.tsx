@@ -1,6 +1,6 @@
 "use client";
 
-import Image from "next/image";
+import Image from "@/components/ui/ResponsiveImage";
 import type { CSSProperties, ReactNode } from "react";
 import { editorial as e, outcomes, study, type OutcomeKey } from "@/content/pdp";
 import { SampleFlag } from "@/components/ui/SampleFlag";

@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import Image from "next/image";
+import Image from "@/components/ui/ResponsiveImage";
 import { notice as n } from "@/content/support";
 import { SupportHeader } from "@/components/support/SupportHeader";
 
