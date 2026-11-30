@@ -136,8 +136,14 @@ export function SignIn() {
                 </p>
               )}
             </div>
-            <p id="signin-demo-note" className="rounded-[12px] bg-[#f6ece5] px-4 py-3 text-[12.5px] leading-[1.55] text-text-2">
-              {t.demoNote}
+            <p id="signin-demo-note" className="rounded-[12px] bg-[#f6ece5] px-4 py-3 text-[12.5px] leading-[1.55] text-text-2 max-md:text-[13px]">
+              {/* Phones: one point per paragraph (how to sign in · where data lives · password safety). Desktop: one block as before. */}
+              <span className="max-md:hidden">{t.demoNote}</span>
+              {t.demoNote.split(/(?<=[.。])\s*/).filter(Boolean).map((s, i) => (
+                <span key={i} className={`block md:hidden ${i ? "mt-2" : ""}`}>
+                  {s}
+                </span>
+              ))}
             </p>
             <button type="submit" disabled={busy} className={`pill h-[52px] w-full text-[16px] disabled:opacity-60 ${gradientBtn}`}>
               {busy ? t.signingIn : t.continue}
