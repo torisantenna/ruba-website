@@ -189,6 +189,7 @@ export const zhTW: Record<string, string> = {
   "How It Works on Skin": "作用於肌膚的原理",
   "On this page": "本頁內容",
   "Discover the technology behind RUBA, one layer at a time": "一層一層，認識 RUBA 背後的技術",
+  "CLICK TO EXPLORE": "點擊探索",
   "SCROLL TO EXPLORE · CLICK TO SWITCH": "滾動探索 · 點擊切換",
   "Reset": "重設",
   "DEVICE": "主機",
