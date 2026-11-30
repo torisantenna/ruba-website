@@ -473,31 +473,37 @@ function Devices() {
           })}
         </ul>
         <div className="mt-5 grid gap-4 md:grid-cols-2">
+          {/* Figma 3872:50811 — 402.9 × 130, r16, 111.7° #916559 33.9% → #674439; image slot 152.65 × 130 r16; text at x 176.6 / y 17 */}
           <button
             type="button"
             onClick={() => setOpen(true)}
-            className="group flex overflow-hidden rounded-[16px] bg-[linear-gradient(90deg,#9a7766,#6f4c3c)] text-left text-white"
+            className="flex min-h-[130px] overflow-hidden rounded-[16px] bg-[linear-gradient(111.74deg,#916559_33.879%,#674439_100.02%)] text-left md:aspect-[402.9/130]"
           >
-            <span className="relative w-[38%] shrink-0">
-              <Image src={asset("/images/passport/device-starter.png")} alt="" fill sizes="160px" className="object-cover transition-transform duration-700 group-hover:scale-105" />
+            <span className="relative w-[37.89%] shrink-0 overflow-hidden rounded-[16px]">
+              <Image src={asset("/images/passport/register-cradle.png")} alt="" fill sizes="153px" className="object-cover" />
             </span>
-            <span className="p-5">
-              <span className="block text-[19px] font-medium">{t.registerTitle}</span>
-              <span className="mt-1 block text-[12px] text-white/85">{t.registerText}</span>
-              <span className="mt-3 inline-flex items-center gap-1 text-[12px] font-semibold">
-                {t.registerNow} <Icon.arrow className="size-4" />
+            <span className="flex flex-col gap-[8px] py-[17px] pl-[24px] pr-4">
+              <span className="flex flex-col gap-[4px] text-[#f9f3ed]">
+                <span className="text-[20px] font-medium leading-normal">{t.registerTitle}</span>
+                <span className="max-w-[150px] text-[12px] leading-normal">{t.registerText}</span>
+              </span>
+              <span className="inline-flex items-center gap-[8px] text-[12px] font-medium leading-normal text-white">
+                {t.registerNow} <svg aria-hidden viewBox="0 0 16 11" fill="none" className="h-[10.66px] w-[16px]"><path d="M0.5 5.33h14.5M10.17 0.5l4.83 4.83-4.83 4.83" stroke="currentColor" strokeWidth="1.1" strokeLinecap="round" strokeLinejoin="round" /></svg>
               </span>
             </span>
           </button>
-          <Link href="/support/how-to-use" className="group flex overflow-hidden rounded-[16px] bg-cream text-left">
-            <span className="relative w-[38%] shrink-0">
-              <Image src={asset("/images/pdp/intro-device.png")} alt="" fill sizes="160px" className="object-cover transition-transform duration-700 group-hover:scale-105" />
+          {/* Figma 3872:50800 — #fff4ed, r16; text #281a13 at x 176.6 / y 17, gap 12; CTA #573828 r8, px20 py5, 10px */}
+          <Link href="/support/how-to-use" className="flex min-h-[130px] overflow-hidden rounded-[16px] bg-[#fff4ed] text-left md:aspect-[402.9/130]">
+            <span className="relative w-[37.89%] shrink-0 overflow-hidden rounded-[16px]">
+              <Image src={asset("/images/passport/device-guide.png")} alt="" fill sizes="153px" className="object-cover" />
             </span>
-            <span className="p-5">
-              <span className="block text-[19px] font-medium text-heading">{t.guideTitle}</span>
-              <span className="mt-1 block text-[12px] text-text-2">{t.guideText}</span>
-              <span className="mt-3 inline-flex items-center gap-1 rounded-full bg-[#5a3d2e] px-3 py-1 text-[11px] text-white">
-                {t.guideCta} <Icon.arrow className="size-3.5" />
+            <span className="flex flex-col items-start gap-[12px] py-[17px] pl-[24px] pr-4">
+              <span className="flex flex-col gap-[4px] text-[#281a13]">
+                <span className="text-[20px] font-medium leading-normal">{t.guideTitle}</span>
+                <span className="max-w-[150px] text-[12px] leading-normal">{t.guideText}</span>
+              </span>
+              <span className="inline-flex items-center gap-[8px] rounded-[8px] bg-[#573828] px-[20px] py-[5px] text-[10px] leading-normal text-white">
+                {t.guideCta} <svg aria-hidden viewBox="0 0 16 11" fill="none" className="h-[8px] w-[12px]"><path d="M0.5 5.33h14.5M10.17 0.5l4.83 4.83-4.83 4.83" stroke="currentColor" strokeWidth="1.1" strokeLinecap="round" strokeLinejoin="round" /></svg>
               </span>
             </span>
           </Link>
