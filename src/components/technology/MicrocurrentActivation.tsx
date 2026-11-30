@@ -3,38 +3,34 @@
 import Image from "next/image";
 import { useEffect, useRef, useState } from "react";
 import { technology as t } from "@/content/technology";
+import { useSeamlessLoop } from "./useSeamlessLoop";
 
 /**
- * Microcurrent Technology — "Activate RUBA" (Figma 3872:46236 visual, 3872:46296 switch,
+ * Microcurrent Technology — "Activate RUBA" (Figma 3872:46236 video, 3872:46296 switch,
  * 3872:46293 label).
  *
  * One `active` state, toggled by the bottom-left switch OR by clicking the product visual.
  *  OFF (default): video paused on its first frame (currentTime = 0), nothing autoplays.
- *  ON: video.play(), looping and muted, until switched off → pause + rewind to frame 0.
+ *  ON: video.play(), muted, looping seamlessly (see useSeamlessLoop) until switched off.
+ *  OFF again: pause + rewind to frame 0.
  *
- * Independent of the other Technology videos. Until the original MP4 is configured in
- * `content/technology.ts`, the existing image + flow rings are used with the same state.
+ * Independent of the other Technology videos. If the video cannot load, the original still
+ * image + flow rings are used with the same state.
  */
 const M = t.microcurrent;
 
 export function MicrocurrentActivation() {
   const [active, setActive] = useState(false);
   const [videoFailed, setVideoFailed] = useState(false);
-  const [frameReady, setFrameReady] = useState(false);
   const videoRef = useRef<HTMLVideoElement>(null);
   const useVideo = Boolean(M.video.src) && !videoFailed;
 
-  // the first frame may already be decoded before hydration attaches onLoadedData
-  useEffect(() => {
-    const v = videoRef.current;
-    if (v && v.readyState >= 2) setFrameReady(true);
-  }, [useVideo]);
+  useSeamlessLoop(videoRef, M.video.loopFrom, useVideo && active);
 
   useEffect(() => {
     const v = videoRef.current;
     if (!useVideo || !v) return;
     if (active) {
-      v.loop = true;
       const p = v.play();
       if (p) p.catch(() => setActive(false)); // blocked playback → reflect the real state
     } else {
@@ -55,13 +51,12 @@ export function MicrocurrentActivation() {
         className="relative block w-full cursor-pointer"
         data-testid="mc-product"
       >
-        <div className="relative mx-auto w-full max-w-[991px]">
-          {/* Image keeps the exact layout box; the video sits on top once its first frame is decoded. */}
-          <Image src={M.image} alt="Two RUBA devices on four-petal patches" width={991} height={557} className="h-auto w-full" />
-          {useVideo && (
+        <div className="relative mx-auto aspect-[991/557] w-full max-w-[991px]">
+          {useVideo ? (
             <video
               ref={videoRef}
               src={M.video.src}
+              poster={M.video.poster}
               muted
               playsInline
               preload="auto"
@@ -71,13 +66,14 @@ export function MicrocurrentActivation() {
               disableRemotePlayback
               aria-hidden
               tabIndex={-1}
-              onLoadedData={() => setFrameReady(true)}
               onError={() => setVideoFailed(true)}
-              className={`pointer-events-none absolute inset-0 size-full object-contain transition-opacity duration-300 ${frameReady ? "opacity-100" : "opacity-0"}`}
+              className="pointer-events-none absolute inset-0 size-full object-cover"
             />
+          ) : (
+            <Image src={M.image} alt="Two RUBA devices on four-petal patches" width={991} height={557} className="h-auto w-full" />
           )}
         </div>
-        {/* microcurrent flow rings — used with the still image until the video is supplied */}
+        {/* microcurrent flow rings — only with the still-image fallback (the video carries the flow) */}
         {!useVideo && (
           <span aria-hidden className={`pointer-events-none absolute inset-0 transition-opacity duration-500 ${active ? "opacity-100" : "opacity-0"}`}>
             {[0, 1, 2].map((i) => (

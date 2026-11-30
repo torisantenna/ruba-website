@@ -1,163 +1,233 @@
 "use client";
 
-import Image from "next/image";
 import { Fragment, useCallback, useEffect, useRef, useState } from "react";
 import { technology as t } from "@/content/technology";
 
 /**
  * Product Structure explorer — Figma 3872:46233 (default/DEVICE), 46378 (PATCH), 46523 (CONTACT).
  *
- * One interaction state (`stage`) drives the video timeline, the active button and the copy.
- * The original disassembly MP4 is scrubbed with `video.currentTime` inside requestAnimationFrame
- * (never `play()`), easing between the stage timestamps forwards and backwards.
+ * Stages: 00 assembled → PATCH → DEVICE → CONTACT. One interaction state (`stage`) drives the
+ * visible video, its timeline, the active button and the copy.
  *
- * Input:
- *  - wheel over the visual: one deliberate gesture = one stage; trackpad inertia is swallowed;
- *    at the first/last stage the page scrolls normally in that direction.
- *  - vertical swipe over the visual (touch): swipe up = next, swipe down = previous.
- *  - DEVICE / PATCH / CONTACT of RUBA buttons, and Reset (back to stage 00, frame 0).
+ * Each Figma state has its own original video (device / patch / contact). Videos are never
+ * `play()`ed: `currentTime` is eased with requestAnimationFrame, so every move can run forwards
+ * or backwards.
+ *  - same video      → scrub straight to the target time (e.g. Reset from DEVICE reassembles)
+ *  - forward, other  → cross-fade to the next video's first frame, then scrub to its stage time
+ *  - backward, other → rewind the current video to its first frame, then cross-fade to the
+ *                      previous stage's video already paused at that stage's frame
  *
- * Until the MP4 + timestamps are configured in `content/technology.ts`, the same controls drive
- * the existing poster images (see the note there).
+ * Input: wheel over the visual (one gesture = one stage; trackpad inertia swallowed; page scrolls
+ * normally past the first/last stage), vertical swipes on touch, the three buttons, and Reset.
+ *
+ * All three videos are fetched completely (blob URLs) as the section approaches the viewport, so
+ * seeking never waits on the network. Each <video> shows its first-frame poster until decoded.
  */
 
 const S = t.structure;
 type Stage = (typeof S.stages)[number];
+type VideoKey = keyof typeof S.videos;
 type CopyKey = keyof typeof S.copy;
 
 const STAGES: readonly Stage[] = S.stages;
 const LAST = STAGES.length - 1;
+const VIDEO_KEYS = Object.keys(S.videos) as VideoKey[];
+const BOX = 440; // stage box (Figma PATCH/CONTACT slot), every window is centred in it
 const WHEEL_STEP_PX = 40; // accumulated delta that counts as a deliberate gesture
 const GESTURE_GAP_MS = 220; // wheel events closer than this belong to the same gesture
 const SWIPE_PX = 40;
-const FALLBACK_LOCK_MS = 700; // poster cross-fade duration (no video)
+const FADE_MS = 280; // cross-fade between videos
+const SCRUB_RATE = 0.7; // ms of animation per ms of footage (≈1.4× real time)
 
 /** Figma sets the hint and Reset in Inter (not bundled → system fallback). */
 const INTER = 'Inter, "DM Sans Variable", ui-sans-serif, system-ui, sans-serif';
 
 const easeInOutCubic = (x: number) => (x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2);
-
-const stageTimes = STAGES.map((s) => s.time);
-const timesReady = stageTimes.every((v): v is number => typeof v === "number" && Number.isFinite(v));
-const VIDEO_CONFIGURED = Boolean(S.video.src) && timesReady;
+const pct = (v: number, of: number) => `${(v / of) * 100}%`;
 
 export function StructureExplorer() {
   const [stage, setStage] = useState(0);
-  const [videoFailed, setVideoFailed] = useState(false);
-  const [videoSrc, setVideoSrc] = useState<string | null>(null);
-  const [videoVisible, setVideoVisible] = useState(false);
-  const [aspect, setAspect] = useState<number | null>(null);
+  const [visible, setVisible] = useState<VideoKey>(STAGES[0].video as VideoKey);
+  const [sources, setSources] = useState<Partial<Record<VideoKey, string>>>({});
+  const [ready, setReady] = useState(false);
 
-  const useVideo = VIDEO_CONFIGURED && !videoFailed;
-
-  const stageRef = useRef(0);
-  const busyRef = useRef(false);
-  const rafRef = useRef<number | null>(null);
-  const lockTimer = useRef<number | null>(null);
+  const rootRef = useRef<HTMLDivElement>(null);
   const viewportRef = useRef<HTMLDivElement>(null);
-  const videoRef = useRef<HTMLVideoElement>(null);
+  const videoEls = useRef<Partial<Record<VideoKey, HTMLVideoElement | null>>>({});
+  const stageRef = useRef(0);
+  const visibleRef = useRef<VideoKey>(STAGES[0].video as VideoKey);
+  const readyRef = useRef(false);
+  const busyRef = useRef(false);
+  const runId = useRef(0);
+  const rafRef = useRef<number | null>(null);
   const reducedMotion = useRef(false);
 
   useEffect(() => {
     reducedMotion.current = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    if (S.video.src && !timesReady && process.env.NODE_ENV !== "production") {
-      console.warn("[StructureExplorer] video.src is set but stage timestamps are missing — run scripts/prepare-structure-video.mjs");
-    }
   }, []);
 
-  /* ---------- video loading: buffer the whole file so scrubbing never waits on the network ---------- */
+  /* ---------- preload: fetch all three files once the section is near ---------- */
   useEffect(() => {
-    if (!VIDEO_CONFIGURED) return;
-    let url: string | null = null;
+    const root = rootRef.current;
+    if (!root) return;
+    const urls: string[] = [];
     let cancelled = false;
-    fetch(S.video.src)
-      .then((r) => {
-        if (!r.ok) throw new Error(`HTTP ${r.status}`);
-        return r.blob();
-      })
-      .then((b) => {
-        if (cancelled) return;
-        url = URL.createObjectURL(b);
-        setVideoSrc(url);
-      })
-      .catch((err) => {
-        if (cancelled) return;
-        console.error(`[StructureExplorer] could not load ${S.video.src}:`, err);
-        setVideoFailed(true);
+    const load = () => {
+      VIDEO_KEYS.forEach((k) => {
+        fetch(S.videos[k].src)
+          .then((r) => {
+            if (!r.ok) throw new Error(`HTTP ${r.status}`);
+            return r.blob();
+          })
+          .then((b) => {
+            if (cancelled) return;
+            const url = URL.createObjectURL(b);
+            urls.push(url);
+            setSources((s) => ({ ...s, [k]: url }));
+          })
+          .catch((err) => console.error(`[StructureExplorer] could not load ${S.videos[k].src}:`, err));
       });
+    };
+    const io = new IntersectionObserver(
+      ([e]) => {
+        if (e.isIntersecting) {
+          io.disconnect();
+          load();
+        }
+      },
+      { rootMargin: "800px 0px" },
+    );
+    io.observe(root);
     return () => {
       cancelled = true;
-      if (url) URL.revokeObjectURL(url);
+      io.disconnect();
+      urls.forEach((u) => URL.revokeObjectURL(u));
     };
   }, []);
 
-  /* ---------- timeline tween ---------- */
-  const stopTween = () => {
+  /* ---------- helpers ---------- */
+  const stopRaf = useCallback(() => {
     if (rafRef.current !== null) cancelAnimationFrame(rafRef.current);
     rafRef.current = null;
-  };
-
-  const tweenTo = useCallback((target: number) => {
-    const v = videoRef.current;
-    if (!v) {
-      busyRef.current = false;
-      return;
-    }
-    stopTween();
-    v.pause();
-    const from = v.currentTime;
-    const dist = Math.abs(target - from);
-    // play at roughly the video's natural speed, clamped so short and long hops both feel deliberate
-    const duration = reducedMotion.current ? 200 : Math.min(1600, Math.max(550, dist * 1000));
-    const start = performance.now();
-    busyRef.current = true;
-
-    const frame = (now: number) => {
-      const p = Math.min(1, (now - start) / duration);
-      const desired = from + (target - from) * easeInOutCubic(p);
-      // only issue a new seek once the previous one has rendered → no backlog, no flicker
-      if (!v.seeking && Math.abs(v.currentTime - desired) > 0.001) v.currentTime = desired;
-      if (p < 1 || v.seeking || Math.abs(v.currentTime - target) > 0.001) {
-        rafRef.current = requestAnimationFrame(frame);
-      } else if (v.currentTime !== target) {
-        v.currentTime = target; // land on the exact stage frame (e.g. frame 0 on Reset)
-        rafRef.current = requestAnimationFrame(frame);
-      } else {
-        rafRef.current = null;
-        v.pause();
-        busyRef.current = false;
-      }
-    };
-    rafRef.current = requestAnimationFrame(frame);
   }, []);
 
-  /* ---------- the single state transition used by every input ---------- */
-  const goTo = useCallback(
-    (index: number) => {
-      const next = Math.max(0, Math.min(LAST, index));
-      const v = videoRef.current;
-      const alreadyThere = next === stageRef.current && (!useVideo || !v || Math.abs(v.currentTime - (stageTimes[next] as number)) < 0.01);
-      if (alreadyThere) return;
-      stageRef.current = next;
-      setStage(next);
-      if (useVideo && v && videoVisible) {
-        tweenTo(stageTimes[next] as number);
-      } else {
-        busyRef.current = true;
-        if (lockTimer.current) window.clearTimeout(lockTimer.current);
-        lockTimer.current = window.setTimeout(() => (busyRef.current = false), FALLBACK_LOCK_MS);
-      }
-    },
-    [tweenTo, useVideo, videoVisible],
-  );
-
-  useEffect(
-    () => () => {
-      stopTween();
-      if (lockTimer.current) window.clearTimeout(lockTimer.current);
-    },
+  /** Seek a (possibly hidden) video and resolve once that frame is decoded. */
+  const seek = useCallback(
+    (k: VideoKey, time: number) =>
+      new Promise<void>((resolve) => {
+        const v = videoEls.current[k];
+        if (!v || v.readyState < 1) return resolve();
+        v.pause();
+        if (Math.abs(v.currentTime - time) < 0.001 && !v.seeking) return resolve();
+        const done = () => resolve();
+        v.addEventListener("seeked", done, { once: true });
+        v.currentTime = time;
+      }),
     [],
   );
+
+  /** Ease a video's currentTime to `target`. Resolves early (false) if superseded by `id`. */
+  const scrub = useCallback(
+    (k: VideoKey, target: number, id: number) =>
+      new Promise<boolean>((resolve) => {
+        const v = videoEls.current[k];
+        if (!v) return resolve(true);
+        stopRaf();
+        v.pause();
+        const from = v.currentTime;
+        const dist = Math.abs(target - from);
+        if (dist < 0.001) return resolve(true);
+        const duration = reducedMotion.current ? 200 : Math.min(1800, Math.max(500, dist * 1000 * SCRUB_RATE));
+        const start = performance.now();
+        const frame = (now: number) => {
+          if (id !== runId.current) return resolve(false);
+          const p = Math.min(1, (now - start) / duration);
+          const desired = from + (target - from) * easeInOutCubic(p);
+          // only issue a new seek once the previous one has rendered → no backlog, no flicker
+          if (!v.seeking && Math.abs(v.currentTime - desired) > 0.001) v.currentTime = desired;
+          if (p < 1 || v.seeking || Math.abs(v.currentTime - target) > 0.001) {
+            rafRef.current = requestAnimationFrame(frame);
+          } else if (v.currentTime !== target) {
+            v.currentTime = target; // land on the exact stage frame
+            rafRef.current = requestAnimationFrame(frame);
+          } else {
+            rafRef.current = null;
+            resolve(true);
+          }
+        };
+        rafRef.current = requestAnimationFrame(frame);
+      }),
+    [stopRaf],
+  );
+
+  const wait = (ms: number) => new Promise((r) => window.setTimeout(r, ms));
+
+  const show = useCallback((k: VideoKey) => {
+    visibleRef.current = k;
+    setVisible(k);
+  }, []);
+
+  /* ---------- the single transition used by every input ---------- */
+  const goTo = useCallback((index: number) => {
+    const next = Math.max(0, Math.min(LAST, index));
+    const from = stageRef.current;
+    const target = STAGES[next];
+    const targetVideo = target.video as VideoKey;
+    const curVideo = visibleRef.current;
+    const curEl = videoEls.current[curVideo];
+    const settled = curVideo === targetVideo && (!readyRef.current || !curEl || Math.abs(curEl.currentTime - target.time) < 0.01);
+    if (next === from && settled && !busyRef.current) return;
+
+    stageRef.current = next;
+    setStage(next); // copy + active button update immediately
+    const id = ++runId.current;
+    busyRef.current = true;
+    const finish = () => {
+      if (id === runId.current) busyRef.current = false;
+    };
+
+    // videos not decoded yet: switch posters only
+    if (!readyRef.current) {
+      show(targetVideo);
+      window.setTimeout(finish, FADE_MS);
+      return;
+    }
+
+    const run = async () => {
+      if (curVideo === targetVideo) {
+        await scrub(targetVideo, target.time, id);
+      } else if (next > from) {
+        await seek(targetVideo, 0);
+        if (id !== runId.current) return;
+        show(targetVideo);
+        await scrub(targetVideo, target.time, id);
+      } else {
+        const ok = await scrub(curVideo, 0, id);
+        if (!ok) return;
+        await seek(targetVideo, target.time);
+        if (id !== runId.current) return;
+        show(targetVideo);
+        await wait(FADE_MS);
+      }
+      finish();
+    };
+    void run();
+  }, [scrub, seek, show]);
+
+  /* ---------- once every video has its first frame: park each on the right frame ---------- */
+  const decoded = useRef<Set<VideoKey>>(new Set());
+  const onLoaded = (k: VideoKey) => {
+    decoded.current.add(k);
+    if (readyRef.current || decoded.current.size < VIDEO_KEYS.length) return;
+    const cur = STAGES[stageRef.current];
+    Promise.all(VIDEO_KEYS.map((key) => seek(key, key === cur.video ? cur.time : 0))).then(() => {
+      readyRef.current = true;
+      setReady(true);
+      show(cur.video as VideoKey);
+    });
+  };
+
+  useEffect(() => () => stopRaf(), [stopRaf]);
 
   /* ---------- wheel: native listener so preventDefault works (React's is passive) ---------- */
   useEffect(() => {
@@ -264,51 +334,43 @@ export function StructureExplorer() {
   };
   const onReset = () => goTo(0);
 
-  /* ---------- first frame ready → reveal video (poster stays underneath: no black frame) ---------- */
-  const onLoadedData = () => {
-    const v = videoRef.current;
-    if (!v) return;
-    if (v.videoWidth && v.videoHeight) setAspect(v.videoWidth / v.videoHeight);
-    const t0 = stageTimes[stageRef.current] as number;
-    const reveal = () => setVideoVisible(true);
-    if (Math.abs(v.currentTime - t0) < 0.001) reveal();
-    else {
-      v.addEventListener("seeked", reveal, { once: true });
-      v.currentTime = t0;
-    }
-  };
-
   const current = STAGES[stage];
   const copy = S.copy[current.copy as CopyKey];
 
   return (
-    <div className="mt-12 grid items-center gap-10 text-left lg:mt-10 lg:grid-cols-[1fr_695px] lg:items-start lg:gap-6">
+    <div ref={rootRef} className="mt-12 grid items-center gap-10 text-left lg:mt-10 lg:grid-cols-[1fr_695px] lg:items-start lg:gap-6">
       <figure className="flex flex-col items-center">
         <div
           ref={viewportRef}
           data-testid="structure-viewport"
-          className="relative w-full overscroll-contain"
+          data-stage={current.key}
+          data-ready={ready || undefined}
+          className="relative aspect-square w-full max-w-[440px] overscroll-contain"
           aria-label="Product structure visual. Scroll or swipe to explore."
         >
-          {useVideo ? (
-            <div className="relative mx-auto w-full max-w-[299px]" style={{ aspectRatio: aspect ?? 299 / 437 }}>
-              {/* stage-00 poster underneath until the first video frame is decoded */}
-              {!videoVisible && (
-                <Image
-                  src={S.video.poster || STAGES[0].poster}
-                  alt=""
-                  aria-hidden
-                  fill
-                  sizes="299px"
-                  className="object-contain"
-                  priority
-                />
-              )}
-              {videoSrc && (
+          {VIDEO_KEYS.map((k) => {
+            const cfg = S.videos[k];
+            const on = visible === k;
+            return (
+              <div
+                key={k}
+                aria-hidden={!on}
+                className={`absolute overflow-hidden bg-white transition-opacity ease-[var(--ease-premium)] ${on ? "opacity-100" : "opacity-0"}`}
+                style={{
+                  transitionDuration: `${FADE_MS}ms`,
+                  width: pct(cfg.window.w, BOX),
+                  height: pct(cfg.window.h, BOX),
+                  left: pct((BOX - cfg.window.w) / 2, BOX),
+                  top: pct((BOX - cfg.window.h) / 2, BOX),
+                }}
+              >
                 <video
-                  ref={videoRef}
-                  src={videoSrc}
-                  poster={S.video.poster || undefined}
+                  ref={(el) => {
+                    videoEls.current[k] = el;
+                  }}
+                  data-video={k}
+                  src={sources[k]}
+                  poster={cfg.poster}
                   muted
                   playsInline
                   preload="auto"
@@ -316,31 +378,20 @@ export function StructureExplorer() {
                   disableRemotePlayback
                   controls={false}
                   loop={false}
-                  aria-label={`RUBA ${current.key === "default" ? "fully assembled" : current.key} view`}
-                  onLoadedData={onLoadedData}
-                  onError={() => setVideoFailed(true)}
-                  className={`absolute inset-0 size-full object-contain transition-opacity duration-300 ${videoVisible ? "opacity-100" : "opacity-0"}`}
+                  tabIndex={-1}
+                  onLoadedData={() => onLoaded(k)}
+                  className="absolute max-w-none object-cover"
+                  style={{
+                    width: pct(cfg.media.w, cfg.window.w),
+                    height: pct(cfg.media.h, cfg.window.h),
+                    left: pct(cfg.media.x, cfg.window.w),
+                    top: pct(cfg.media.y, cfg.window.h),
+                  }}
                 />
-              )}
-            </div>
-          ) : (
-            /* Original poster cross-fade, kept until the MP4 is supplied. */
-            <div className="relative mx-auto grid aspect-square w-full max-w-[440px] place-items-center">
-              {STAGES.map((st, i) => (
-                <Image
-                  key={st.key}
-                  src={st.poster}
-                  alt={i === stage ? `RUBA ${st.key === "default" ? "fully assembled" : st.key} view` : ""}
-                  width={440}
-                  height={440}
-                  aria-hidden={i !== stage}
-                  className={`absolute inset-0 m-auto max-h-full w-auto object-contain mix-blend-multiply transition-all duration-700 ${
-                    i === stage ? "scale-100 opacity-100" : "scale-95 opacity-0"
-                  }`}
-                />
-              ))}
-            </div>
-          )}
+              </div>
+            );
+          })}
+          <span className="sr-only">{`RUBA ${current.key === "default" ? "fully assembled" : current.key} view`}</span>
         </div>
         <figcaption style={{ fontFamily: INTER }} className="mt-[14px] text-[14px] tracking-wide text-[#b0a497] md:text-[16px] md:tracking-normal">
           {S.hint}

@@ -28,22 +28,27 @@ export function TechnologyPage() {
         </div>
       </section>
 
-      <nav aria-label="On this page" className="container-site mt-10 flex flex-wrap justify-center gap-x-10 gap-y-2 text-[16px] text-point">
-        {t.anchors.map((a) => (
-          <a key={a.href} href={a.href} className="hover:text-heading">
-            {a.label}
-          </a>
-        ))}
-      </nav>
+      {/* Figma 3872:46237 — white band behind the anchor nav + Product Structure (the structure videos
+          are shot on white). flow-root keeps the nav margin inside; the band reaches 74px past the
+          explorer (as in Figma) via a negative margin, so no section moves. */}
+      <div className="flow-root bg-white pb-[74px] -mb-[74px]">
+        <nav aria-label="On this page" className="container-site mt-10 flex flex-wrap justify-center gap-x-10 gap-y-2 text-[16px] text-point">
+          {t.anchors.map((a) => (
+            <a key={a.href} href={a.href} className="hover:text-heading">
+              {a.label}
+            </a>
+          ))}
+        </nav>
 
-      {/* Product structure explorer */}
-      <section id="structure" aria-labelledby="structure-title" className="container-site scroll-mt-28 pt-16 text-center md:pt-[60px]">
-        <h2 id="structure-title" className="font-display text-[36px] font-semibold text-heading md:text-[52px]">
-          {t.structure.title}
-        </h2>
-        <p className="mt-2 text-[17px] text-text-2 md:text-[20px]">{t.structure.subtitle}</p>
-        <StructureExplorer />
-      </section>
+        {/* Product structure explorer */}
+        <section id="structure" aria-labelledby="structure-title" className="container-site scroll-mt-28 pt-16 text-center md:pt-[60px]">
+          <h2 id="structure-title" className="font-display text-[36px] font-semibold text-heading md:text-[52px]">
+            {t.structure.title}
+          </h2>
+          <p className="mt-2 text-[17px] text-text-2 md:text-[20px]">{t.structure.subtitle}</p>
+          <StructureExplorer />
+        </section>
+      </div>
 
       {/* Microcurrent technology */}
       <section id="microcurrent" aria-labelledby="mc-title" className="container-site scroll-mt-28 pt-24 md:pt-[125px]">
