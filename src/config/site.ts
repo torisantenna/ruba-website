@@ -31,7 +31,6 @@ export const mainNav: NavItem[] = [
     href: "/technology",
     children: [
       { label: "Interaction", href: "/technology#structure" },
-      { label: "Clinical Evidence", href: "/shop/custom-kit#clinical" },
     ],
   },
   {
@@ -65,7 +64,6 @@ export const footerNav: { title: string; links: { label: string; href: string }[
       { label: "Product structure", href: "/technology#structure" },
       { label: "Microcurrent technology", href: "/technology#microcurrent" },
       { label: "How it works on skin", href: "/technology#skin" },
-      { label: "Clinical evidence", href: "/shop/custom-kit#clinical" },
     ],
   },
   {
