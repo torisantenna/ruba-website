@@ -23,7 +23,7 @@ export function ShopListing() {
   const items = productsFor(market.code, tab === "kits" ? undefined : tab);
 
   return (
-    <div className="container-site pb-28 pt-[120px] md:pb-[160px] md:pt-[150px]">
+    <div className="container-site pb-(--space-major) pt-[120px] md:pt-[150px]">
       <h1
         lang={market.contentLocale}
         className="font-display text-center text-[48px] font-semibold leading-[1.25] text-heading md:text-[64px] md:leading-[80px]"

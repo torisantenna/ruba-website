@@ -40,7 +40,7 @@ export default function WarrantyPage() {
         <Image src={w.hero} alt="A hand holding the RUBA module on its patch" width={608} height={405} priority className="h-auto w-full rounded-[16px]" />
       </section>
 
-      <section aria-label="Find your situation" className="container-site mt-16 md:mt-[90px]">
+      <section aria-label="Find your situation" className="container-site mt-(--space-section)">
         <ul className="grid gap-6 md:grid-cols-3">
           {w.situations.map((s) => (
             <li key={s.title} className="flex flex-col rounded-[20px] bg-cream p-8">
@@ -95,7 +95,7 @@ export default function WarrantyPage() {
         <Troubleshooter />
       </section>
 
-      <section className="container-site mt-24 md:mt-[120px]">
+      <section className="container-site mt-(--space-major)">
         <SectionHead eyebrow={w.process.eyebrow} title={w.process.title} text={w.process.text} />
         <ol className="mt-10 grid gap-8 rounded-[24px] bg-[#f5e4d8] p-8 sm:grid-cols-2 lg:grid-cols-5 lg:gap-6">
           {w.process.steps.map((s, i) => (

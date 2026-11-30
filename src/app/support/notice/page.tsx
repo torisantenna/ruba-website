@@ -39,7 +39,7 @@ export default function NoticePage() {
           ))}
         </ul>
 
-        <section aria-labelledby="press" className="mt-24 md:mt-[110px]">
+        <section aria-labelledby="press" className="mt-(--space-major)">
           <h2 id="press" className="font-display text-[32px] font-semibold text-heading md:text-[42px]">
             {n.pressTitle}
           </h2>

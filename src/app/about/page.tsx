@@ -28,7 +28,7 @@ export default function AboutPage() {
         </div>
       </section>
 
-      <section id="philosophy" className="container-site grid scroll-mt-28 items-center gap-10 py-20 md:py-[94px] lg:grid-cols-[585px_1fr] lg:gap-[75px]">
+      <section id="philosophy" className="container-site grid scroll-mt-28 items-center gap-10 py-(--space-section) lg:grid-cols-[585px_1fr] lg:gap-[75px]">
         <Image src={a.intro.image} alt="A hand placing RUBA into a cosmetics pouch" width={585} height={643} className="h-auto w-full rounded-[16px]" />
         <div className="text-heading">
           <h2 className="font-display text-[44px] font-semibold md:text-[60px]">{a.intro.title}</h2>
@@ -38,7 +38,7 @@ export default function AboutPage() {
         </div>
       </section>
 
-      <section id="values" aria-labelledby="values-title" className="container-site scroll-mt-28 pb-20 text-center md:pb-[90px]">
+      <section id="values" aria-labelledby="values-title" className="container-site scroll-mt-28 pb-(--space-section) text-center">
         <h2 id="values-title" className="font-display text-[34px] font-semibold text-heading md:text-[52px]">
           {a.values.title}
         </h2>
@@ -69,7 +69,7 @@ export default function AboutPage() {
         <p className="font-display mt-2 text-[30px] font-semibold text-heading md:text-[40px]">{a.values.outroTitle}</p>
       </section>
 
-      <section id="science" aria-labelledby="science-title" className="scroll-mt-28 pb-24 md:pb-[140px]">
+      <section id="science" aria-labelledby="science-title" className="scroll-mt-28 pb-(--space-major)">
         <div className="relative">
           <Image src={a.science.image} alt="RUBA modules, patches, cradle and packaging laid out on a brown surface" width={1440} height={561} sizes="100vw" className="h-[420px] w-full object-cover object-right md:h-auto" />
         </div>

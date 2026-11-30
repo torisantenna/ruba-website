@@ -27,7 +27,7 @@ export function NewsList() {
   const [q, setQ] = useState("");
   const list = articles.filter((a) => a.title.toLowerCase().includes(q.trim().toLowerCase()));
   return (
-    <div className="container-site pb-24 pt-[120px] md:pb-[120px] md:pt-[150px]">
+    <div className="container-site pb-(--space-major) pt-[120px] md:pt-[150px]">
       <h1 className="font-display text-[44px] font-semibold text-heading md:text-[64px]">RUBA News</h1>
       <p className="mt-3 text-[18px] text-text-2 md:text-[24px]">Discover the latest stories and updates from RUBA</p>
       <form role="search" onSubmit={(e) => e.preventDefault()} className="mt-12 flex gap-3">
