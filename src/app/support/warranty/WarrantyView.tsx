@@ -10,7 +10,7 @@ import { useT } from "@/i18n";
 
 function ToConfirm() {
   const { t } = useT();
-  return <span className="ml-2 rounded-full border border-dashed border-muted px-2 py-0.5 text-[11px] font-normal text-muted">{t("To confirm")}</span>;
+  return <span className="ml-2 inline-block shrink-0 whitespace-nowrap rounded-full border border-dashed border-muted px-2 py-0.5 align-middle text-[11px] font-normal leading-normal text-muted">{t("To confirm")}</span>;
 }
 
 export function WarrantyView() {
