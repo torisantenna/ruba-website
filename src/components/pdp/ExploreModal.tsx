@@ -202,7 +202,9 @@ export function ExploreModal({ open, initial = "hydration", onClose }: { open: b
               aria-selected={t.key === active}
               aria-controls={`explore-${t.key}`}
               onClick={() => setActive(t.key)}
-              className={`h-[42px] min-w-[140px] rounded-full px-5 text-[15px] font-semibold transition-colors md:w-[168px] md:text-[16px] ${
+              // One line always: width follows the label (min = Figma's 167px pill), so long labels such as
+              // "Under-Chin Area" / "下巴下方" never wrap; on narrow screens whole pills move to the next row.
+              className={`inline-flex h-[42px] min-w-[140px] shrink-0 items-center justify-center whitespace-nowrap rounded-full px-6 text-[15px] font-semibold leading-none tracking-normal transition-colors md:min-w-[167px] md:text-[16px] ${
                 t.key === active ? "bg-ink-soft text-white" : "bg-[#fcfaf8] text-[#383838] hover:bg-white"
               }`}
             >
