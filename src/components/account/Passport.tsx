@@ -480,7 +480,7 @@ function Devices() {
             className="flex min-h-[130px] overflow-hidden rounded-[16px] bg-[linear-gradient(111.74deg,#916559_33.879%,#674439_100.02%)] text-left md:aspect-[402.9/130]"
           >
             <span className="relative w-[37.89%] shrink-0 overflow-hidden rounded-[16px]">
-              <Image src={asset("/images/passport/device-starter.png")} alt="" fill sizes="160px" className="object-cover" />
+              <Image src={asset("/images/passport/register-cradle.png")} alt="" fill sizes="153px" className="object-cover" />
             </span>
             <span className="flex flex-col gap-[8px] py-[17px] pl-[24px] pr-4">
               <span className="flex flex-col gap-[4px] text-[#f9f3ed]">
@@ -495,7 +495,7 @@ function Devices() {
           {/* Figma 3872:50800 — #fff4ed, r16; text #281a13 at x 176.6 / y 17, gap 12; CTA #573828 r8, px20 py5, 10px */}
           <Link href="/support/how-to-use" className="flex min-h-[130px] overflow-hidden rounded-[16px] bg-[#fff4ed] text-left md:aspect-[402.9/130]">
             <span className="relative w-[37.89%] shrink-0 overflow-hidden rounded-[16px]">
-              <Image src={asset("/images/pdp/intro-device.png")} alt="" fill sizes="160px" className="object-cover" />
+              <Image src={asset("/images/passport/device-guide.png")} alt="" fill sizes="153px" className="object-cover" />
             </span>
             <span className="flex flex-col items-start gap-[12px] py-[17px] pl-[24px] pr-4">
               <span className="flex flex-col gap-[4px] text-[#281a13]">
