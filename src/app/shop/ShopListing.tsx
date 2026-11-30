@@ -42,7 +42,7 @@ export function ShopListing() {
               aria-selected={active}
               href={k === "kits" ? "/shop" : `/shop?tab=${k}`}
               scroll={false}
-              className={`inline-flex min-h-[44px] min-w-0 items-center justify-center rounded-full px-[clamp(8px,2.6vw,24px)] py-1 text-center text-[clamp(10.5px,2.75vw,15px)] font-medium leading-[1.2] transition-colors md:h-[51px] md:min-h-0 md:whitespace-nowrap md:px-[50px] md:py-0 md:text-[16px] md:leading-normal ${
+              className={`inline-flex min-h-[44px] min-w-0 items-center justify-center rounded-full px-[clamp(8px,2.6vw,24px)] py-1 text-center text-[clamp(11px,2.85vw,15px)] font-medium leading-[1.2] transition-colors md:h-[51px] md:min-h-0 md:whitespace-nowrap md:px-[50px] md:py-0 md:text-[16px] md:leading-normal ${
                 active
                   ? "bg-[linear-gradient(168deg,#c2a792_0%,#855435_100%)] text-white"
                   : "border border-[#a88c77] text-[#a88c77] hover:bg-[#a88c77]/10"
