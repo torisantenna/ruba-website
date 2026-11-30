@@ -119,7 +119,10 @@ export const gallery = {
    *   `buttonPos` — right/bottom offsets in % of the banner, taken from the Figma frame so the
    *     button scales with the banner at every width.
    * gallery-main.png: Figma 3872:44875 / 4030:26153 sit at x438–587, y382–422 of the 624×453
-   * banner → right 37px (5.93%), bottom 31px (6.84%), 149×40. Mean luminance there 0.54 → "dark".
+   * banner (right 5.93%), but the Figma banner 3872:44869 shows the Yonsei badge at x490–606,
+   * y290–418, so the original spot overlaps the badge by ~36px. Minimal fix: same bottom (31px,
+   * 6.84%), shifted left only until it clears the badge → x331–480 (right 144px, 22.8%).
+   * Mean luminance there 0.67 → "dark".
    */
   main: {
     src: asset("/images/pdp/gallery-main.png"),
@@ -127,7 +130,7 @@ export const gallery = {
     w: 624,
     h: 453,
     buttonTone: "dark" as ExploreButtonTone,
-    buttonPos: { right: "5.93%", bottom: "6.84%" },
+    buttonPos: { right: "22.8%", bottom: "6.84%" },
   },
   /**
    * Product introduction slides that follow the promo banner in the gallery carousel
