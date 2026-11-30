@@ -147,12 +147,6 @@ function Membership() {
   const { t: tr } = useT();
   const [setting, setSetting] = useState<string | null>(null);
   if (!profile) return null;
-  const fmt = (d: string) => formatDate(d, markets.us, { day: "2-digit", month: "short", year: "numeric" }).toUpperCase();
-  const displayName = profile.name.toUpperCase();
-  const mrzName = displayName.replace(/[^A-Z]+/g, "<");
-  const country = { us: "USA", tw: "TWN", sg: "SGP" }[profile.region];
-  const mrz = `P<RUBA<<${mrzName}<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<`.slice(0, 44);
-  const mrz2 = `${profile.memberId}${country}${profile.memberSince.replace(/-/g, "").slice(2)}PLUS<<<<<<<<<<<<<<<<<<`.slice(0, 44);
 
   return (
     <div className="space-y-12">
@@ -200,12 +194,12 @@ function Membership() {
             >
               {profile.email}
             </p>
-            <p className="font-display absolute left-[57.251cqw] top-[17.400cqw] whitespace-nowrap text-[1.924cqw] font-medium leading-normal tracking-[0.192cqw]">{profile.memberId}</p>
+            <p className="font-display absolute left-[57.251cqw] top-[17.400cqw] whitespace-nowrap text-[1.924cqw] font-medium leading-normal tracking-[0.192cqw]">{FIGMA_CARD.memberId}</p>
             <p className="font-display absolute left-[57.251cqw] top-[27.022cqw] whitespace-nowrap text-[1.924cqw] font-medium leading-normal tracking-[0.192cqw]">
-              {markets[profile.region].label.toUpperCase()}
+              {tr(FIGMA_CARD.region)}
             </p>
-            <p className="font-display absolute left-[31.031cqw] top-[36.323cqw] whitespace-nowrap text-[1.924cqw] font-medium leading-normal tracking-[0.192cqw]">{fmt(profile.memberSince)}</p>
-            <p className="font-display absolute left-[57.251cqw] top-[36.323cqw] whitespace-nowrap text-[1.924cqw] font-medium leading-normal tracking-[0.192cqw]">{fmt(profile.validThru)}</p>
+            <p className="font-display absolute left-[31.031cqw] top-[36.323cqw] whitespace-nowrap text-[1.924cqw] font-medium leading-normal tracking-[0.192cqw]">{FIGMA_CARD.since}</p>
+            <p className="font-display absolute left-[57.251cqw] top-[36.323cqw] whitespace-nowrap text-[1.924cqw] font-medium leading-normal tracking-[0.192cqw]">{FIGMA_CARD.valid}</p>
             {/* tier badge 3872:50593 */}
             <span className="absolute left-[31.031cqw] top-[26.540cqw] flex h-[3.288cqw] items-center gap-[0.802cqw] rounded-full bg-[#b69d83] px-[2.406cqw]">
               <span className="font-display whitespace-nowrap text-[1.408cqw] font-medium leading-normal tracking-[0.141cqw] text-[#f5f2ed]">{tr("PLUS MEMBER")}</span>
@@ -219,9 +213,9 @@ function Membership() {
             ))}
             {/* passport code 3872:50525 */}
             <p aria-hidden className="absolute left-[4.491cqw] top-[48.591cqw] whitespace-nowrap text-[2.085cqw] leading-normal tracking-[0.401cqw] text-[#897261]">
-              {mrz}
+              {FIGMA_CARD.mrz[0]}
               <br />
-              {mrz2}
+              {FIGMA_CARD.mrz[1]}
             </p>
             {/* barcode 3872:50526 */}
             <svg aria-hidden viewBox="0 0 182 32" className="absolute left-[72.005cqw] top-[49.393cqw] h-auto w-[21.249cqw]" fill="#897261">
@@ -324,6 +318,19 @@ function Membership() {
     </div>
   );
 }
+
+/**
+ * Demo Passport card: every member sees the Figma card (3872:50522) exactly as designed. Only MEMBER NAME
+ * follows the signed-in account (its email); these display values are the Figma ones for everyone.
+ * Account data (orders, devices, addresses, benefit uses, settings) stays per user and is untouched.
+ */
+const FIGMA_CARD = {
+  memberId: "RUBA20250115",
+  region: "UNITED STATES",
+  since: "15 JAN 2025",
+  valid: "15 JAN 2026",
+  mrz: ["P<RUBA<<EMILY<CARTER<<<<<<<<<<<<<<<<<<<<", "RUBA20250115USA250115F260115<<<<<<<<<<<<"],
+} as const;
 
 /** Barcode bars from Figma 3872:50526 — [x, width, height] in its 182 × 32 viewBox. */
 const BARCODE: [number, number, number][] = [[0,1.81493,30.8328],[3.32812,1.08896,31.4257],[6.23047,3.02489,31.4257],[10.1953,1.21,30.8328],[14.6719,2.2989,31.4257],[18.4844,1.4519,31.4257],[21.75,2.9039,30.8328],[25.5898,1.21,31.4257],[30.0664,1.5125,31.4257],[33.0938,1.9964,30.8328],[36.9062,1.0285,31.4257],[38.8672,2.2989,31.4257],[44.4375,4.2348,30.8328],[50.1836,1.4519,31.4257],[53.4492,2.6619,31.4257],[57.0508,1.2099,30.8328],[61.5273,3.0854,31.4257],[66.125,1.8754,31.4257],[69.8164,4.7188,30.8328],[75.4688,1.3309,31.4257],[80.0703,2.5409,31.4257],[84.1211,3.4484,30.8328],[89.3867,1.2705,31.4257],[91.5938,1.8754,31.4257],[96.7383,1.3914,30.8328],[99.6406,2.4804,31.4257],[103.934,3.266,31.4257],[108.141,1.331,30.8328],[112.738,0.908,31.4257],[115.156,2.178,31.4257],[119.152,1.573,30.8328],[121.66,2.42,31.4257],[127.352,1.512,31.4257],[130.371,3.025,30.8328],[135.211,4.537,31.4257],[140.688,1.27,31.4257],[145.227,2.722,30.8328],[149.461,1.815,31.4257],[153.09,1.089,31.4257],[155.117,3.025,30.8328],[161.406,1.21,31.4257],[164.133,2.299,31.4257],[168.246,1.452,30.8328],[170.633,2.904,31.4257],[176.805,1.21,31.4257],[179.527,1.513,30.8328]];
