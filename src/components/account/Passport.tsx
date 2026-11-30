@@ -60,7 +60,7 @@ export function Passport() {
   return (
     <div lang={market.contentLocale}>
       {/* Hero — 1440 × 435 */}
-      <section className="relative isolate h-[340px] overflow-hidden md:h-[435px]">
+      <section className="relative isolate h-[340px] overflow-hidden md:h-auto md:min-h-[300px] md:aspect-[1440/435]">
         <Image src={asset("/images/passport/hero.png")} alt="" fill priority sizes="100vw" className="-z-10 object-cover" />
         <div aria-hidden className="absolute inset-0 -z-10 bg-gradient-to-b from-transparent from-30% to-[rgb(87_56_40/0.55)]" />
         <div className="container-site flex h-full flex-col justify-end pb-10 text-cream md:pb-[58px]">

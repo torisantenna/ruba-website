@@ -115,7 +115,7 @@ export function NewsList() {
   return (
     <div lang={market.contentLocale}>
       {/* Hero — Figma 1440 × 584, title block at x 110 */}
-      <section className="relative isolate flex h-[380px] items-end overflow-hidden md:h-[520px] xl:h-[584px]">
+      <section className="relative isolate flex h-[380px] items-end overflow-hidden md:h-auto md:min-h-[360px] md:aspect-[1440/584]">
         {HERO_IMAGE && <Image src={HERO_IMAGE} alt={t.heroAlt} fill priority sizes="100vw" className="-z-10 object-cover" />}
         <div aria-hidden className="absolute inset-0 -z-10 bg-gradient-to-t from-[rgb(40_28_22/0.35)] via-[rgb(40_28_22/0.08)] to-transparent" />
         <div className="container-site pb-12 text-cream md:pb-[86px] xl:pb-[102px]">
