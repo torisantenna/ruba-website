@@ -40,7 +40,7 @@ export function AboutView() {
         <h2 id="values-title" className="font-display text-[34px] font-semibold text-heading md:text-[52px]">
           {a.values.title}
         </h2>
-        <p className="mx-auto mt-4 max-w-[640px] text-[16px] leading-[1.6] text-text-2">{a.values.text}</p>
+        <p className="mx-auto mt-4 max-w-[640px] text-[16px] leading-[1.6] text-text-2 max-md:[text-wrap:balance]">{a.values.text}</p>
         <ul className="mt-12 grid grid-cols-2 gap-[clamp(8px,2.4vw,16px)] text-left md:gap-4">
           {a.values.items.map((v) => (
             <li key={v.title} className={`relative overflow-hidden rounded-[16px] ${v.wide ? "col-span-2" : ""}`}>
@@ -59,7 +59,7 @@ export function AboutView() {
             </li>
           ))}
         </ul>
-        <p className="mx-auto mt-[70px] max-w-[707px] text-[16px] leading-[1.6] text-text-2">
+        <p className="mx-auto mt-[70px] max-w-[707px] text-[16px] leading-[1.6] text-text-2 max-md:[text-wrap:balance]">
           {a.values.outro[0]} <br className="hidden md:block" />
           {a.values.outro[1]}
         </p>

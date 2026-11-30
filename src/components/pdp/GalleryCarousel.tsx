@@ -51,7 +51,7 @@ function ExploreButton({ tone, label, onClick }: { tone: keyof typeof EXPLORE_TO
         );
       })}
       <span
-        className={`relative flex w-[107.2px] items-center justify-between pl-5 text-[10.36px] font-semibold leading-none transition-colors duration-[400ms] ${EXPLORE_TONE[tone].text}`}
+        className={`relative flex w-[107.2px] items-center justify-between pl-5 text-[11.5px] font-semibold leading-none md:text-[10.36px] transition-colors duration-[400ms] ${EXPLORE_TONE[tone].text}`}
         style={{ boxSizing: "content-box" }}
       >
         {label}

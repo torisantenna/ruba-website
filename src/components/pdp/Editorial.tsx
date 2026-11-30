@@ -259,13 +259,13 @@ export function Editorial({ onExplore }: { onExplore: (k?: OutcomeKey) => void }
           {e.device.title[1]}
         </H2>
         <p className="mt-2 text-[34px] font-bold text-[#c09682] md:text-[40px]">{e.device.subtitle}</p>
-        <div className="relative mt-[46px] min-h-[430px] text-left">
+        <div className="relative mt-[46px] min-h-[430px] text-left max-md:min-h-[72cqw] max-md:[container-type:inline-size]">
           <Image src={e.device.image} alt={t("RUBA main module above the Core-Active patch")} width={444} height={430} className="absolute right-0 top-0 h-auto w-[71%]" />
           {e.device.parts.map((p, i) => (
-            <div key={p.title} className={`relative z-10 ml-[58px] max-w-[260px] ${i === 0 ? "pt-[79px]" : "mt-[150px]"}`}>
-              <h3 className="text-[22px] font-bold text-text md:text-[23px]">{p.title}</h3>
-              <p className="text-[16px] text-text-2">{p.sub}</p>
-              <ul className="mt-3 space-y-1 text-[16px] text-text-2">
+            <div key={p.title} className={`relative z-10 ml-[58px] max-w-[260px] max-md:ml-[4cqw] max-md:max-w-[40cqw] ${i === 0 ? "pt-[79px] max-md:pt-[9cqw]" : "mt-[150px] max-md:mt-[17cqw]"}`}>
+              <h3 className="text-[16px] font-bold leading-tight text-text min-[400px]:text-[17px] md:text-[23px] md:leading-normal">{p.title}</h3>
+              <p className="text-[13px] text-text-2 md:text-[16px]">{p.sub}</p>
+              <ul className="mt-2 space-y-1 text-[13px] leading-snug text-text-2 md:mt-3 md:text-[16px] md:leading-normal">
                 {p.bullets.map((b) => (
                   <li key={b}>· {b}</li>
                 ))}
@@ -377,7 +377,7 @@ export function Editorial({ onExplore }: { onExplore: (k?: OutcomeKey) => void }
           {e.safety.title[1]}
           <span className="text-[#c09682]">{e.safety.title[2]}</span>
         </H2>
-        <p className="mx-auto mt-[36px] max-w-[451px] text-[17px] leading-[1.4] text-text-2 md:text-[19px]">{e.safety.lead}</p>
+        <p className="mx-auto mt-[36px] max-w-[451px] text-[17px] leading-[1.4] text-text-2 max-md:[text-wrap:balance] md:text-[19px]">{e.safety.lead}</p>
         <div className="mt-[26px] grid grid-cols-[293px_1fr] items-center gap-[40px] max-sm:grid-cols-1">
           <Image src={e.safety.certificate} alt={t("Registration certificate issued by the Korean National Radio Research Agency")} width={341} height={481} sizes="(min-width: 640px) 293px, 100vw" className="h-auto w-full" />
           <div>
