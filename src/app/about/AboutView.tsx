@@ -27,7 +27,7 @@ export function AboutView() {
       </section>
 
       <section id="philosophy" className="container-site grid scroll-mt-28 items-center gap-10 py-(--space-section) lg:grid-cols-[585px_1fr] lg:gap-[75px]">
-        <Image src={a.intro.image} alt={t("A hand placing RUBA into a cosmetics pouch")} width={585} height={643} className="h-auto w-full rounded-[16px]" />
+        <Image src={a.intro.image} alt={t("A hand placing RUBA into a cosmetics pouch")} width={585} height={643} sizes="(min-width: 1024px) 585px, 100vw" className="h-auto w-full rounded-[16px]" />
         <div className="text-heading">
           <h2 className="font-display text-[44px] font-semibold md:text-[60px]">{a.intro.title}</h2>
           <p className="mt-5 text-[20px] font-medium md:text-[23px]">{a.intro.lead}</p>
