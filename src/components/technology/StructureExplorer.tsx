@@ -6,19 +6,22 @@ import { technology as t } from "@/content/technology";
 /**
  * Product Structure explorer — Figma 3872:46233 (default/DEVICE), 46378 (PATCH), 46523 (CONTACT).
  *
- * Stages: 00 assembled → PATCH → DEVICE → CONTACT. One interaction state (`stage`) drives the
- * visible video, its timeline, the active button and the copy.
+ * Wheel-controlled video scrubbing. The three original videos form ONE continuous timeline:
  *
- * Each Figma state has its own original video (device / patch / contact). Videos are never
- * `play()`ed: `currentTime` is eased with requestAnimationFrame, so every move can run forwards
- * or backwards.
- *  - same video      → scrub straight to the target time (e.g. Reset from DEVICE reassembles)
- *  - forward, other  → cross-fade to the next video's first frame, then scrub to its stage time
- *  - backward, other → rewind the current video to its first frame, then cross-fade to the
- *                      previous stage's video already paused at that stage's frame
+ *   stage 00 (assembled, device@0) ─ patch 0→3.3 ─ PATCH ─ device 0→3.1 ─ DEVICE ─ contact 0→2.9 ─ CONTACT
  *
- * Input: wheel over the visual (one gesture = one stage; trackpad inertia swallowed; page scrolls
- * normally past the first/last stage), vertical swipes on touch, the three buttons, and Reset.
+ * A single position `pos` (seconds along that timeline) drives everything: which video is
+ * visible, its `currentTime`, the active button and the copy. Videos are never `play()`ed.
+ *  - wheel / trackpad over the visual: delta is mapped straight onto the timeline
+ *    (down = forward, up = backward, speed follows the wheel, stops the moment the wheel stops).
+ *    At the very start (scrolling up) or end (scrolling down) the event is not captured, so the
+ *    page scrolls on naturally. Outside the visual the page scrolls normally.
+ *  - buttons / Reset / touch swipes: ease `pos` to that stage's point along the same timeline.
+ *
+ * Crossing a segment boundary seeks the incoming video to the matching frame while the outgoing
+ * one stays on screen; only once that frame is decoded does the 280 ms cross-fade start, so there
+ * is no black frame or flicker. Seeks are only issued when the previous one has rendered (every
+ * frame is a keyframe), so there is no backlog in either direction.
  *
  * All three videos are fetched completely (blob URLs) as the section approaches the viewport, so
  * seeking never waits on the network. Each <video> shows its first-frame poster until decoded.
@@ -33,11 +36,32 @@ const STAGES: readonly Stage[] = S.stages;
 const LAST = STAGES.length - 1;
 const VIDEO_KEYS = Object.keys(S.videos) as VideoKey[];
 const BOX = 440; // stage box (Figma PATCH/CONTACT slot), every window is centred in it
-const WHEEL_STEP_PX = 40; // accumulated delta that counts as a deliberate gesture
-const GESTURE_GAP_MS = 220; // wheel events closer than this belong to the same gesture
 const SWIPE_PX = 40;
 const FADE_MS = 280; // cross-fade between videos
-const SCRUB_RATE = 0.7; // ms of animation per ms of footage (≈1.4× real time)
+const SCRUB_RATE = 0.7; // buttons/Reset: ms of animation per ms of footage (≈1.4× real time)
+const SEC_PER_PX = 0.0045; // wheel: timeline seconds per pixel of wheel delta (one mouse notch ≈ 0.45 s)
+const SMOOTH_MS = 40; // wheel: time constant that turns discrete notches into motion (settles in ~0.12 s)
+
+/** Timeline: segment i plays STAGES[i+1].video from 0 to STAGES[i+1].time. */
+const SEGMENTS = STAGES.slice(1).reduce<{ video: VideoKey; start: number; end: number }[]>((acc, s) => {
+  const start = acc.length ? acc[acc.length - 1].end : 0;
+  acc.push({ video: s.video as VideoKey, start, end: start + s.time });
+  return acc;
+}, []);
+const TOTAL = SEGMENTS[SEGMENTS.length - 1].end;
+/** Timeline position of every stage (stage 0 = 0, stage i = end of segment i-1). */
+const POINTS = [0, ...SEGMENTS.map((s) => s.end)];
+
+/** Which video and frame represent timeline position `p`. */
+const locate = (p: number): { video: VideoKey; time: number } => {
+  if (p <= 0) return { video: STAGES[0].video as VideoKey, time: STAGES[0].time };
+  const seg = SEGMENTS.find((s) => p <= s.end) ?? SEGMENTS[SEGMENTS.length - 1];
+  return { video: seg.video, time: Math.min(p, seg.end) - seg.start };
+};
+/** The stage whose point is nearest to `p` → active button + copy. */
+const stageAt = (p: number) =>
+  POINTS.reduce((best, pt, i) => (Math.abs(pt - p) < Math.abs(POINTS[best] - p) ? i : best), 0);
+const clamp = (p: number) => Math.max(0, Math.min(TOTAL, p));
 
 /** Figma sets the hint and Reset in Inter (not bundled → system fallback). */
 const INTER = 'Inter, "DM Sans Variable", ui-sans-serif, system-ui, sans-serif';
@@ -57,9 +81,11 @@ export function StructureExplorer() {
   const stageRef = useRef(0);
   const visibleRef = useRef<VideoKey>(STAGES[0].video as VideoKey);
   const readyRef = useRef(false);
-  const busyRef = useRef(false);
-  const runId = useRef(0);
+  const posRef = useRef(0); // displayed timeline position
+  const targetRef = useRef(0); // where the wheel wants it
+  const tweenRef = useRef<{ from: number; to: number; start: number; dur: number } | null>(null);
   const rafRef = useRef<number | null>(null);
+  const lastFrame = useRef(0);
   const reducedMotion = useRef(false);
 
   useEffect(() => {
@@ -106,9 +132,17 @@ export function StructureExplorer() {
   }, []);
 
   /* ---------- helpers ---------- */
-  const stopRaf = useCallback(() => {
-    if (rafRef.current !== null) cancelAnimationFrame(rafRef.current);
-    rafRef.current = null;
+  const show = useCallback((k: VideoKey) => {
+    visibleRef.current = k;
+    setVisible(k);
+  }, []);
+
+  const syncStage = useCallback((p: number) => {
+    const s = stageAt(p);
+    if (s !== stageRef.current) {
+      stageRef.current = s;
+      setStage(s);
+    }
   }, []);
 
   /** Seek a (possibly hidden) video and resolve once that frame is decoded. */
@@ -119,165 +153,127 @@ export function StructureExplorer() {
         if (!v || v.readyState < 1) return resolve();
         v.pause();
         if (Math.abs(v.currentTime - time) < 0.001 && !v.seeking) return resolve();
-        const done = () => resolve();
-        v.addEventListener("seeked", done, { once: true });
+        v.addEventListener("seeked", () => resolve(), { once: true });
         v.currentTime = time;
       }),
     [],
   );
 
-  /** Ease a video's currentTime to `target`. Resolves early (false) if superseded by `id`. */
-  const scrub = useCallback(
-    (k: VideoKey, target: number, id: number) =>
-      new Promise<boolean>((resolve) => {
-        const v = videoEls.current[k];
-        if (!v) return resolve(true);
-        stopRaf();
-        v.pause();
-        const from = v.currentTime;
-        const dist = Math.abs(target - from);
-        if (dist < 0.001) return resolve(true);
-        const duration = reducedMotion.current ? 200 : Math.min(1800, Math.max(500, dist * 1000 * SCRUB_RATE));
-        const start = performance.now();
-        const frame = (now: number) => {
-          if (id !== runId.current) return resolve(false);
-          const p = Math.min(1, (now - start) / duration);
-          const desired = from + (target - from) * easeInOutCubic(p);
-          // only issue a new seek once the previous one has rendered → no backlog, no flicker
-          if (!v.seeking && Math.abs(v.currentTime - desired) > 0.001) v.currentTime = desired;
-          if (p < 1 || v.seeking || Math.abs(v.currentTime - target) > 0.001) {
-            rafRef.current = requestAnimationFrame(frame);
-          } else if (v.currentTime !== target) {
-            v.currentTime = target; // land on the exact stage frame
-            rafRef.current = requestAnimationFrame(frame);
-          } else {
-            rafRef.current = null;
-            resolve(true);
-          }
-        };
-        rafRef.current = requestAnimationFrame(frame);
-      }),
-    [stopRaf],
+  /**
+   * Put the frame for `p` on screen. Returns true once the right video is visible and on its frame.
+   * The incoming video is only revealed after its frame has decoded → no black frame on a switch.
+   */
+  const render = useCallback(
+    (p: number) => {
+      const { video, time } = locate(p);
+      const v = videoEls.current[video];
+      if (!v) return true;
+      if (!v.paused) v.pause();
+      const onFrame = Math.abs(v.currentTime - time) < 0.001;
+      // only issue a new seek once the previous one has rendered → no backlog in either direction
+      if (!v.seeking && !onFrame) v.currentTime = time;
+      if (video !== visibleRef.current && !v.seeking && v.readyState >= 2 && Math.abs(v.currentTime - time) < 0.08) show(video);
+      return video === visibleRef.current && !v.seeking && onFrame;
+    },
+    [show],
   );
 
-  const wait = (ms: number) => new Promise((r) => window.setTimeout(r, ms));
-
-  const show = useCallback((k: VideoKey) => {
-    visibleRef.current = k;
-    setVisible(k);
-  }, []);
-
-  /* ---------- the single transition used by every input ---------- */
-  const goTo = useCallback((index: number) => {
-    const next = Math.max(0, Math.min(LAST, index));
-    const from = stageRef.current;
-    const target = STAGES[next];
-    const targetVideo = target.video as VideoKey;
-    const curVideo = visibleRef.current;
-    const curEl = videoEls.current[curVideo];
-    const settled = curVideo === targetVideo && (!readyRef.current || !curEl || Math.abs(curEl.currentTime - target.time) < 0.01);
-    if (next === from && settled && !busyRef.current) return;
-
-    stageRef.current = next;
-    setStage(next); // copy + active button update immediately
-    const id = ++runId.current;
-    busyRef.current = true;
-    const finish = () => {
-      if (id === runId.current) busyRef.current = false;
-    };
-
-    // videos not decoded yet: switch posters only
-    if (!readyRef.current) {
-      show(targetVideo);
-      window.setTimeout(finish, FADE_MS);
-      return;
-    }
-
-    const run = async () => {
-      if (curVideo === targetVideo) {
-        await scrub(targetVideo, target.time, id);
-      } else if (next > from) {
-        await seek(targetVideo, 0);
-        if (id !== runId.current) return;
-        show(targetVideo);
-        await scrub(targetVideo, target.time, id);
+  /* ---------- one rAF loop for wheel smoothing and button tweens ---------- */
+  const tick = useCallback(
+    (now: number) => {
+      const dt = Math.min(64, now - (lastFrame.current || now));
+      lastFrame.current = now;
+      const tw = tweenRef.current;
+      if (tw) {
+        const k = Math.min(1, (now - tw.start) / tw.dur);
+        posRef.current = tw.from + (tw.to - tw.from) * easeInOutCubic(k);
+        targetRef.current = posRef.current;
+        if (k >= 1) tweenRef.current = null;
       } else {
-        const ok = await scrub(curVideo, 0, id);
-        if (!ok) return;
-        await seek(targetVideo, target.time);
-        if (id !== runId.current) return;
-        show(targetVideo);
-        await wait(FADE_MS);
+        const gap = targetRef.current - posRef.current;
+        posRef.current = Math.abs(gap) < 0.002 ? targetRef.current : posRef.current + gap * (1 - Math.exp(-dt / SMOOTH_MS));
       }
-      finish();
-    };
-    void run();
-  }, [scrub, seek, show]);
+      syncStage(posRef.current);
+      const settled = render(posRef.current);
+      if (tweenRef.current || posRef.current !== targetRef.current || !settled) {
+        rafRef.current = requestAnimationFrame(tick);
+      } else {
+        rafRef.current = null;
+        lastFrame.current = 0;
+      }
+    },
+    [render, syncStage],
+  );
+
+  const kick = useCallback(() => {
+    if (rafRef.current === null) rafRef.current = requestAnimationFrame(tick);
+  }, [tick]);
+
+  useEffect(
+    () => () => {
+      if (rafRef.current !== null) cancelAnimationFrame(rafRef.current);
+    },
+    [],
+  );
+
+  /* ---------- buttons / Reset / swipe: ease along the same timeline to a stage ---------- */
+  const goTo = useCallback(
+    (index: number) => {
+      const next = Math.max(0, Math.min(LAST, index));
+      const to = POINTS[next];
+      if (!readyRef.current) {
+        // videos not decoded yet: switch posters only
+        posRef.current = targetRef.current = to;
+        stageRef.current = next;
+        setStage(next);
+        show(STAGES[next].video as VideoKey);
+        return;
+      }
+      const from = posRef.current;
+      const dist = Math.abs(to - from);
+      if (dist < 0.001 && !tweenRef.current) return;
+      const dur = reducedMotion.current ? 200 : Math.min(1800, Math.max(500, dist * 1000 * SCRUB_RATE));
+      tweenRef.current = { from, to, start: performance.now(), dur };
+      kick();
+    },
+    [kick, show],
+  );
 
   /* ---------- once every video has its first frame: park each on the right frame ---------- */
   const decoded = useRef<Set<VideoKey>>(new Set());
   const onLoaded = (k: VideoKey) => {
     decoded.current.add(k);
     if (readyRef.current || decoded.current.size < VIDEO_KEYS.length) return;
-    const cur = STAGES[stageRef.current];
+    const cur = locate(posRef.current);
     Promise.all(VIDEO_KEYS.map((key) => seek(key, key === cur.video ? cur.time : 0))).then(() => {
       readyRef.current = true;
       setReady(true);
-      show(cur.video as VideoKey);
+      show(cur.video);
     });
   };
-
-  useEffect(() => () => stopRaf(), [stopRaf]);
 
   /* ---------- wheel: native listener so preventDefault works (React's is passive) ---------- */
   useEffect(() => {
     const el = viewportRef.current;
     if (!el) return;
-    const g = { last: 0, dir: 0, acc: 0, consumed: false };
 
     const onWheel = (e: WheelEvent) => {
-      if (e.ctrlKey) return; // pinch-zoom
+      if (e.ctrlKey || !readyRef.current) return; // pinch-zoom, or nothing to scrub yet
       const unit = e.deltaMode === 1 ? 16 : e.deltaMode === 2 ? window.innerHeight : 1;
       const dy = e.deltaY * unit;
-      if (Math.abs(dy) <= Math.abs(e.deltaX * unit)) return; // horizontal intent
-      const dir = Math.sign(dy);
-      if (!dir) return;
-
-      const now = performance.now();
-      const continuing = now - g.last < GESTURE_GAP_MS && dir === g.dir;
-      g.last = now;
-
-      // inertia / repeated notches of a gesture that already moved one stage
-      if (continuing && g.consumed) {
-        e.preventDefault();
-        return;
-      }
-      if (!continuing) {
-        g.dir = dir;
-        g.acc = 0;
-        g.consumed = false;
-      }
-
-      const target = stageRef.current + dir;
-      if (busyRef.current) {
-        // a transition is running: never stack another one, never let the page jump
-        e.preventDefault();
-        g.consumed = true;
-        return;
-      }
-      if (target < 0 || target > LAST) return; // first/last stage → normal page scroll
-
+      if (!dy || Math.abs(dy) <= Math.abs(e.deltaX * unit)) return; // horizontal intent
+      const base = targetRef.current;
+      // first frame + scrolling up, or last frame + scrolling down → let the page scroll on
+      if ((dy < 0 && base <= 0) || (dy > 0 && base >= TOTAL)) return;
       e.preventDefault();
-      g.acc += Math.abs(dy);
-      if (g.acc >= WHEEL_STEP_PX) {
-        g.consumed = true;
-        goTo(target);
-      }
+      tweenRef.current = null; // the wheel takes over from any button animation
+      targetRef.current = clamp(base + dy * SEC_PER_PX);
+      kick();
     };
 
     el.addEventListener("wheel", onWheel, { passive: false });
     return () => el.removeEventListener("wheel", onWheel);
-  }, [goTo]);
+  }, [kick]);
 
   /* ---------- touch: vertical swipes inside the visual ---------- */
   useEffect(() => {
@@ -304,12 +300,12 @@ export function StructureExplorer() {
         if (Math.abs(dx) > Math.abs(dy)) return; // horizontal: leave it alone
         tt.dir = dy > 0 ? 1 : -1; // swipe up → advance
         const target = stageRef.current + tt.dir;
-        tt.take = busyRef.current || (target >= 0 && target <= LAST);
+        tt.take = !!tweenRef.current || (target >= 0 && target <= LAST);
       }
       if (tt.take && e.cancelable) e.preventDefault();
     };
     const onEnd = () => {
-      if (tt.take && !busyRef.current && Math.abs(tt.dy) >= SWIPE_PX) goTo(stageRef.current + tt.dir);
+      if (tt.take && !tweenRef.current && Math.abs(tt.dy) >= SWIPE_PX) goTo(stageRef.current + tt.dir);
       tt.take = false;
       tt.decided = false;
     };
