@@ -5,6 +5,7 @@ import { useEffect, useRef, useState } from "react";
 import { explore as exploreContent, outcomes as outcomesContent, study as studyContent, type OutcomeKey } from "@/content/pdp";
 import { useT } from "@/i18n";
 import { CloseIcon, StarIcon } from "@/components/icons";
+import { FaceAreas } from "./FaceAreas";
 import { SampleFlag } from "@/components/ui/SampleFlag";
 
 /**
@@ -120,6 +121,7 @@ export function ExploreModal({ open, initial = "hydration", onClose }: { open: b
         <div className="mt-6 grid gap-8 md:mt-[24px] lg:grid-cols-[540px_1fr] lg:gap-[30px]">
           <div className="relative aspect-[540/367] overflow-hidden rounded-[16px] bg-[linear-gradient(124deg,#f7e1d5_0%,#cbad9d_100%)]">
             <Image src={explore.image} alt={tr("Model with smooth, hydrated skin")} fill sizes="540px" className="object-cover" />
+            <FaceAreas active={active} onSelect={setActive} t={tr} />
           </div>
           {/* All six results share one grid cell: the active one fades in while the previous fades out,
               so the dialog keeps the height of the tallest result and never jumps between tabs. */}
