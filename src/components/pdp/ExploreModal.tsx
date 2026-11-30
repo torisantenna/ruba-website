@@ -17,7 +17,7 @@ const CLOSE_MS = 200;
 /** Result bar lengths exactly as drawn in Figma (px at the 413px max; 3872:46189, 44636, 44680, 44727, 44774, 44821). */
 const BAR_W: Record<OutcomeKey, number> = { hydration: 413, elasticity: 202, texture: 329, eye: 409, chin: 286, smile: 383 };
 
-export function ExploreModal({ open, initial = "hydration", onClose }: { open: boolean; initial?: OutcomeKey; onClose: () => void }) {
+export function ExploreModal({ open, initial = "eye", onClose }: { open: boolean; initial?: OutcomeKey; onClose: () => void }) {
   const { L, t: tr } = useT();
   const explore = L(exploreContent);
   const outcomes = L(outcomesContent);
@@ -138,7 +138,7 @@ export function ExploreModal({ open, initial = "hydration", onClose }: { open: b
                   aria-labelledby={`tab-${tab.key}`}
                   aria-hidden={!isActive}
                   inert={!isActive}
-                  className={`col-start-1 row-start-1 min-w-0 text-[#4f2a17] transition-opacity duration-[220ms] ease-in-out motion-reduce:transition-none ${
+                  className={`col-start-1 row-start-1 min-w-0 text-[#4f2a17] transition-opacity duration-[250ms] ease-in-out motion-reduce:transition-none ${
                     isActive ? "opacity-100" : "pointer-events-none opacity-0"
                   }`}
                 >
