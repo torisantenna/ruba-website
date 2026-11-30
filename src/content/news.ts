@@ -317,6 +317,52 @@ export const articles: Article[] = [
     },
     keywords: ["RUBA", "ASEN", "running", "Dear Seoul", "subscription", "patch", "訂閱", "路跑", "貼片"],
   },
+  {
+    id: "dear-seoul-preview",
+    category: "brand",
+    kind: "press",
+    originalTitle: "에이슨, 패치형 미세전류 기기 ‘RUBA’ 러닝 행사서 선보인다",
+    originalLanguage: "ko",
+    source: { en: "Bloter", zh: "Bloter" },
+    date: "2026-10-28",
+    url: "https://www.bloter.net/news/articleView.html?idxno=676929",
+    verification: "verified",
+    markets: ["kr"],
+    image: asset("/images/pdp/intro-device.png"),
+    imageAlt: "RUBA module and patch (RUBA product image)",
+    title: {
+      en: "ASEN to Showcase Patch-Type Microcurrent Device RUBA at a Seoul Running Event",
+      zh: "ASEN 將於首爾路跑活動展示貼片式微電流美容儀 RUBA",
+    },
+    summary: {
+      en: "RUBA joins the ‘Dear Seoul’ running community event, where participants can try the wearable patch after an approximately 5 km run.",
+      zh: "RUBA 參與首爾路跑社群活動「Dear Seoul」，參加者完成約 5 公里路跑後，可現場試戴這款穿戴式貼片美容儀。",
+    },
+    keywords: ["RUBA", "루바", "ASEN", "에이슨", "Dear Seoul", "running", "event", "路跑", "活動"],
+  },
+  {
+    id: "popup-hands-free",
+    category: "brand",
+    kind: "press",
+    originalTitle: "에이슨, 붙이고 일상생활하는 미세전류 뷰티기기 ‘루바’…더현대 서울서 첫 팝업",
+    originalLanguage: "ko",
+    source: { en: "Venture Square", zh: "Venture Square" },
+    date: "2026-10-06",
+    url: "https://www.venturesquare.net/1118131/",
+    verification: "verified",
+    markets: ["kr"],
+    image: asset("/images/home/hero-popup.png"),
+    imageAlt: "RUBA pop-up store (RUBA image)",
+    title: {
+      en: "Wear It and Carry On: ASEN Brings RUBA to Its First Pop-up at The Hyundai Seoul",
+      zh: "貼上就能照常生活：ASEN 於 The Hyundai Seoul 舉辦 RUBA 首場快閃店",
+    },
+    summary: {
+      en: "The article explains how RUBA pairs a reusable micro module with a printed, bio-material conductive patch so users can keep both hands free during care.",
+      zh: "文章說明 RUBA 如何結合可重複使用的微型模組與以生醫新材料印刷製成的導電貼片，讓使用者保養時雙手不受限。",
+    },
+    keywords: ["RUBA", "루바", "ASEN", "에이슨", "pop-up", "The Hyundai Seoul", "더현대", "bio-material", "wearable", "快閃店", "生醫材料"],
+  },
 ];
 
 /* ───────── UI copy (US English source · SG English · Traditional Chinese) ───────── */
