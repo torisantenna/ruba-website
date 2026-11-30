@@ -105,9 +105,9 @@ export function FaceAreas({ active, onSelect, t }: { active: OutcomeKey; onSelec
             } -ml-[3px]`}
           >
             <span className="size-[6px] shrink-0 rounded-full bg-white shadow-[0_0_4px_rgba(0,0,0,0.25)]" />
-            <span className="h-px w-2.5 bg-[#FFF8EE]/60" />
+            <span className={`h-px w-2.5 bg-[#FFF8EE]/60 ${a.side === "l" ? "hidden sm:block" : ""}`} />
             <span
-              className={`rounded-full px-2.5 py-[5px] transition-[background-color,box-shadow] duration-300 [text-shadow:0_1px_3px_rgba(60,35,20,0.45)] ${
+              className={`${a.side === "l" ? "px-1.5 sm:px-2.5" : "px-2.5"} py-[5px] ${a.side === "l" ? "max-w-[6.5em] whitespace-normal rounded-[12px] text-right leading-[1.15] sm:max-w-none sm:whitespace-nowrap sm:rounded-full" : "rounded-full"} transition-[background-color,box-shadow] duration-300 [text-shadow:0_1px_3px_rgba(60,35,20,0.45)] ${
                 isSel
                   ? "bg-[linear-gradient(135deg,#a77a5c_0%,#5c3520_100%)] shadow-[0_2px_8px_rgba(60,35,20,0.25)] [text-shadow:none]"
                   : isHov
