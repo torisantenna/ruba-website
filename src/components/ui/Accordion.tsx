@@ -3,6 +3,7 @@
 import { useState, type ReactNode } from "react";
 import { ChevronDown } from "@/components/icons";
 import { withBasePath } from "@/lib/basePath";
+import { useT } from "@/i18n";
 
 export type AccordionItem = { id: string; title: ReactNode; content: ReactNode };
 
@@ -45,13 +46,17 @@ export function Accordion({ items, className = "", itemClassName = "" }: { items
 
 /** Shown wherever the design has a question but no approved answer copy. */
 export function AnswerPending() {
+  const { t, zh } = useT();
+  const gap = zh ? "" : " ";
   return (
     <p>
-      The approved answer hasn’t been supplied yet.{" "}
+      {t("The approved answer hasn’t been supplied yet.")}
+      {gap}
       <a href={withBasePath("/support/faq/#contact")} className="underline underline-offset-4">
-        Contact RUBA Support
-      </a>{" "}
-      in the meantime.
+        {t("Contact RUBA Support")}
+      </a>
+      {gap}
+      {t("in the meantime.")}
     </p>
   );
 }

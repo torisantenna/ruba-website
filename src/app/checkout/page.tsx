@@ -56,16 +56,20 @@ export default function CheckoutPage() {
   const done = useRef(false);
   const price = (n: number) => formatPrice(n, market);
 
-  // Prefill for the signed-in demo member (US address book). Other markets start blank with the member e-mail.
+  // Prefill for the signed-in demo member: the default address (US address book) and contact details.
+  // Runs on entry and after a market change; never overwrites an address the shopper has started typing.
+  // Markets with no saved address (TW / SG) start with empty address fields and the member e-mail.
   useEffect(() => {
     if (!hydrated || !signedIn) return;
-    setF((prev) =>
-      prev.email
-        ? prev
-        : market.code === "us"
-          ? { ...empty, ...tino.address, email: memberEmail ?? tino.email, phone: tino.phone }
-          : { ...empty, email: memberEmail ?? tino.email },
-    );
+    setF((prev) => {
+      const typed = (["firstName", "lastName", "street", "apt", "city", "region", "postal"] as const).some((k) => prev[k]);
+      if (typed) return prev;
+      const contact = {
+        email: prev.email || (memberEmail ?? tino.email),
+        phone: prev.phone || (market.code === "us" ? tino.phone : ""),
+      };
+      return market.code === "us" ? { ...prev, ...tino.address, ...contact } : { ...prev, ...contact };
+    });
   }, [hydrated, signedIn, memberEmail, market.code]);
 
   // A market change resets the address form (different fields) and payment method.

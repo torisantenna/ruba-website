@@ -3,6 +3,7 @@
 import Image from "@/components/ui/ResponsiveImage";
 import { useEffect, useRef, useState } from "react";
 import { technology as t } from "@/content/technology";
+import { useT } from "@/i18n";
 import { useSeamlessLoop } from "./useSeamlessLoop";
 
 /**
@@ -31,6 +32,8 @@ const FEATHER = {
 } as const;
 
 export function MicrocurrentActivation() {
+  const { L, t: tr } = useT();
+  const toggleCopy = L(M.toggle);
   const [active, setActive] = useState(false);
   const [videoFailed, setVideoFailed] = useState(false);
   const videoRef = useRef<HTMLVideoElement>(null);
@@ -90,7 +93,7 @@ export function MicrocurrentActivation() {
               className="pointer-events-none absolute inset-0 size-full object-cover"
             />
           ) : (
-            <Image src={M.image} alt="Two RUBA devices on four-petal patches" width={991} height={557} className="h-auto w-full" />
+            <Image src={M.image} alt={tr("Two RUBA devices on four-petal patches")} width={991} height={557} className="h-auto w-full" />
           )}
         </div>
         {/* microcurrent flow rings — only with the still-image fallback (the video carries the flow) */}
@@ -134,18 +137,18 @@ export function MicrocurrentActivation() {
               active ? "left-[15px] text-white" : "left-[61px] text-[#786857]"
             }`}
           >
-            {active ? M.toggle.on : M.toggle.off}
+            {active ? toggleCopy.on : toggleCopy.off}
           </span>
         </button>
 
         {/* Figma 3872:46293 — right 108, 50 from the bottom */}
         <div className="pointer-events-none relative z-10 flex flex-col items-end gap-1 text-right leading-[1.55] text-white md:gap-[14.903px] xl:absolute xl:bottom-[5.848%] xl:right-[7.5%]">
           <p style={{ fontFamily: 'Inter, "DM Sans Variable", ui-sans-serif, system-ui, sans-serif' }} className="text-[18px] font-medium md:text-[22.354px]">
-            {M.toggle.title}
+            {toggleCopy.title}
           </p>
           <p className="text-[14px] text-white/80 md:w-[238px] md:text-[18.629px]">
-            {M.toggle.hint[0]} <br className="hidden md:block" />
-            {M.toggle.hint[1]}
+            {toggleCopy.hint[0]} <br className="hidden md:block" />
+            {toggleCopy.hint[1]}
           </p>
         </div>
       </div>

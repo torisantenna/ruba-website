@@ -6,6 +6,7 @@ import { useState } from "react";
 import { formatPrice } from "@/config/markets";
 import type { Product } from "@/data/products";
 import { shopCopy } from "@/content/shop";
+import { useT } from "@/i18n";
 import { useStore } from "@/lib/store";
 import { BagIcon, HeartIcon, StarIcon } from "@/components/icons";
 import { toast } from "@/components/ui/Toaster";
@@ -17,7 +18,8 @@ import { toast } from "@/components/ui/Toaster";
  */
 export function ProductCard({ product, priority }: { product: Product; priority?: boolean }) {
   const { market, add } = useStore();
-  const t = shopCopy(market);
+  const { L, t: tr, f } = useT();
+  const t = L(shopCopy(market));
   const [liked, setLiked] = useState(false);
   const href = `/shop/${product.slug}`;
 
@@ -66,7 +68,7 @@ export function ProductCard({ product, priority }: { product: Product; priority?
           type="button"
           onClick={() => {
             add(product.slug, 1);
-            toast(`${product.name} added to cart`, { href: "/cart", cta: "View cart" });
+            toast(f("{name} added to cart", { name: product.name }), { href: "/cart", cta: tr("View cart") });
           }}
           aria-label={`${t.addToCart}: ${product.name}`}
           className="absolute bottom-[2px] right-[28px] grid size-10 place-items-center rounded-full text-heading transition-colors hover:bg-heading hover:text-cream"

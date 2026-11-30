@@ -8,6 +8,7 @@ import { marketOrder, markets, type MarketCode } from "@/config/markets";
 import { toast } from "@/components/ui/Toaster";
 import { productsFor } from "@/data/products";
 import { useStore } from "@/lib/store";
+import { useT } from "@/i18n";
 import { BagIcon, ChevronDown, CloseIcon, LogoRuba, MenuIcon, SearchIcon, UserIcon } from "@/components/icons";
 
 /**
@@ -29,6 +30,7 @@ function isActive(pathname: string, item: NavItem) {
 export function Header() {
   const pathname = usePathname();
   const { count, market, setMarket, hydrated, signedIn } = useStore();
+  const { t } = useT();
   const changeMarket = (c: MarketCode) => {
     if (!setMarket(c)) toast(market.code === "tw" ? "付款處理中，暫時無法變更國家。" : "Country is locked while your payment is processing.");
   };
@@ -119,7 +121,7 @@ export function Header() {
         href="#main"
         className="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-20 focus:rounded-full focus:bg-cream focus:px-4 focus:py-2 focus:text-heading"
       >
-        Skip to content
+        {t("Skip to content")}
       </a>
       <div
         className={`mx-auto w-full max-w-[1220px] rounded-[31px] bg-nav-bg shadow-nav backdrop-blur-md transition-[background-color] duration-300 ${
@@ -167,7 +169,7 @@ export function Header() {
                     aria-expanded={item.children ? expanded : undefined}
                     className="font-nav block p-[10px] text-[16px] font-semibold leading-normal whitespace-nowrap text-nav transition-opacity hover:opacity-70"
                   >
-                    {item.label}
+                    {t(item.label)}
                   </Link>
                 </li>
               );
@@ -186,7 +188,7 @@ export function Header() {
           <div className="ml-auto flex items-center gap-[18px] text-nav md:gap-[30px]">
             <button
               type="button"
-              aria-label="Search products"
+              aria-label={t("Search products")}
               aria-expanded={searchOpen}
               onClick={() => {
                 setSearchOpen((v) => !v);
@@ -198,7 +200,7 @@ export function Header() {
             </button>
             <Link
               href="/cart"
-              aria-label={`Cart${hydrated && count ? `, ${count} item${count > 1 ? "s" : ""}` : ""}`}
+              aria-label={`${t("Cart")}${hydrated && count ? ` (${count})` : ""}`}
               className="relative grid size-9 place-items-center rounded-full transition-opacity hover:opacity-70"
             >
               <BagIcon />
@@ -210,7 +212,7 @@ export function Header() {
             </Link>
             <Link
               href={signedIn ? "/account#membership" : "/account"}
-              aria-label={signedIn ? "RUBA Passport (signed in as TINO)" : "Sign in to RUBA Passport"}
+              aria-label={signedIn ? t("RUBA Passport (signed in as TINO)") : t("Sign in to RUBA Passport")}
               className="relative grid size-9 place-items-center rounded-full transition-opacity hover:opacity-70"
             >
               <UserIcon />
@@ -228,7 +230,7 @@ export function Header() {
             <button
               type="button"
               className="grid size-9 place-items-center xl:hidden"
-              aria-label={mobileOpen ? "Close menu" : "Open menu"}
+              aria-label={mobileOpen ? t("Close menu") : t("Open menu")}
               aria-expanded={mobileOpen}
               aria-controls="mobile-menu"
               onClick={() => setMobileOpen((v) => !v)}
@@ -252,7 +254,7 @@ export function Header() {
                   href={c.href}
                   className="font-nav block p-[10px] text-[16px] font-medium text-muted transition-colors hover:text-nav"
                 >
-                  {c.label}
+                  {t(c.label)}
                 </Link>
               </li>
             ))}
@@ -269,7 +271,7 @@ export function Header() {
         className="mx-auto mt-2 max-h-[calc(100dvh-90px)] w-full max-w-[1220px] overflow-y-auto rounded-[24px] bg-cream p-6 shadow-nav xl:hidden"
       >
         <div className="mb-6 sm:hidden">
-          <p className="text-[13px] text-muted">Country / Language / Currency</p>
+          <p className="text-[13px] text-muted">{t("Country / Language / Currency")}</p>
           <div className="mt-2 grid grid-cols-3 gap-2" role="group" aria-label="Shipping country">
             {marketOrder.map((code) => (
               <button
@@ -291,14 +293,14 @@ export function Header() {
           {mainNav.map((item) => (
             <li key={item.label}>
               <Link href={item.href} className="font-nav text-[20px] font-semibold text-nav">
-                {item.label}
+                {t(item.label)}
               </Link>
               {item.children && (
                 <ul className="mt-2 grid grid-cols-2 gap-x-4 gap-y-1">
                   {item.children.map((c) => (
                     <li key={c.href + c.label}>
                       <Link href={c.href} className="font-nav block py-1.5 text-[15px] text-muted">
-                        {c.label}
+                        {t(c.label)}
                       </Link>
                     </li>
                   ))}
@@ -384,6 +386,7 @@ function MarketSwitcher({
 
 function SearchPanel({ onClose }: { onClose: () => void }) {
   const { market } = useStore();
+  const { t } = useT();
   const [q, setQ] = useState("");
   const inputRef = useRef<HTMLInputElement>(null);
   useEffect(() => inputRef.current?.focus(), []);
@@ -395,23 +398,23 @@ function SearchPanel({ onClose }: { onClose: () => void }) {
       <form role="search" onSubmit={(e) => e.preventDefault()} className="flex items-center gap-3">
         <SearchIcon className="shrink-0 text-muted" />
         <label htmlFor="site-search" className="sr-only">
-          Search products
+          {t("Search products")}
         </label>
         <input
           id="site-search"
           ref={inputRef}
           value={q}
           onChange={(e) => setQ(e.target.value)}
-          placeholder="Search kits and patches"
+          placeholder={t("Search kits and patches")}
           className="w-full bg-transparent py-2 text-[16px] text-nav placeholder:text-muted focus:outline-none"
         />
-        <button type="button" onClick={onClose} aria-label="Close search" className="text-muted">
+        <button type="button" onClick={onClose} aria-label={t("Close search")} className="text-muted">
           <CloseIcon className="size-5" />
         </button>
       </form>
       {q.trim() && (
         <ul className="mt-3 space-y-1" aria-live="polite">
-          {results.length === 0 && <li className="py-2 text-[14px] text-muted">No products match “{q}”.</li>}
+          {results.length === 0 && <li className="py-2 text-[14px] text-muted">{t("No products match")} “{q}”</li>}
           {results.map((p) => (
             <li key={p.slug}>
               <Link href={`/shop/${p.slug}`} className="block rounded-xl px-3 py-2 text-[15px] text-nav hover:bg-ivory">

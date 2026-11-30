@@ -4,8 +4,9 @@ import Image from "@/components/ui/ResponsiveImage";
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { findProduct, products } from "@/data/products";
-import { gallery, type OutcomeKey } from "@/content/pdp";
+import { gallery as galleryContent, type OutcomeKey } from "@/content/pdp";
 import { useStore } from "@/lib/store";
+import { useT } from "@/i18n";
 import { PurchasePanel } from "@/components/pdp/PurchasePanel";
 import { Editorial } from "@/components/pdp/Editorial";
 import { ExploreModal } from "@/components/pdp/ExploreModal";
@@ -16,6 +17,8 @@ import { ExploreModal } from "@/components/pdp/ExploreModal";
  */
 export function ProductDetail({ slug }: { slug: string }) {
   const { market, hydrated } = useStore();
+  const { L, t, f } = useT();
+  const gallery = L(galleryContent);
   const product = findProduct(market.code, slug);
   const [explore, setExplore] = useState<{ open: boolean; key: OutcomeKey }>({ open: false, key: "hydration" });
 
@@ -28,13 +31,13 @@ export function ProductDetail({ slug }: { slug: string }) {
     const other = products.find((p) => p.slug === slug);
     return (
       <div className="container-site pb-32 pt-[160px] text-center">
-        <h1 className="font-display text-[36px] font-semibold text-heading">Not available in {market.label}</h1>
+        <h1 className="font-display text-[36px] font-semibold text-heading">{f("Not available in {country}", { country: t(market.label) })}</h1>
         <p className="mx-auto mt-4 max-w-[520px] text-text-2">
-          {other ? `${other.name} is sold in a different market.` : "We couldn’t find this product."} Browse the kits available for{" "}
-          {market.label}.
+          {other ? f("{name} is sold in a different market.", { name: other.name }) : t("We couldn’t find this product.")}{" "}
+          {f("Browse the kits available for {country}.", { country: t(market.label) })}
         </p>
         <Link href="/shop" className="pill mt-8 bg-button-dark text-white">
-          Go to Shop
+          {t("Go to Shop")}
         </Link>
       </div>
     );
@@ -45,7 +48,7 @@ export function ProductDetail({ slug }: { slug: string }) {
     <div className="mx-auto max-w-[1440px] px-5 pt-[100px] md:px-8 md:pt-[127px] xl:px-[110px]">
       <nav aria-label="Breadcrumb" className="mb-4 text-[14px] text-muted">
         <Link href="/shop" className="hover:text-heading">
-          Shop
+          {t("Shop")}
         </Link>{" "}
         / <span className="text-text-2">{product.name}</span>
       </nav>
@@ -60,7 +63,7 @@ export function ProductDetail({ slug }: { slug: string }) {
               {gallery.badge} <span aria-hidden>→</span>
             </a>
           </div>
-          <ul className="mt-6 grid grid-cols-4 gap-4" aria-label="Product highlights">
+          <ul className="mt-6 grid grid-cols-4 gap-4" aria-label={t("Product highlights")}>
             {gallery.thumbs.map((t) => (
               <li key={t.src}>
                 <a href={t.target} className="block overflow-hidden transition-opacity hover:opacity-80" aria-label={t.alt}>
@@ -73,7 +76,7 @@ export function ProductDetail({ slug }: { slug: string }) {
             <Editorial onExplore={(key = "hydration") => setExplore({ open: true, key })} />
           </div>
         </div>
-        <aside aria-label="Purchase options" className="lg:sticky lg:top-[110px] lg:self-start">
+        <aside aria-label={t("Purchase options")} className="lg:sticky lg:top-[110px] lg:self-start">
           <PurchasePanel product={product} />
         </aside>
       </div>

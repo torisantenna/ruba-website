@@ -2,7 +2,8 @@
 
 import Image from "@/components/ui/ResponsiveImage";
 import { useEffect, useRef, useState } from "react";
-import { explore, outcomes, study, type OutcomeKey } from "@/content/pdp";
+import { explore as exploreContent, outcomes as outcomesContent, study as studyContent, type OutcomeKey } from "@/content/pdp";
+import { useT } from "@/i18n";
 import { CloseIcon, StarIcon } from "@/components/icons";
 import { SampleFlag } from "@/components/ui/SampleFlag";
 
@@ -12,6 +13,10 @@ import { SampleFlag } from "@/components/ui/SampleFlag";
  * Result bar: 13px gradient (176°, #c2a792 → #855435) drawn to scale (value ÷ largest value).
  */
 export function ExploreModal({ open, initial = "hydration", onClose }: { open: boolean; initial?: OutcomeKey; onClose: () => void }) {
+  const { L, t: tr } = useT();
+  const explore = L(exploreContent);
+  const outcomes = L(outcomesContent);
+  const study = L(studyContent);
   const [active, setActive] = useState<OutcomeKey>(initial);
   const dialogRef = useRef<HTMLDivElement>(null);
   const lastFocus = useRef<HTMLElement | null>(null);
@@ -65,7 +70,7 @@ export function ExploreModal({ open, initial = "hydration", onClose }: { open: b
           type="button"
           onClick={onClose}
           data-autofocus
-          aria-label="Close"
+          aria-label={tr("Close")}
           className="absolute right-4 top-4 grid size-[42px] place-items-center rounded-full bg-white/50 text-heading md:right-[42px] md:top-[35px]"
         >
           <CloseIcon className="size-[18px]" />
@@ -77,7 +82,7 @@ export function ExploreModal({ open, initial = "hydration", onClose }: { open: b
 
         <div className="mt-6 grid gap-8 md:mt-[24px] lg:grid-cols-[540px_1fr] lg:gap-[30px]">
           <div className="relative aspect-[540/367] overflow-hidden rounded-[16px] bg-[linear-gradient(124deg,#f7e1d5_0%,#cbad9d_100%)]">
-            <Image src={explore.image} alt="Model with smooth, hydrated skin" fill sizes="540px" className="object-cover" />
+            <Image src={explore.image} alt={tr("Model with smooth, hydrated skin")} fill sizes="540px" className="object-cover" />
           </div>
           <div role="tabpanel" id={`explore-${tab.key}`} aria-labelledby={`tab-${tab.key}`} className="lg:pt-[18px]">
             <h3 className="text-[22px] font-semibold md:text-[24px]">{tab.heading}</h3>
@@ -86,7 +91,7 @@ export function ExploreModal({ open, initial = "hydration", onClose }: { open: b
 
             <p className="mt-8 flex flex-wrap items-baseline gap-2">
               <span className="text-[22px] font-semibold md:text-[24px]">{tab.metric}</span>
-              <span className="text-[16px]">(After 4 Weeks of Use)</span>
+              <span className="text-[16px]">{tr("(After 4 Weeks of Use)")}</span>
             </p>
             <div className="mt-2 flex items-center gap-4">
               <div className="h-[13px] flex-1 max-w-[413px]" aria-hidden>
@@ -104,7 +109,7 @@ export function ExploreModal({ open, initial = "hydration", onClose }: { open: b
             {"voice" in tab && tab.voice ? (
               <div className="mt-8">
                 <p className="flex items-center gap-4">
-                  <span className="text-[22px] font-semibold md:text-[24px]">Real Customer Voices</span>
+                  <span className="text-[22px] font-semibold md:text-[24px]">{tr("Real Customer Voices")}</span>
                   <span className="flex items-center gap-1 text-[16px] text-[#392c28]">
                     <StarIcon filled={false} className="size-6" />
                     5.0
@@ -118,10 +123,10 @@ export function ExploreModal({ open, initial = "hydration", onClose }: { open: b
             ) : (
               <figure className="mt-6 max-w-[412px]">
                 <div className="relative">
-                  <Image src={tab.strip!} alt={`Before and after 4 weeks: ${tab.metric}`} width={412} height={89} className="h-auto w-full" />
-                  <span className="absolute -top-[30px] left-0 rounded-full bg-cream px-5 py-[5px] text-[12px] font-semibold">BEFORE</span>
+                  <Image src={tab.strip!} alt={`${tr("Before and after 4 weeks")}: ${tab.metric}`} width={412} height={89} className="h-auto w-full" />
+                  <span className="absolute -top-[30px] left-0 rounded-full bg-cream px-5 py-[5px] text-[12px] font-semibold">{tr("BEFORE")}</span>
                   <span className="absolute -top-[30px] left-[52%] rounded-full bg-ink-soft px-5 py-[5px] text-[12px] font-semibold text-white">
-                    AFTER 4 WEEKS
+                    {tr("AFTER 4 WEEKS")}
                   </span>
                 </div>
                 <figcaption className="mt-2 text-[12px] font-semibold">{tab.stripCaption}</figcaption>
@@ -130,7 +135,7 @@ export function ExploreModal({ open, initial = "hydration", onClose }: { open: b
           </div>
         </div>
 
-        <div role="tablist" aria-label="Facial area" className="mt-8 flex flex-wrap justify-center gap-3 md:mt-[33px] md:gap-4">
+        <div role="tablist" aria-label={tr("Facial area")} className="mt-8 flex flex-wrap justify-center gap-3 md:mt-[33px] md:gap-4">
           {explore.tabs.map((t) => (
             <button
               key={t.key}
