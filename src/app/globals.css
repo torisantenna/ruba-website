@@ -159,3 +159,25 @@
 #main {
   overflow-x: clip;
 }
+
+/*
+ * Selects (Country / region, Country & language, Ship to, order picker…): the native arrow sat
+ * flush against the right border. One rule for every <select>: native arrow removed, a single
+ * 16px chevron 20px from the right edge, vertically centred, 20px left padding and 52px right
+ * padding (20 + 16 icon + 16 gap) so long labels never run under the arrow. Unlayered on purpose,
+ * so it wins over each select's own px-* utility; height, border, radius, font and colour untouched.
+ */
+select:not([multiple]):not([size]) {
+  appearance: none;
+  -webkit-appearance: none;
+  padding-left: 20px;
+  padding-right: 52px;
+  text-overflow: ellipsis;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none'%3E%3Cpath d='M4 6l4 4 4-4' stroke='%23574a40' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 20px center;
+  background-size: 16px 16px;
+}
+select:not([multiple]):not([size])::-ms-expand {
+  display: none;
+}
