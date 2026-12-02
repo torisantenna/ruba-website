@@ -88,14 +88,7 @@ export const home = {
   kits: {
     title: "Find Your RUBA Routine",
     subtitle: "Explore our kits and find the right fit for your routine.",
-    // Product cards on Home use the editorial images from frame 3872:43903; `hover` is the kit
-    // composition layer from frames 3872:44085 / 44268 / 44451 (shown on hover, desktop only).
-    items: [
-      { slug: "starter-kit", name: "Starter Kit", src: asset("/images/home/kit-starter.png"), hover: asset("/images/home/kit-starter-contents.png"), alt: "Starter Kit — Your Journey Starts Here" },
-      { slug: "routine-kit", name: "Routine Kit", src: asset("/images/home/kit-routine.png"), hover: asset("/images/home/kit-routine-contents.png"), alt: "Routine Kit — Make Care a Ritual" },
-      { slug: "custom-kit", name: "Custom Kit", src: asset("/images/home/kit-custom.png"), hover: asset("/images/home/kit-custom-contents.png"), alt: "Custom Kit — Your Skin. Your Routine." },
-      { slug: "refill-kit", name: "Refill Kit", src: asset("/images/home/kit-refill.png"), hover: asset("/images/home/kit-refill-contents.png"), alt: "Refill Kit — Keep Your Ritual Going" },
-    ],
+    // Cards come from the market's catalogue — see `homeProductsFor` in src/data/products.ts.
   },
   results: {
     title: "Everyday routine, visible change",
