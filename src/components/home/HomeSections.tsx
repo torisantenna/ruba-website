@@ -6,7 +6,8 @@ import Link from "next/link";
 import { useState, type CSSProperties } from "react";
 import { home } from "@/content/home";
 import { faqAnswerPending, faqs, homeFaqMap } from "@/content/faq";
-import { findProduct } from "@/data/products";
+import { homeProductsFor } from "@/data/products";
+import { shopCopy } from "@/content/shop";
 import { formatPrice } from "@/config/markets";
 import { useStore } from "@/lib/store";
 import { useT } from "@/i18n";
@@ -319,38 +320,42 @@ export function KitLineup() {
           <p className="mt-2 text-[18px] md:text-[24px]">{kits.subtitle}</p>
         </div>
         <ul className="mt-12 grid grid-cols-2 gap-4 md:gap-8 lg:grid-cols-4">
-          {kits.items.map((k) => {
-            // Home cards always show US kits (the design's market); price follows the US catalogue.
-            const p = findProduct("us", k.slug);
+          {homeProductsFor(market.code).map((p) => {
+            // Same catalogue record Shop uses for this market (name, price, currency, images, link).
+            const art = p.homeArt ?? { image: p.image, hoverImage: p.hoverImage, imageAlt: p.imageAlt };
             return (
-              <li key={k.slug}>
+              // Keyed by market + slug so a market switch remounts the card — no image or price carries over.
+              <li key={p.market + p.slug}>
                 <Link
-                  href={`/shop/${k.slug}`}
+                  href={`/shop/${p.slug}`}
                   className="group block overflow-hidden rounded-[8px] bg-cream transition-shadow duration-300 hover:shadow-[0_10px_30px_rgb(60_48_44/0.18)]"
                 >
                   <div className="relative aspect-[281/269] overflow-hidden">
                     <Image
-                      src={k.src}
-                      alt={k.alt}
+                      src={art.image}
+                      alt={art.imageAlt}
                       fill
                       sizes="(min-width: 1024px) 281px, 50vw"
-                      className="object-cover transition-opacity duration-[350ms] ease-in-out group-hover:opacity-0"
+                      className={`object-cover transition-opacity duration-[350ms] ease-in-out ${art.hoverImage ? "group-hover:opacity-0" : ""}`}
                     />
                     {/* kit composition — revealed on hover only (Tailwind v4 hover = @media (hover: hover), so never sticky on touch) */}
-                    <Image
-                      src={k.hover}
-                      alt=""
-                      aria-hidden
-                      fill
-                      sizes="(min-width: 1024px) 281px, 50vw"
-                      className="object-cover opacity-0 transition-opacity duration-[350ms] ease-in-out group-hover:opacity-100"
-                    />
+                    {art.hoverImage && (
+                      <Image
+                        src={art.hoverImage}
+                        alt=""
+                        aria-hidden
+                        fill
+                        sizes="(min-width: 1024px) 281px, 50vw"
+                        className="object-cover opacity-0 transition-opacity duration-[350ms] ease-in-out group-hover:opacity-100"
+                      />
+                    )}
                   </div>
                   <div className="flex flex-wrap items-baseline justify-between gap-x-2 gap-y-1 px-3 pb-4 pt-4 text-ink-soft min-[400px]:px-[17px] min-[400px]:pb-[19px] min-[400px]:pt-[19px]">
-                    <span className="min-w-0 text-[17px] leading-[1.3] min-[400px]:text-[18px] md:text-[24px]">{k.name}</span>
-                    {p && market.code === "us" && (
-                      <span className="text-[16px] font-medium leading-[1.3] md:text-[20px]">{formatPrice(p.price, market)}</span>
-                    )}
+                    <span lang={market.contentLocale} className="min-w-0 text-[17px] leading-[1.3] min-[400px]:text-[18px] md:text-[24px]">{p.name}</span>
+                    <span className="text-[16px] font-medium leading-[1.3] md:text-[20px]">
+                      {formatPrice(p.price, market)}
+                      {p.billing === "monthly" && shopCopy(market).perMonth}
+                    </span>
                   </div>
                 </Link>
               </li>

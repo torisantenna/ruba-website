@@ -32,6 +32,12 @@ export type Product = {
    * Omit when no composition image exists — the card then keeps its default image.
    */
   hoverImage?: string;
+  /**
+   * Home "Find Your RUBA Routine" card artwork (Figma Home 3872:43903; hover = kit composition from
+   * 3872:44085 / 44268 / 44451). Only the US kits have Home-specific artwork; other markets fall back
+   * to `image` / `hoverImage` so Home and Shop always show the same market's product.
+   */
+  homeArt?: { image: string; hoverImage: string; imageAlt: string };
   /** Rating as shown in Figma — placeholder until real reviews are connected. */
   rating: { score: number; count: number; isPlaceholder: true };
   /** Short line used on the product page summary. */
@@ -55,6 +61,7 @@ export const products: Product[] = [
     image: asset("/images/shop/us-custom.png"),
     imageAlt: "Custom Kit — model applying RUBA patches with a RUBA patch sachet",
     hoverImage: asset("/images/shop/hover/us-custom.png"),
+    homeArt: { image: asset("/images/home/kit-custom.png"), hoverImage: asset("/images/home/kit-custom-contents.png"), imageAlt: "Custom Kit — Your Skin. Your Routine." },
     rating: placeholderRating,
     summary: "Start your routine with the RUBA device and 20 patches.",
     flags: [
@@ -73,6 +80,7 @@ export const products: Product[] = [
     image: asset("/images/shop/us-routine.png"),
     imageAlt: "Routine Kit — model wearing RUBA with three patch sachets",
     hoverImage: asset("/images/shop/hover/us-routine.png"),
+    homeArt: { image: asset("/images/home/kit-routine.png"), hoverImage: asset("/images/home/kit-routine-contents.png"), imageAlt: "Routine Kit — Make Care a Ritual" },
     rating: placeholderRating,
   },
   {
@@ -101,6 +109,7 @@ export const products: Product[] = [
     image: asset("/images/shop/us-starter.png"),
     imageAlt: "Starter Kit — model wearing RUBA patches on both cheeks",
     hoverImage: asset("/images/shop/hover/us-starter.png"),
+    homeArt: { image: asset("/images/home/kit-starter.png"), hoverImage: asset("/images/home/kit-starter-contents.png"), imageAlt: "Starter Kit — Your Journey Starts Here" },
     rating: placeholderRating,
   },
   {
@@ -114,6 +123,7 @@ export const products: Product[] = [
     image: asset("/images/shop/us-refill.png"),
     imageAlt: "Refill Kit — RUBA patch sachets on a tray",
     hoverImage: asset("/images/shop/hover/us-refill.png"),
+    homeArt: { image: asset("/images/home/kit-refill.png"), hoverImage: asset("/images/home/kit-refill-contents.png"), imageAlt: "Refill Kit — Keep Your Ritual Going" },
     rating: placeholderRating,
     flags: [
       "Brief lists the Refill Kit as 50 patches; US Figma shows 60.",
@@ -325,6 +335,23 @@ export function productsFor(market: MarketCode, category?: ShopCategory) {
 
 export function findProduct(market: MarketCode, slug: string) {
   return products.find((p) => p.market === market && p.slug === slug);
+}
+
+/**
+ * Products featured on Home ("Find Your RUBA Routine", 4 cards). Slugs only — every field shown on
+ * Home (name, price, currency, images, link) comes from `products` above, the same records Shop uses.
+ *   US — the four kits in Figma Home 3872:43903.
+ *   SG / TW — no Home frame exists for these markets, so the first four cards of that market's Shop
+ *   "Beauty Device Kits" tab are used (Figma SG 3872:45827 / TW 3872:45949 order).
+ */
+const homeLineup: Record<MarketCode, string[]> = {
+  us: ["starter-kit", "routine-kit", "custom-kit", "refill-kit"],
+  sg: productsFor("sg").filter((p) => p.category !== "subscription").slice(0, 4).map((p) => p.slug),
+  tw: productsFor("tw").filter((p) => p.category !== "subscription").slice(0, 4).map((p) => p.slug),
+};
+
+export function homeProductsFor(market: MarketCode): Product[] {
+  return homeLineup[market].map((slug) => findProduct(market, slug)).filter((p): p is Product => !!p);
 }
 
 /** Cart line identity is market + slug so prices never mix across markets. */
