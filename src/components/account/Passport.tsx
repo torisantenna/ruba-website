@@ -483,12 +483,12 @@ function Devices() {
             <span className="relative w-[37.89%] shrink-0 overflow-hidden rounded-[16px]">
               <Image src={asset("/images/passport/register-cradle.png")} alt="" fill sizes="153px" className="object-cover" />
             </span>
-            <span className="flex min-w-0 flex-col gap-[8px] py-[17px] pl-[24px] pr-4">
+            <span className="flex min-w-0 flex-col gap-[8px] pb-3 pl-[24px] pr-4 pt-[17px]">
               <span className="flex flex-col gap-[4px] text-[#f9f3ed]">
-                <span className="text-[20px] font-medium leading-normal">{t.registerTitle}</span>
-                <span className="max-w-[150px] text-[12px] leading-normal">{t.registerText}</span>
+                <span className="text-[20px] font-medium leading-[26px]">{t.registerTitle}</span>
+                <span className="max-w-[150px] text-[12px] leading-[16px]">{t.registerText}</span>
               </span>
-              <span className="inline-flex items-center gap-[8px] text-[12px] font-medium leading-normal text-white">
+              <span className="inline-flex items-center gap-[8px] text-[12px] font-medium leading-[16px] text-white">
                 {t.registerNow} <svg aria-hidden viewBox="0 0 16 11" fill="none" className="h-[10.66px] w-[16px]"><path d="M0.5 5.33h14.5M10.17 0.5l4.83 4.83-4.83 4.83" stroke="currentColor" strokeWidth="1.1" strokeLinecap="round" strokeLinejoin="round" /></svg>
               </span>
             </span>
@@ -498,12 +498,12 @@ function Devices() {
             <span className="relative w-[37.89%] shrink-0 overflow-hidden rounded-[16px]">
               <Image src={asset("/images/passport/device-guide.png")} alt="" fill sizes="153px" className="object-cover" />
             </span>
-            <span className="flex min-w-0 flex-col items-start gap-[12px] py-[17px] pl-[24px] pr-4">
+            <span className="flex min-w-0 flex-col items-start gap-[12px] pb-3 pl-[24px] pr-4 pt-[17px]">
               <span className="flex flex-col gap-[4px] text-[#281a13]">
-                <span className="text-[20px] font-medium leading-normal">{t.guideTitle}</span>
-                <span className="max-w-[150px] text-[12px] leading-normal">{t.guideText}</span>
+                <span className="text-[20px] font-medium leading-[26px]">{t.guideTitle}</span>
+                <span className="max-w-[150px] text-[12px] leading-[16px]">{t.guideText}</span>
               </span>
-              <span className="inline-flex items-center gap-[8px] rounded-[8px] bg-[#573828] px-[20px] py-[5px] text-[10px] leading-normal text-white">
+              <span className="inline-flex items-center gap-[8px] rounded-[8px] bg-[#573828] px-[20px] py-[5px] text-[10px] leading-[13px] text-white">
                 {t.guideCta} <svg aria-hidden viewBox="0 0 16 11" fill="none" className="h-[8px] w-[12px]"><path d="M0.5 5.33h14.5M10.17 0.5l4.83 4.83-4.83 4.83" stroke="currentColor" strokeWidth="1.1" strokeLinecap="round" strokeLinejoin="round" /></svg>
               </span>
             </span>
